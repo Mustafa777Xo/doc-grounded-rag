@@ -121,9 +121,10 @@ Before integration onto dev, a fresh copy in a
 differently named directory containing spaces recreated its own environment and
 passed setup, noop, smoke, and bundled notebook scaffolding. Setup preserves an
 existing .env.
-The workflow in .github/workflows/check.yml checks Windows, macOS, and Linux,
-but macOS/Linux execution has not been verified locally. Report the commands
-and platform actually tested; a configured CI job is not a passed CI run.
+GitHub Actions run 38401339818 passed the Windows, macOS, and Ubuntu jobs for
+implementation commit 9df10cb. Those jobs run check, noop, and smoke; real-model
+integration and semantic measurements above were verified locally on Windows.
+Report the commands, commit, and platform actually tested.
 
 The dev branch additionally implements a cached local SentenceTransformer
 embedding provider, query normalization, metadata filters, and BM25 keyword
@@ -157,6 +158,11 @@ The application defaults remain 20/20/60/20/5. Do not silently switch to the
 candidate or tune against the exposed held-out set. #43 and Sprint 3 quality
 sign-off remain open pending reviewed representative development evidence and
 fresh held-out validation. Human review of the synthetic labels is still pending.
+The owner explicitly chose to retain this Sprint 3 quality gate on 2026-10-13.
+docs/benchmarks/s3-label-review.csv contains all 28 source-backed review rows,
+with every review pending. docs/sprint3-validation.md defines the review procedure
+and next experiment protocol. Do not mark worksheet export as human review or
+reuse v1 test queries as fresh held-out data.
 See docs/sprint3-validation.md, scripts/tune_retrieval.py, and
 docs/benchmarks/s3-tuning-windows-x86_64.json for reproduction, measurements,
 regression analysis, and the failed promotion gate. Hash/fake-scorer tests still

@@ -10,7 +10,7 @@ Suggested GitHub labels: `sprint-3`, `retrieval`, `reranking`, `evaluation`, `pe
 
 The live GitHub issues expanded and renumbered the original plan below. Use this
 mapping for current development; the older ticket backlog remains design context.
-Status was checked on 2026-10-13. This revision packages #38-42 on dev;
+Status was checked on 2026-10-13. Implementation is on dev through `9df10cb`;
 GitHub is authoritative for issue closure. Validation checkpoints below record
 the earlier local implementation history.
 
@@ -34,6 +34,19 @@ development experiment and repeat selected 10/5/60/10/5, but held-out MRR fell
 from 0.939394 to 0.931818. Candidate recall and the observed local latency budget
 pass. Do not promote defaults or declare Sprint 3 quality complete. See
 [Sprint 3 evidence and next steps](../sprint3-validation.md).
+
+The owner confirmed that Sprint 3 must remain open for quality validation.
+The [28-question review worksheet](../benchmarks/s3-label-review.csv) is ready;
+all human reviews remain pending. The next experiment protocol and required
+fresh held-out evidence are recorded in the validation document above.
+GitHub Actions [run 38401339818](https://github.com/Mustafa777Xo/doc-grounded-rag/actions/runs/38401339818)
+passed Ubuntu, macOS, and Windows checks for `9df10cb`; this does not waive #43.
+
+## Historical implementation checkpoints
+
+The following entries describe validation at the time of each implementation,
+including then-uncommitted work and then-unrun model checks. Current state is
+recorded above.
 
 Issue #38 validation on Windows/Python 3.12.13: 29 fusion tests; the full gate
 passed with 304 tests passing, one cached-model integration test skipped, and

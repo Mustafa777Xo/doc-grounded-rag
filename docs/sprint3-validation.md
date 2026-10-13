@@ -10,8 +10,11 @@ The final local gate passed with 454 tests, two opt-in skips, and 93.03% coverag
 Ruff, formatting, strict mypy, noop, and smoke passed. Both skipped model tests
 were separately opted in and passed. The real-PDF commands below were also run
 successfully, including zero writes on reindexing and the expected claims result.
-These are Windows results; configured macOS/Linux CI is not a claim of local
-verification on those platforms.
+These local results are from Windows. GitHub Actions subsequently passed all
+three jobs (Ubuntu, macOS, Windows) for implementation commit `9df10cb` in
+[run 38401339818](https://github.com/Mustafa777Xo/doc-grounded-rag/actions/runs/38401339818).
+CI runs the default checks, noop, and smoke; it does not run cached real-model
+integration tests or establish semantic quality on those other hosts.
 
 ## Reproduce from a fresh checkout
 
@@ -134,6 +137,78 @@ against these held-out questions or rewrite their labels to match model output.
 The next quality iteration needs reviewed, representative development examples,
 a predeclared model/ranking experiment, and fresh held-out validation. The
 current candidate remains available for review without changing global defaults.
+
+## Quality validation work remaining (#43)
+
+On 2026-10-13 the project owner explicitly chose to keep Sprint 3 open until
+quality validation succeeds, rather than carry this criterion into another
+sprint. Implementation completion and green CI do not waive the ranking gate.
+
+The next required input is a source-based human label review. The
+[review worksheet](benchmarks/s3-label-review.csv) contains all 28 questions,
+proposed answers, relevance grades, exact excerpts, and complete labeled
+passages. It was exported from the validated v1 fixture without model rankings
+or scores. Every review is pending; export and schema validation are not human
+approval. The worksheet does not modify evaluation labels automatically.
+
+Review procedure:
+
+1. Read the [complete source corpus](../tests/fixtures/evaluation/benefits_v1/source_pages.json),
+   including passages not labeled for a question. Page numbers are zero-based.
+   For each worksheet row, check answerability, expected answer, every relevant
+   passage, missing relevant passages, and grades. Grade 3 is direct support,
+   grade 2 a plausible interpretation of an ambiguous question, and grade 1
+   partial support; unlisted chunks receive zero gain in the current evaluator.
+2. Set `review_status` to `accepted`, `changes_requested`, or `uncertain`, and
+   record reviewer, UTC date, and source-based corrections. Do not accept a label
+   because a model retrieved it. For no-answer rows, inspect the entire corpus;
+   an empty evidence list alone does not establish missing support.
+3. Resolve the scope of ambiguous questions explicitly. In particular, review
+   whether "What is the deadline?" includes relative deadlines such as approval
+   before a course starts or notice before parental leave, and whether "company
+   contribute" includes benefits outside the three labeled monetary policies.
+   These are annotation questions, not instructions to relabel model failures.
+4. Preserve v1 and its measured results. Apply accepted corrections to a new
+   dataset version with recorded provenance and fresh fingerprints. Reviewing
+   the old test questions cannot make them held-out again.
+
+The current development set covers eight query groups and the old test set eight
+different groups. Explicit negative-answer questions occur in the test set;
+development therefore provides weak evidence about that behavior. Fourteen short
+synthetic pages also do not represent a real PDF corpus or long-passage truncation.
+These limitations require new representative evidence, not a lower quality bar.
+
+The next experiment is fixed as follows before new held-out scores are available:
+
+- Keep the pinned models, chunking policy, and existing eight-row budget/RRF
+  grid in `scripts/tune_retrieval.py`. The hypothesis is that the grid can select
+  budgets that preserve evidence and improve ranking on reviewed representative
+  questions. A successful outcome is not assumed. Any later model or algorithm
+  change requires a separate development experiment and recorded rationale.
+- Obtain reviewed development examples spanning numeric eligibility, negative
+  answers, synonyms, exact terms, acronyms, ambiguity, and missing evidence.
+  A domain reviewer should also supply and freeze fresh held-out questions
+  without consulting system rankings. Group paraphrases and closely related
+  questions together; record the split, corpus, labels, and fingerprints before
+  scoring. V1 test queries are diagnostic material only, never fresh holdout.
+- Compare all four modes on the same corpus. Choose only from development
+  results with the existing recall-first rule, commit the selected configuration
+  and dataset fingerprints, then run fresh held-out evaluation once. Persist
+  failed and no-answer cases as well as successful queries. Report per-query
+  paired changes and sample counts alongside aggregate metrics.
+- Require hybrid candidate recall at least as high as the best single channel,
+  a strict held-out MRR or nDCG gain from reranking, no query failures, and latency
+  within the documented budget. Preserve the development baseline nonregression
+  checks. On this host use the recorded 400 ms p95 budget; on another host record
+  the original-default development baseline and budget before scoring candidates.
+  Do not repeatedly sample test results or enlarge the budget after a failure.
+- If the fresh gate fails, retain defaults and keep #43 open. If it passes, review
+  the evidence and known regressions before promoting settings, rerun development
+  checks and real-model integration tests, then close #43 and Sprint 3.
+
+Pending inputs are the completed human review and representative questions with
+a fresh held-out partition. No new experiment or quality improvement is claimed
+by preparing this worksheet and protocol.
 
 ## Sprint 4 handoff
 
