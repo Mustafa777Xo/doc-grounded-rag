@@ -39,6 +39,8 @@ packages = ["src/rag"]
 [tool.ruff]
 line-length = 88
 target-version = "py311"
+# Bundled upstream skills keep their own coding conventions.
+extend-exclude = [".agents/skills"]
 
 [tool.ruff.lint]
 # E: pycodestyle errors, F: pyflakes, I: isort (auto-sort imports)

@@ -45,29 +45,76 @@ writes, and a smoke-tested semantic read path for local development.
 
 ## Quick Start
 
-Prerequisites:
+### Windows, Linux, and macOS
 
-- Python 3.11 or 3.12
-- `pip`
-- `make`
-
-From a fresh clone:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git.
+Clone this repository into any directory, then run these commands from its root
+in PowerShell, bash, or zsh:
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
-make install
-make run-noop
-make check
+uv sync --locked --extra dev
+uv run --locked --extra dev python scripts/dev.py setup
+uv run --locked --extra dev python scripts/dev.py check
+uv run --locked --extra dev python scripts/dev.py noop
+uv run --locked --extra dev python scripts/dev.py smoke
 ```
 
-Expected result:
+uv downloads Python 3.12.13 when needed and recreates .venv using uv.lock.
+Setup creates .env from .env.example only when missing. No activation, make, or
+PowerShell is required. After moving a checkout or changing OS, recreate .venv
+instead of copying it. The setup describes the same Python/dependency versions;
+native binaries and system tooling still depend on the host OS and architecture.
 
-- `make run-noop` emits JSON stage logs and prints a mock cited answer.
-- `make check` runs linting, formatting checks, strict type checking, tests, and
-  coverage.
+The smoke command parses the sample PDF and indexes it twice, enforcing zero
+writes on the second pass. It explicitly injects hash embeddings to validate
+pipeline wiring without model downloads. Outputs live under ignored data/smoke/.
+Normal indexing uses the real SentenceTransformer provider and requires cached
+weights; see [the local retrieval stack](docs/decisions/0002-local-retrieval-stack.md)
+for the pinned model revisions and [indexing setup](docs/embeddings-and-indexing.md)
+for the prefetch workflow. Model-dependent integration tests are opt-in.
 
-This should take less than 15 minutes on a normal connection.
+[Development checks](.github/workflows/check.yml) run this same setup and
+validation on Windows, Linux, and macOS after push/PR or manual workflow dispatch.
+
+### Agent skills and MCPs
+
+[AGENTS.md](AGENTS.md) is the agent entry point. All six skills are bundled under
+[.agents/skills](.agents/skills), including their helpers, templates, and licenses.
+Open the repository itself in Codex so it discovers the project skills.
+[Skill provenance](.agents/skills/SOURCES.md) describes the bundled copies.
+
+[.codex/config.toml](.codex/config.toml) defines Context7 and Hugging Face.
+Codex loads project MCP configuration for trusted projects; open/trust the folder
+in the client and inspect its MCP settings. On each new machine, authorize the
+accounts if needed through the UI or with the standalone Codex CLI:
+
+```sh
+codex mcp list
+codex mcp login context7
+codex mcp login huggingface
+```
+
+If the IDE provides Codex but the terminal cannot find codex, use the IDE's MCP
+settings or [install the standalone CLI](https://developers.openai.com/codex/cli/).
+A Context7 OAuth redirect mismatch can be retried with
+`codex mcp login context7 --oauth-client-registration dcr`.
+GitHub uses the user's connected plugin; reconnect it in the new client if
+needed. GitHub CLI workflows additionally need gh and gh auth login.
+
+Credentials, private documents, model caches, .env, and .venv are machine-local.
+The repository carries their configuration, not their contents. Commit the
+setup files, uv.lock, .python-version, AGENTS.md, .agents/, and .codex/config.toml
+to make this setup available in future clones.
+
+Repository discovery and MCP scope follow the official
+[skills](https://learn.chatgpt.com/docs/build-skills) and
+[MCP](https://learn.chatgpt.com/docs/extend/mcp) documentation. Dependency locking
+uses [uv's cross-platform lockfile](https://docs.astral.sh/uv/guides/projects/).
+
+### Existing make workflow (POSIX shell)
+
+The original Makefile is also available with Python 3.11/3.12, pip, and make.
+Use the uv commands above for the pinned environment and portable setup.
 
 ## Configuration
 
