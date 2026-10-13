@@ -12,15 +12,19 @@ from rag.contracts.indexing import (
 from rag.contracts.retrieval import (
     RETRIEVAL_CANDIDATE_SCHEMA_VERSION,
     RETRIEVAL_QUERY_SCHEMA_VERSION,
+    FusionDiagnostics,
     KeywordDiagnostics,
     QueryFilters,
+    RerankDiagnostics,
     RetrievalCandidate,
     RetrievalQuery,
     RetrieverSource,
     ScoreProvenance,
 )
+from rag.contracts.retrieval_result import RetrievalResult
 
 __all__ = [
+    "RetrievalResult",
     "Document",
     "ParsedPage",
     "Chunk",
@@ -32,8 +36,10 @@ __all__ = [
     "VectorIndexRow",
     "RETRIEVAL_CANDIDATE_SCHEMA_VERSION",
     "RETRIEVAL_QUERY_SCHEMA_VERSION",
+    "FusionDiagnostics",
     "KeywordDiagnostics",
     "QueryFilters",
+    "RerankDiagnostics",
     "RetrievalCandidate",
     "RetrievalQuery",
     "RetrieverSource",

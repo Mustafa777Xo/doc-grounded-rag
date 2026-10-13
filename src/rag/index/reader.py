@@ -12,13 +12,13 @@ from rag.contracts.retrieval import (
 from rag.embed import EmbeddingRequest, EmbeddingService, EmbeddingServiceError
 from rag.errors import RetrievalError
 from rag.index.sync import ContentHasher
-from rag.index.vector_store import VectorQueryResult, VectorStore, VectorStoreError
+from rag.index.vector_store import VectorQueryResult, VectorSearch, VectorStoreError
 from rag.retrieve.filters import matches_query_filters
 
 
 @dataclass(frozen=True)
 class SemanticIndexReader:
-    store: VectorStore
+    store: VectorSearch
     embedding_service: EmbeddingService
     hasher: ContentHasher = field(default_factory=ContentHasher)
 

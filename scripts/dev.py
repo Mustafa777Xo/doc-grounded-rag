@@ -42,7 +42,9 @@ def setup() -> None:
 def check() -> None:
     run_module("ruff", "check", ".")
     run_module("ruff", "format", "--check", ".")
-    run_module("mypy", "src/", "tests/", "scripts/dev.py")
+    run_module(
+        "mypy", "src/", "tests/", "scripts/dev.py", "scripts/build_eval_fixture.py"
+    )
     run_module(
         "pytest", "--cov=rag", "--cov-report=term-missing", "--cov-fail-under=60"
     )
@@ -81,6 +83,31 @@ def smoke() -> None:
     summary = json.loads(second.stdout.strip().splitlines()[-1])
     if not summary["succeeded"] or summary["sync"]["written"] != 0:
         raise RuntimeError("Second indexing pass must succeed with zero writes")
+    retrieval_driver = (
+        "from rag.embed import HashEmbeddingProvider; "
+        "from rag.rerank import NoOpReranker; "
+        "from rag.pipeline.retrieve_rerank_pipeline import main; "
+        "raise SystemExit(main(provider_factory=HashEmbeddingProvider, "
+        "reranker=NoOpReranker()))"
+    )
+    retrieval = run_python(
+        "-c",
+        retrieval_driver,
+        "--index",
+        "data/smoke/vector.sqlite",
+        "--collection",
+        "dev_smoke",
+        "--query",
+        "What is the policy?",
+        "--query-id",
+        "dev-smoke",
+        capture=True,
+    )
+    print(retrieval.stdout, end="")
+    print(retrieval.stderr, end="", file=sys.stderr)
+    evidence = json.loads(retrieval.stdout)
+    if not evidence["succeeded"] or not evidence["candidates"]:
+        raise RuntimeError("Retrieval smoke must return evidence from the sample index")
 
 
 def main() -> int:

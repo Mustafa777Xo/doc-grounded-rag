@@ -1,10 +1,12 @@
-.PHONY: install format lint typecheck test coverage check clean run-noop ingest embed-index
+.PHONY: install format lint typecheck test coverage check clean run-noop ingest embed-index query
 
 OUTPUT ?= data/processed/chunks/chunks.jsonl
 MODE ?= overwrite
 CHUNKS ?= data/processed/chunks/chunks.jsonl
 INDEX ?= data/index/vector_store.sqlite
 COLLECTION ?= default
+QUERY ?=
+export QUERY
 
 # Installs the package in editable mode along with dev tools
 install:
@@ -43,6 +45,10 @@ ingest:
 # Runs the Sprint 2 embed+index pipeline
 embed-index:
 	PYTHONPATH=src python -m rag.pipeline.embed_index_pipeline --chunks "$(CHUNKS)" --index "$(INDEX)" --collection "$(COLLECTION)"
+
+# Query the existing index; QUERY is passed through the environment for quoting.
+query:
+	PYTHONPATH=src python -m rag.pipeline.retrieve_rerank_pipeline --query "$$QUERY" --index "$(INDEX)" --collection "$(COLLECTION)"
 
 # The ultimate pre-commit / CI gate: runs all verifications
 check: lint typecheck coverage

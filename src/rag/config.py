@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     rerank_candidate_count: int = Field(default=20, gt=0)
     final_result_count: int = Field(default=5, gt=0)
     reranker_batch_size: int = Field(default=16, gt=0)
+    reranker_max_sequence_length: int = Field(default=512, ge=3, le=512)
+    reranker_fallback_on_unavailable: bool = True
+    reranker_model_revision: str = Field(
+        default="c5ee24cb16019beea0893ab7796b1df96625c6b8",
+        min_length=1,
+    )
     reranker_model: str = Field(
         default="cross-encoder/ms-marco-MiniLM-L6-v2",
         min_length=1,

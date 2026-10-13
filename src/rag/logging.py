@@ -56,7 +56,19 @@ class JsonFormatter(logging.Formatter):
             "stage": getattr(record, "stage", None),
             "correlation_id": getattr(record, "correlation_id", None),
         }
-        for key in ("duration_ms", "error_type", "error_message"):
+        for key in (
+            "duration_ms",
+            "error_type",
+            "error_message",
+            "query_id",
+            "model_name",
+            "model_revision",
+            "candidate_count",
+            "result_count",
+            "batch_count",
+            "truncated_count",
+            "fallback_reason",
+        ):
             value = getattr(record, key, None)
             if value is not None:
                 payload[key] = value

@@ -6,6 +6,70 @@ Duration: 3-4 days
 
 Suggested GitHub labels: `sprint-3`, `retrieval`, `reranking`, `evaluation`, `performance`
 
+## Current Issue Mapping
+
+The live GitHub issues expanded and renumbered the original plan below. Use this
+mapping for current development; the older ticket backlog remains design context.
+Status was checked on 2026-10-13. This revision packages #38-42 on dev;
+GitHub is authoritative for issue closure. Validation checkpoints below record
+the earlier local implementation history.
+
+| Live ticket | GitHub issue | Status / next step |
+| --- | --- | --- |
+| S3-00 through S3-06 | #31 through #37 | Closed; model choices, contracts, config, normalization, dense and keyword retrieval implemented on dev |
+| S3-07: RRF fusion and candidate assembly | [#38](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/38) | Implemented on dev with deterministic tests |
+| S3-08: Cross-encoder reranker | [#39](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/39) | Implementation and tests on dev; keep open pending execution of the real-model integration test |
+| S3-09: Retrieval service and CLI | [#40](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/40) | Implemented on dev with a read-only shared snapshot, JSON output, and stage logs |
+| S3-10: Evaluation dataset | [#41](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/41) | Initial dataset implemented on dev: 28 synthetic questions and strict validator; human label review pending before production quality decisions |
+| S3-11: Metrics and comparison runner | [#42](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/42) | Implemented on dev: four modes, ranking metrics, failure records, latency percentiles, and versioned reports |
+| S3-12: Tune defaults and quality gates | [#43](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/43) | Next task: model-backed comparisons, then measured tuning |
+| S3-13: Regression tests and documentation | [#44](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/44) | Final integration and reproducibility checks |
+
+Issue #38 validation on Windows/Python 3.12.13: 29 fusion tests; the full gate
+passed with 304 tests passing, one cached-model integration test skipped, and
+92.34% coverage. Ruff, strict mypy, noop, and the idempotent indexing smoke also
+passed. No model quality claim follows from these offline tests.
+
+Issue #39 validation on Windows/Python 3.12.13: 27 reranker unit tests; the full
+gate passed with 331 tests passing, two cached-model integration tests skipped,
+and 92.13% coverage. Ruff, strict mypy, and noop passed. A separate offline check
+with a tiny temporary BERT model verified the installed CrossEncoder API, finite
+scores, pair batching, and actual truncation from 84 to 16 tokens. The pinned
+reranker weights were absent from the default cache; its marked semantic smoke
+test remains unrun. Both #38 and #39 remain local, uncommitted changes.
+
+Issue #40 validation on Windows/Python 3.12.13: 23 service/CLI tests; the full
+gate passed with 354 tests passing, two cached-model integration tests skipped,
+and 92.64% coverage. Ruff, strict mypy, noop, and the extended indexing/retrieval
+smoke passed. Checks cover the CLI subprocess, JSON/stdout separation, stage
+errors, model mismatch, filters, empty results, explicit reranker fallback,
+strict mode, and consistent snapshot reads during an index update. The POSIX
+make wrapper was added but not executed on this Windows host. Issues #38-40
+remain local, uncommitted changes; no GitHub issues have been closed.
+
+Issue #41 validation on Windows/Python 3.12.13: 41 dataset tests; the full gate
+passed with 395 tests passing, two cached-model integration tests skipped, and
+92.47% coverage. Ruff and strict mypy passed, including the fixture builder.
+Checks cover malformed records, unknown/stale chunk IDs, evidence excerpts,
+duplicate queries, declared group leakage, fingerprint drift, portable line
+endings, and deterministic rebuilding from a different working directory.
+The fixture has 28 assistant-authored questions over 14 synthetic pages, with
+16 development and 12 test records; human label review is pending. No semantic
+model comparison has been run. See [dataset documentation](../retrieval-evaluation.md).
+Issues #38-41 remain local and uncommitted; #42 is next.
+
+Issue #42 validation on Windows/Python 3.12.13: 41 new metric/runner tests;
+the full gate passed with 436 tests passing, two cached-model integration tests
+skipped, and 92.96% coverage. Ruff, strict mypy, noop, and the existing
+indexing/retrieval smoke passed. Tests cover hand-calculated ranking metrics,
+four-mode routing and budgets, repeatable rankings, versioned reports, snapshot
+consistency during index mutation, no-answer/zero-result accounting, strict
+reranker failures, and CLI subprocess execution from a different directory.
+Real BM25 is exercised; semantic comparisons use hash embeddings and a fake
+scorer, so they do not establish model quality. Issues #38-42 remain local and
+uncommitted; no GitHub issues were closed. Next: #43 model-backed comparisons
+and measured default tuning. See [evaluation commands](../retrieval-evaluation.md).
+
 ## Scope Boundaries
 
 - In scope: query processing, dense retrieval integration, keyword retrieval integration, score fusion, candidate assembly, reranking, retrieval metrics.

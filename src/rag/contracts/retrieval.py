@@ -4,16 +4,24 @@ import json
 import math
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import Literal
 
 from rag.contracts.chunk import Chunk
 
 RETRIEVAL_QUERY_SCHEMA_VERSION = "retrieval_query.v1"
-RETRIEVAL_CANDIDATE_SCHEMA_VERSION = "retrieval_candidate.v2"
+RETRIEVAL_CANDIDATE_SCHEMA_VERSION = "retrieval_candidate.v4"
 
 
 class RetrieverSource(StrEnum):
     DENSE = "dense"
     KEYWORD = "keyword"
+
+
+class RetrievalMode(StrEnum):
+    DENSE = "dense"
+    KEYWORD = "keyword"
+    HYBRID = "hybrid"
+    HYBRID_RERANK = "hybrid_rerank"
 
 
 @dataclass(frozen=True)
@@ -118,12 +126,85 @@ class KeywordDiagnostics:
 
 
 @dataclass(frozen=True)
+class FusionDiagnostics:
+    rrf_k: int
+    dense_rank: int | None = None
+    keyword_rank: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.rrf_k < 1:
+            raise ValueError("rrf_k must be at least 1")
+        if self.dense_rank is None and self.keyword_rank is None:
+            raise ValueError("at least one channel rank is required")
+        for name, rank in (
+            ("dense_rank", self.dense_rank),
+            ("keyword_rank", self.keyword_rank),
+        ):
+            if rank is not None and rank < 1:
+                raise ValueError(f"{name} must be at least 1")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "rrf_k": self.rrf_k,
+            "dense_rank": self.dense_rank,
+            "keyword_rank": self.keyword_rank,
+        }
+
+
+@dataclass(frozen=True)
+class RerankDiagnostics:
+    model_name: str
+    model_revision: str
+    max_sequence_length: int
+    duration_ms: float
+    status: Literal["scored", "fallback"]
+    input_tokens: int | None = None
+    fallback_reason: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.model_name or not self.model_revision:
+            raise ValueError("reranker model identity cannot be empty")
+        if self.max_sequence_length < 1:
+            raise ValueError("max_sequence_length must be positive")
+        if not math.isfinite(self.duration_ms) or self.duration_ms < 0:
+            raise ValueError("duration_ms must be finite and non-negative")
+        if self.status == "scored":
+            if self.input_tokens is None or self.input_tokens < 1:
+                raise ValueError("scored diagnostics require positive input_tokens")
+            if self.fallback_reason is not None:
+                raise ValueError("scored diagnostics cannot have a fallback_reason")
+        elif self.status == "fallback":
+            if not self.fallback_reason or self.input_tokens is not None:
+                raise ValueError("fallback requires a reason and unknown input_tokens")
+        else:
+            raise ValueError("invalid rerank status")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "model_name": self.model_name,
+            "model_revision": self.model_revision,
+            "max_sequence_length": self.max_sequence_length,
+            "duration_ms": self.duration_ms,
+            "status": self.status,
+            "input_tokens": self.input_tokens,
+            "truncated": (
+                self.input_tokens > self.max_sequence_length
+                if self.input_tokens is not None
+                else None
+            ),
+            "fallback_reason": self.fallback_reason,
+        }
+
+
+@dataclass(frozen=True)
 class RetrievalCandidate:
     chunk: Chunk
     scores: ScoreProvenance
     sources: frozenset[RetrieverSource]
     keyword_diagnostics: KeywordDiagnostics | None = None
     rank: int | None = None
+    fusion_diagnostics: FusionDiagnostics | None = None
+    rerank_diagnostics: RerankDiagnostics | None = None
 
     def __post_init__(self) -> None:
         if not self.sources:
@@ -142,6 +223,28 @@ class RetrievalCandidate:
             )
         if self.rank is not None and self.rank < 1:
             raise ValueError("rank must be at least 1")
+        if self.fusion_diagnostics is not None:
+            if self.scores.fusion_score is None:
+                raise ValueError("fusion_diagnostics requires fusion_score")
+            if has_dense_source != (self.fusion_diagnostics.dense_rank is not None):
+                raise ValueError("dense source and dense_rank must be present together")
+            if has_keyword_source != (self.fusion_diagnostics.keyword_rank is not None):
+                raise ValueError(
+                    "keyword source and keyword_rank must be present together"
+                )
+            if (
+                self.keyword_diagnostics is not None
+                and self.keyword_diagnostics.source_rank
+                != self.fusion_diagnostics.keyword_rank
+            ):
+                raise ValueError("keyword source_rank must match fusion keyword_rank")
+        if self.rerank_diagnostics is not None:
+            if (self.rerank_diagnostics.status == "scored") != (
+                self.scores.rerank_score is not None
+            ):
+                raise ValueError("rerank status must agree with rerank_score")
+            if self.scores.fusion_score is None:
+                raise ValueError("rerank diagnostics require fusion_score")
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -155,6 +258,16 @@ class RetrievalCandidate:
                 else None
             ),
             "rank": self.rank,
+            "fusion_diagnostics": (
+                self.fusion_diagnostics.to_dict()
+                if self.fusion_diagnostics is not None
+                else None
+            ),
+            "rerank_diagnostics": (
+                self.rerank_diagnostics.to_dict()
+                if self.rerank_diagnostics is not None
+                else None
+            ),
         }
 
     def to_json(self) -> str:

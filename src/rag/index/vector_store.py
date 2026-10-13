@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, Sequence, cast
@@ -15,6 +16,7 @@ from rag.contracts.indexing import (
 from rag.contracts.retrieval import QueryFilters
 from rag.index.schema import VectorStoreSchema
 from rag.index.sync import IndexedChunkState
+from rag.retrieve.filters import matches_query_filters
 
 
 class VectorStoreError(RuntimeError):
@@ -35,11 +37,7 @@ class VectorQueryResult:
             raise ValueError("score must be finite")
 
 
-class VectorStore(Protocol):
-    def bootstrap_collection(self, schema: VectorStoreSchema) -> None: ...
-
-    def upsert(self, rows: Sequence[VectorIndexRow]) -> int: ...
-
+class VectorSearch(Protocol):
     def query(
         self,
         vector: Sequence[float],
@@ -48,11 +46,45 @@ class VectorStore(Protocol):
         filters: QueryFilters | None = None,
     ) -> tuple[VectorQueryResult, ...]: ...
 
+
+class VectorStore(VectorSearch, Protocol):
+    def bootstrap_collection(self, schema: VectorStoreSchema) -> None: ...
+
+    def upsert(self, rows: Sequence[VectorIndexRow]) -> int: ...
+
     def delete(self, chunk_ids: Sequence[str]) -> int: ...
 
     def list_rows(self) -> tuple[VectorIndexRow, ...]: ...
 
     def get_indexed_states(self) -> tuple[IndexedChunkState, ...]: ...
+
+
+@dataclass(frozen=True)
+class VectorIndexSnapshot:
+    schema: VectorStoreSchema
+    rows: tuple[VectorIndexRow, ...]
+
+    def query(
+        self,
+        vector: Sequence[float],
+        *,
+        limit: int,
+        filters: QueryFilters | None = None,
+    ) -> tuple[VectorQueryResult, ...]:
+        if limit <= 0:
+            raise ValueError("limit must be greater than zero")
+        if len(vector) != self.schema.dim or not all(math.isfinite(v) for v in vector):
+            raise VectorStoreError(
+                "query vector must be finite and match collection dimension"
+            )
+        hits = (
+            VectorQueryResult(
+                row=row, score=_cosine_similarity(vector, row.embedding.vector)
+            )
+            for row in self.rows
+            if matches_query_filters(row.metadata, filters or QueryFilters())
+        )
+        return tuple(sorted(hits, key=lambda hit: (-hit.score, hit.row.row_id))[:limit])
 
 
 class SQLiteVectorStore:
@@ -200,6 +232,24 @@ class SQLiteVectorStore:
         self._require_schema()
         with self._connect() as connection:
             return self._load_row_payloads(connection)
+
+    def read_snapshot(self) -> VectorIndexSnapshot:
+        """Read schema and rows atomically without creating or modifying a DB."""
+        try:
+            uri = self.path.resolve().as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(uri, uri=True)) as connection:
+                connection.execute("BEGIN")
+                schema = self._load_schema(connection)
+                if schema is None:
+                    raise VectorStoreSchemaError(
+                        f"collection {self.collection_name!r} is not bootstrapped"
+                    )
+                rows = self._load_row_payloads(connection)
+                for row in rows:
+                    self._validate_row_against_schema(row=row, schema=schema)
+                return VectorIndexSnapshot(schema=schema, rows=rows)
+        except (sqlite3.Error, ValueError) as exc:
+            raise VectorStoreError(f"cannot read index {self.path}: {exc}") from exc
 
     def get_indexed_states(self) -> tuple[IndexedChunkState, ...]:
         self._require_schema()

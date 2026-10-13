@@ -1,4 +1,5 @@
 from rag.errors import RetrievalError, RetrievalStage
+from rag.retrieve.fusion import RRFFusion
 from rag.retrieve.interfaces import NoOpRetriever, Retriever
 from rag.retrieve.keyword import (
     BM25KeywordRetriever,
@@ -12,6 +13,7 @@ __all__ = [
     "BM25KeywordRetriever",
     "KeywordIndexError",
     "QueryNormalizer",
+    "RRFFusion",
     "RetrievalError",
     "RetrievalStage",
     "Retriever",

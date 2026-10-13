@@ -108,9 +108,12 @@ These tools assist development; the application remains local-model based.
 
 ## Baseline and remaining work
 
-Verified dev Windows baseline on 2026-10-13: 275 tests passed, one cached-model
-integration test skipped, and 91.96% application coverage; lint, formatting,
-types, noop, and smoke passed. Before integration onto dev, a fresh copy in a
+Verified dev Windows baseline including issues #38-42 on 2026-10-13:
+436 tests passed, two cached-model integration tests skipped, and 92.96%
+application coverage; lint, formatting, types, noop, and the extended
+indexing/retrieval smoke passed. An offline API check using a tiny temporary BERT
+model verified actual CrossEncoder scoring and truncation; it does not validate
+the selected model's retrieval quality. Before integration onto dev, a fresh copy in a
 differently named directory containing spaces recreated its own environment and
 passed setup, noop, smoke, and bundled notebook scaffolding. Setup preserves an
 existing .env.
@@ -121,8 +124,34 @@ and platform actually tested; a configured CI job is not a passed CI run.
 The dev branch additionally implements a cached local SentenceTransformer
 embedding provider, query normalization, metadata filters, and BM25 keyword
 retrieval with scoring diagnostics. The retrieval contracts include queries,
-candidates, and query-aware reranking. Remaining work includes hybrid fusion,
-the real cross-encoder adapter, grounded generation, evaluation, and hardening.
+candidates, and query-aware reranking. Issue #38 adds RRF fusion, candidate
+budgeting, and channel rank provenance. Issue #39 adds local cross-encoder
+reranking, model/truncation/timing diagnostics, and explicit unavailable-model
+fallback (`retrieval_candidate.v4`). See the live
+issue mapping in docs/sprints/SPRINT_3_EXECUTION_BOARD.md; its original ticket
+numbers differ from GitHub. Issue #40 adds the retrieval service and CLI
+(`python -m rag.pipeline.retrieve_rerank_pipeline --query "..."`), reading a
+single read-only SQLite snapshot for both channels. Its `retrieval_result.v1`
+envelope contains the typed query and evidence candidates for Sprint 4. The
+portable smoke now exercises this CLI with explicit test doubles. Issue #41 adds
+a strict evaluation dataset validator, 28 source-labeled questions over 14
+synthetic employee-benefits pages, and a reproducible fixture builder. Labels
+are assistant-authored independently of retrieval, with human review pending;
+the fixed split contains 16 development and 12 test queries. See
+docs/retrieval-evaluation.md. Issue #42 adds the comparison CLI
+(`python -m rag.pipeline.evaluate_retrieval`), Precision@k, Recall@k, MRR,
+nDCG@k, latency percentiles, paired dense-baseline deltas, and versioned reports.
+It defaults to the development split, shares one immutable index snapshot across
+four modes, and forces strict reranking. Failed queries stay in reports;
+answerable failures contribute zero to aggregate ranking means. No-answer cases
+are counted separately. Hash/fake-scorer comparisons validate determinism and
+wiring only; no real-model quality comparison has been performed on this set.
+Next is tuning from measured results (#43), Sprint 3
+regressions/docs (#44), grounded generation, and hardening.
+The implementation for #38-42 is packaged together on dev. Issue #39 still needs
+the opt-in integration test with the pinned real model before closure. The
+initial #41 dataset is implemented, but its human label review remains necessary
+before production quality decisions in #43. Check GitHub for current issue state.
 Confirm current code before relying on this snapshot.
 
 Normal indexing requires the pinned cached model weights. HashEmbeddingProvider

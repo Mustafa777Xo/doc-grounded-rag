@@ -1,0 +1,20 @@
+{
+  "chunking": {
+    "hard_max_size": 768,
+    "overlap": 64,
+    "target_size": 512
+  },
+  "chunks_file": "chunks.jsonl",
+  "corpus_id": "fictional-employee-benefits.v1",
+  "corpus_sha256": "04fda29d32589010cf318b3f94643a687ecee0592da21187c03598c08f0b4d50",
+  "dataset_id": "fictional-benefits-queries.v1",
+  "description": "Synthetic employee-benefits extracted-page fixture; not actual company policy or a PDF parsing benchmark.",
+  "label_provenance": "Assistant-authored from source_pages.json and questions.json without retrieval output; human review pending.",
+  "queries_file": "queries.jsonl",
+  "queries_sha256": "e69db6adf806f421738c39d10c92b2af34caec9c4d0ce1c950bdc524ff805d93",
+  "schema_version": "evaluation_dataset.v1",
+  "split_counts": {
+    "dev": 16,
+    "test": 12
+  }
+}

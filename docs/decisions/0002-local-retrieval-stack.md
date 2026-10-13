@@ -81,6 +81,12 @@ Use:
 Changing the cross-encoder does not invalidate stored dense vectors, but it does
 invalidate reranking latency and quality baselines.
 
+The issue #39 adapter enforces a configurable pair sequence limit (default 512,
+including special tokens) using longest-first truncation. It returns raw logits
+with an identity activation, records truncation and model identity, and exposes
+an explicit model-unavailable fallback to fused ordering. Runtime scoring
+failures remain errors. See docs/retrieval-and-reranking.md for configuration.
+
 ## Dependency Policy
 
 This decision records exact direct package versions. Transformers is pinned

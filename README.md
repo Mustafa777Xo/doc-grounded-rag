@@ -24,6 +24,8 @@ details are documented here:
 - [Architecture](docs/architecture.md)
 - [Ingestion and chunking](docs/ingestion-and-chunking.md)
 - [Embeddings and indexing](docs/embeddings-and-indexing.md)
+- [Retrieval, fusion, and cross-encoder reranking](docs/retrieval-and-reranking.md)
+- [Retrieval evaluation dataset](docs/retrieval-evaluation.md)
 - [Sprint 0 execution board](docs/sprints/SPRINT_0_EXECUTION_BOARD.md)
 - [ADR 0001: System boundaries](docs/decisions/0001-system-boundaries.md)
 
@@ -68,6 +70,8 @@ native binaries and system tooling still depend on the host OS and architecture.
 The smoke command parses the sample PDF and indexes it twice, enforcing zero
 writes on the second pass. It explicitly injects hash embeddings to validate
 pipeline wiring without model downloads. Outputs live under ignored data/smoke/.
+It also queries that index through normalization, dense retrieval, BM25, fusion,
+and a no-op reranker, checking that the CLI returns evidence successfully.
 Normal indexing uses the real SentenceTransformer provider and requires cached
 weights; see [the local retrieval stack](docs/decisions/0002-local-retrieval-stack.md)
 for the pinned model revisions and [indexing setup](docs/embeddings-and-indexing.md)
@@ -133,6 +137,9 @@ CHUNK_SIZE=512
 CHUNK_OVERLAP=64
 EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
 RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L6-v2
+RERANKER_MODEL_REVISION=c5ee24cb16019beea0893ab7796b1df96625c6b8
+RERANKER_MAX_SEQUENCE_LENGTH=512
+RERANKER_FALLBACK_ON_UNAVAILABLE=true
 DENSE_TOP_K=20
 KEYWORD_TOP_K=20
 FUSION_RRF_K=60
@@ -145,6 +152,19 @@ LOG_LEVEL=INFO
 The no-op pipeline does not require real PDFs or a populated `.env` file.
 
 ## Commands
+
+Query an existing index with cached semantic model weights:
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.retrieve_rerank_pipeline --query "Who is eligible for benefits?" --index data/index/vector_store.sqlite --collection default
+```
+
+The command returns one JSON evidence response on stdout and stage logs on
+stderr. An empty result is successful. Missing reranker weights produce an
+explicit fallback status; use `--strict-rerank` to fail instead. The dense model
+must match the index. See [query options and model setup](docs/retrieval-and-reranking.md)
+for filters, budgets, error stages, and prefetch instructions. The POSIX make
+equivalent is `make query QUERY='Who is eligible for benefits?'`.
 
 ```sh
 make install
@@ -251,7 +271,25 @@ Before merging, confirm:
 
 ## Evaluation
 
-The planned evaluation pipeline will measure retrieval quality, answer
-correctness, faithfulness, and citation accuracy against a fixed domain-specific
-question set. Sprint 0 only establishes the interfaces and local gates needed to
-support that work later.
+The versioned retrieval fixture contains 28 source-labeled questions over 14
+synthetic employee-benefits pages, with fixed development/test splits. Labels
+include exact evidence excerpts and explicit no-answer cases; human review is
+pending. Validate its schema, chunk references, and fingerprints without models:
+
+```sh
+uv run --locked --extra dev python -m rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
+```
+
+Compare dense, keyword, hybrid, and hybrid-plus-rerank retrieval against a matching
+index with cached model weights:
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.evaluate_retrieval --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --index data/eval/benefits.sqlite --collection benefits-v1 --output data/eval/benefits-dev-v1.json
+```
+
+The report includes Precision@k, Recall@k, MRR, nDCG@k, latency percentiles, raw
+results, failures, and model/configuration fingerprints. It defaults to the
+development split and refuses to overwrite reports. See [dataset setup, metric
+conventions, and reproducibility](docs/retrieval-evaluation.md). Default tuning
+from measured comparisons is next (#43). Answer correctness, faithfulness, and
+citation evaluation remain planned; the no-op evaluator does not measure quality.

@@ -303,10 +303,14 @@ def test_retrieval_contract_after_reindex_preserves_required_metadata(
         "scores",
         "sources",
         "keyword_diagnostics",
+        "fusion_diagnostics",
+        "rerank_diagnostics",
         "rank",
     }
     assert payload["sources"] == ["dense"]
     assert payload["keyword_diagnostics"] is None
+    assert payload["fusion_diagnostics"] is None
+    assert payload["rerank_diagnostics"] is None
     scores = payload["scores"]
     assert isinstance(scores, dict)
     assert isinstance(scores["dense_score"], float)
