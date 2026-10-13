@@ -1,0 +1,2457 @@
+{
+  "dataset": {
+    "chunking": {
+      "hard_max_size": 768,
+      "overlap": 64,
+      "target_size": 512
+    },
+    "chunks_file": "chunks.jsonl",
+    "corpus_id": "fictional-employee-benefits.v1",
+    "corpus_sha256": "04fda29d32589010cf318b3f94643a687ecee0592da21187c03598c08f0b4d50",
+    "dataset_id": "fictional-benefits-queries.v1",
+    "description": "Synthetic employee-benefits extracted-page fixture; not actual company policy or a PDF parsing benchmark.",
+    "label_provenance": "Assistant-authored from source_pages.json and questions.json without retrieval output; human review pending.",
+    "queries_file": "queries.jsonl",
+    "queries_sha256": "e69db6adf806f421738c39d10c92b2af34caec9c4d0ce1c950bdc524ff805d93",
+    "schema_version": "evaluation_dataset.v1",
+    "split_counts": {
+      "dev": 16,
+      "test": 12
+    }
+  },
+  "development": [
+    {
+      "aggregates": {
+        "dense": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 15.614549978636205,
+            "p95": 1891.446525012725,
+            "p99": 6379.396425004231
+          },
+          "metrics": {
+            "mrr": 0.8928571428571429,
+            "ndcg_at_k": 0.910213426265773,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 13.932300003943965,
+            "p95": 89.49067501816899,
+            "p99": 261.87781498301763
+          },
+          "metrics": {
+            "mrr": 0.8571428571428571,
+            "ndcg_at_k": 0.896271281623198,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid_rerank": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 170.74055000557564,
+            "p95": 262.9076749581145,
+            "p99": 412.5113749789306
+          },
+          "metrics": {
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9879908902663487,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "keyword": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 1.5316999924834818,
+            "p95": 8.155050003551878,
+            "p99": 19.910130000789643
+          },
+          "metrics": {
+            "mrr": 0.880952380952381,
+            "ndcg_at_k": 0.8897892522956404,
+            "precision_at_k": 0.21428571428571427,
+            "recall_at_k": 0.9464285714285714
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        }
+      },
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.8571428571428571,
+        "hybrid_ndcg": 0.896271281623198,
+        "keyword_candidate_recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 0.9879908902663487,
+        "p95_ms": 262.9076749581145,
+        "recall": 0.9821428571428571
+      },
+      "name": "baseline",
+      "parameters": {
+        "dense_top_k": 20,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 20,
+        "rerank_candidate_count": 20
+      },
+      "query_changes": [
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "When must a newly eligible employee sign up for coverage?",
+          "query_id": "benefits-04",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "My medical reimbursement was rejected. Who can reconsider it and what should I send?",
+          "query_id": "benefits-08",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": -0.19519002499605087,
+          "query": "What is the deadline?",
+          "query_id": "benefits-13",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+              "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.23936043176429644
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "Can I carry unused leave into next year?",
+          "query_id": "benefits-14",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.3065735963827292
+        }
+      ]
+    },
+    {
+      "aggregates": {
+        "dense": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 12.636999977985397,
+            "p95": 33.99867498956155,
+            "p99": 68.79717498959505
+          },
+          "metrics": {
+            "mrr": 0.8928571428571429,
+            "ndcg_at_k": 0.910213426265773,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 15.011500014225021,
+            "p95": 48.29185000562575,
+            "p99": 112.32541000645138
+          },
+          "metrics": {
+            "mrr": 0.8571428571428571,
+            "ndcg_at_k": 0.896271281623198,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid_rerank": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 167.17359999893233,
+            "p95": 213.17064999311697,
+            "p99": 271.05997000762727
+          },
+          "metrics": {
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9987780058540492,
+            "precision_at_k": 0.2571428571428572,
+            "recall_at_k": 1.0
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "keyword": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 0.6278500077314675,
+            "p95": 0.8729999681236222,
+            "p99": 0.8859599620336667
+          },
+          "metrics": {
+            "mrr": 0.880952380952381,
+            "ndcg_at_k": 0.8897892522956404,
+            "precision_at_k": 0.21428571428571427,
+            "recall_at_k": 0.9464285714285714
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        }
+      },
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.8571428571428571,
+        "hybrid_ndcg": 0.896271281623198,
+        "keyword_candidate_recall": 0.9821428571428571,
+        "mrr": 1.0,
+        "ndcg": 0.9987780058540492,
+        "p95_ms": 213.17064999311697,
+        "recall": 1.0
+      },
+      "name": "compact",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      },
+      "query_changes": [
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "When must a newly eligible employee sign up for coverage?",
+          "query_id": "benefits-04",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "My medical reimbursement was rejected. Who can reconsider it and what should I send?",
+          "query_id": "benefits-08",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": -0.19519002499605087,
+          "query": "What is the deadline?",
+          "query_id": "benefits-13",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+              "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.39038004999210174
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "Can I carry unused leave into next year?",
+          "query_id": "benefits-14",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.3065735963827292
+        }
+      ]
+    },
+    {
+      "aggregates": {
+        "dense": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 10.917499981587753,
+            "p95": 38.17019998678006,
+            "p99": 93.38267997954969
+          },
+          "metrics": {
+            "mrr": 0.8928571428571429,
+            "ndcg_at_k": 0.910213426265773,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 11.656950024189427,
+            "p95": 34.748324993415736,
+            "p99": 63.18262500863055
+          },
+          "metrics": {
+            "mrr": 0.8571428571428571,
+            "ndcg_at_k": 0.8943382467142742,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid_rerank": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 135.86000000941567,
+            "p95": 187.72544999956153,
+            "p99": 246.4062899991404
+          },
+          "metrics": {
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9879908902663487,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "keyword": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 0.6707499560434371,
+            "p95": 0.9047499916050583,
+            "p99": 1.047430030303076
+          },
+          "metrics": {
+            "mrr": 0.880952380952381,
+            "ndcg_at_k": 0.8897892522956404,
+            "precision_at_k": 0.21428571428571427,
+            "recall_at_k": 0.9464285714285714
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        }
+      },
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 0.9821428571428571,
+        "failures": 0,
+        "hybrid_candidate_recall": 0.9821428571428571,
+        "hybrid_mrr": 0.8571428571428571,
+        "hybrid_ndcg": 0.8943382467142742,
+        "keyword_candidate_recall": 0.9464285714285714,
+        "mrr": 1.0,
+        "ndcg": 0.9879908902663487,
+        "p95_ms": 187.72544999956153,
+        "recall": 0.9821428571428571
+      },
+      "name": "narrow",
+      "parameters": {
+        "dense_top_k": 5,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 5,
+        "rerank_candidate_count": 5
+      },
+      "query_changes": [
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "When must a newly eligible employee sign up for coverage?",
+          "query_id": "benefits-04",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "My medical reimbursement was rejected. Who can reconsider it and what should I send?",
+          "query_id": "benefits-08",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": -0.2222525137209842,
+          "query": "What is the deadline?",
+          "query_id": "benefits-13",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+              "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.2664229204892298
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "Can I carry unused leave into next year?",
+          "query_id": "benefits-14",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.3065735963827292
+        }
+      ]
+    },
+    {
+      "aggregates": {
+        "dense": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 12.075050006387755,
+            "p95": 31.606924952939153,
+            "p99": 71.9428249634802
+          },
+          "metrics": {
+            "mrr": 0.8928571428571429,
+            "ndcg_at_k": 0.910213426265773,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 14.737999998033047,
+            "p95": 40.357124991714954,
+            "p99": 91.95550498552618
+          },
+          "metrics": {
+            "mrr": 0.8571428571428571,
+            "ndcg_at_k": 0.8823291369806229,
+            "precision_at_k": 0.2285714285714286,
+            "recall_at_k": 0.9642857142857143
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid_rerank": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 158.91244998783804,
+            "p95": 192.1938500017859,
+            "p99": 223.8406099961139
+          },
+          "metrics": {
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9987780058540492,
+            "precision_at_k": 0.2571428571428572,
+            "recall_at_k": 1.0
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "keyword": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 0.6169000116642565,
+            "p95": 1.3244500005384907,
+            "p99": 1.3305700122145936
+          },
+          "metrics": {
+            "mrr": 0.880952380952381,
+            "ndcg_at_k": 0.8897892522956404,
+            "precision_at_k": 0.21428571428571427,
+            "recall_at_k": 0.9464285714285714
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        }
+      },
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.8571428571428571,
+        "hybrid_ndcg": 0.8823291369806229,
+        "keyword_candidate_recall": 0.9464285714285714,
+        "mrr": 1.0,
+        "ndcg": 0.9987780058540492,
+        "p95_ms": 192.1938500017859,
+        "recall": 1.0
+      },
+      "name": "dense_heavy",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 5,
+        "rerank_candidate_count": 10
+      },
+      "query_changes": [
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "When must a newly eligible employee sign up for coverage?",
+          "query_id": "benefits-04",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "My medical reimbursement was rejected. Who can reconsider it and what should I send?",
+          "query_id": "benefits-08",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": -0.3903800499921017,
+          "query": "What is the deadline?",
+          "query_id": "benefits-13",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p9-s0-e188-a453830bc430",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+              "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.5855700749881525
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "Can I carry unused leave into next year?",
+          "query_id": "benefits-14",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.3065735963827292
+        }
+      ]
+    },
+    {
+      "aggregates": {
+        "dense": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 12.588850018801168,
+            "p95": 31.27734997542575,
+            "p99": 54.17490998515858
+          },
+          "metrics": {
+            "mrr": 0.8928571428571429,
+            "ndcg_at_k": 0.910213426265773,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 11.21880000573583,
+            "p95": 27.989749985863455,
+            "p99": 51.19114996923598
+          },
+          "metrics": {
+            "mrr": 0.8571428571428571,
+            "ndcg_at_k": 0.8974932757691488,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid_rerank": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 139.08210000954568,
+            "p95": 215.86810001463164,
+            "p99": 243.22090003697667
+          },
+          "metrics": {
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9987780058540492,
+            "precision_at_k": 0.2571428571428572,
+            "recall_at_k": 1.0
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "keyword": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 0.7941999938338995,
+            "p95": 1.206350018037483,
+            "p99": 1.4543900208082048
+          },
+          "metrics": {
+            "mrr": 0.880952380952381,
+            "ndcg_at_k": 0.8897892522956404,
+            "precision_at_k": 0.21428571428571427,
+            "recall_at_k": 0.9464285714285714
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        }
+      },
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 0.9821428571428571,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.8571428571428571,
+        "hybrid_ndcg": 0.8974932757691488,
+        "keyword_candidate_recall": 0.9821428571428571,
+        "mrr": 1.0,
+        "ndcg": 0.9987780058540492,
+        "p95_ms": 215.86810001463164,
+        "recall": 1.0
+      },
+      "name": "keyword_heavy",
+      "parameters": {
+        "dense_top_k": 5,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      },
+      "query_changes": [
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "When must a newly eligible employee sign up for coverage?",
+          "query_id": "benefits-04",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "My medical reimbursement was rejected. Who can reconsider it and what should I send?",
+          "query_id": "benefits-08",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": -0.17808210695273852,
+          "query": "What is the deadline?",
+          "query_id": "benefits-13",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+              "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.3732721319487894
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "Can I carry unused leave into next year?",
+          "query_id": "benefits-14",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.3065735963827292
+        }
+      ]
+    },
+    {
+      "aggregates": {
+        "dense": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 19.076500000664964,
+            "p95": 32.45940001215786,
+            "p99": 51.64787999819963
+          },
+          "metrics": {
+            "mrr": 0.8928571428571429,
+            "ndcg_at_k": 0.910213426265773,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 17.02220001607202,
+            "p95": 32.97670000756625,
+            "p99": 56.57949997403192
+          },
+          "metrics": {
+            "mrr": 0.8571428571428571,
+            "ndcg_at_k": 0.896271281623198,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid_rerank": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 156.95194998988882,
+            "p95": 198.60537501517683,
+            "p99": 217.99995496403426
+          },
+          "metrics": {
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9987780058540492,
+            "precision_at_k": 0.2571428571428572,
+            "recall_at_k": 1.0
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "keyword": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 1.4002500101923943,
+            "p95": 2.3571499914396554,
+            "p99": 2.9347099887672807
+          },
+          "metrics": {
+            "mrr": 0.880952380952381,
+            "ndcg_at_k": 0.8897892522956404,
+            "precision_at_k": 0.21428571428571427,
+            "recall_at_k": 0.9464285714285714
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        }
+      },
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.8571428571428571,
+        "hybrid_ndcg": 0.896271281623198,
+        "keyword_candidate_recall": 0.9821428571428571,
+        "mrr": 1.0,
+        "ndcg": 0.9987780058540492,
+        "p95_ms": 198.60537501517683,
+        "recall": 1.0
+      },
+      "name": "rrf20",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 5,
+        "fusion_rrf_k": 20,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      },
+      "query_changes": [
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "When must a newly eligible employee sign up for coverage?",
+          "query_id": "benefits-04",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "My medical reimbursement was rejected. Who can reconsider it and what should I send?",
+          "query_id": "benefits-08",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": -0.19519002499605087,
+          "query": "What is the deadline?",
+          "query_id": "benefits-13",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+              "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.39038004999210174
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "Can I carry unused leave into next year?",
+          "query_id": "benefits-14",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.3065735963827292
+        }
+      ]
+    },
+    {
+      "aggregates": {
+        "dense": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 26.988850004272535,
+            "p95": 38.593050005147234,
+            "p99": 60.21597001818007
+          },
+          "metrics": {
+            "mrr": 0.8928571428571429,
+            "ndcg_at_k": 0.910213426265773,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 14.561349991708994,
+            "p95": 42.79237499576993,
+            "p99": 66.36559498147106
+          },
+          "metrics": {
+            "mrr": 0.8571428571428571,
+            "ndcg_at_k": 0.896271281623198,
+            "precision_at_k": 0.24285714285714288,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid_rerank": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 145.26379999006167,
+            "p95": 219.05564998451155,
+            "p99": 301.7132100037997
+          },
+          "metrics": {
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9987780058540492,
+            "precision_at_k": 0.2571428571428572,
+            "recall_at_k": 1.0
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "keyword": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 1.2937500141561031,
+            "p95": 1.957025015144609,
+            "p99": 2.1901250089285895
+          },
+          "metrics": {
+            "mrr": 0.880952380952381,
+            "ndcg_at_k": 0.8897892522956404,
+            "precision_at_k": 0.21428571428571427,
+            "recall_at_k": 0.9464285714285714
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        }
+      },
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.8571428571428571,
+        "hybrid_ndcg": 0.896271281623198,
+        "keyword_candidate_recall": 0.9821428571428571,
+        "mrr": 1.0,
+        "ndcg": 0.9987780058540492,
+        "p95_ms": 219.05564998451155,
+        "recall": 1.0
+      },
+      "name": "rrf100",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 5,
+        "fusion_rrf_k": 100,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      },
+      "query_changes": [
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "When must a newly eligible employee sign up for coverage?",
+          "query_id": "benefits-04",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "My medical reimbursement was rejected. Who can reconsider it and what should I send?",
+          "query_id": "benefits-08",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": -0.19519002499605087,
+          "query": "What is the deadline?",
+          "query_id": "benefits-13",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+              "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.39038004999210174
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "Can I carry unused leave into next year?",
+          "query_id": "benefits-14",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+              "fictional-benefits-v1-p7-s0-e126-a9e35539159c"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.3065735963827292
+        }
+      ]
+    },
+    {
+      "aggregates": {
+        "dense": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 14.34640001389198,
+            "p95": 42.44167497381568,
+            "p99": 59.423534991219626
+          },
+          "metrics": {
+            "mrr": 0.8928571428571429,
+            "ndcg_at_k": 0.9086176105534863,
+            "precision_at_k": 0.38095238095238093,
+            "recall_at_k": 0.9642857142857143
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 16.234999988228083,
+            "p95": 63.28775000292808,
+            "p99": 139.35491002630437
+          },
+          "metrics": {
+            "mrr": 0.8571428571428571,
+            "ndcg_at_k": 0.8918576560526735,
+            "precision_at_k": 0.38095238095238093,
+            "recall_at_k": 0.9642857142857143
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "hybrid_rerank": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 169.57410000031814,
+            "p95": 206.60272501118015,
+            "p99": 216.87454502971377
+          },
+          "metrics": {
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0,
+            "precision_at_k": 0.4047619047619047,
+            "recall_at_k": 0.9821428571428571
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        },
+        "keyword": {
+          "answerable_queries": 14,
+          "answerable_zero_results": 0,
+          "failed": 0,
+          "latency_ms": {
+            "p50": 1.4642000023741275,
+            "p95": 2.0800750062335283,
+            "p99": 2.263855008641258
+          },
+          "metrics": {
+            "mrr": 0.880952380952381,
+            "ndcg_at_k": 0.8926070621538781,
+            "precision_at_k": 0.35714285714285715,
+            "recall_at_k": 0.9464285714285714
+          },
+          "no_answer_failures": 0,
+          "no_answer_queries": 2,
+          "no_answer_zero_results": 0,
+          "queries": 16,
+          "succeeded": 16,
+          "zero_results": 0
+        }
+      },
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.8571428571428571,
+        "hybrid_ndcg": 0.8918576560526735,
+        "keyword_candidate_recall": 0.9821428571428571,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "p95_ms": 206.60272501118015,
+        "recall": 0.9821428571428571
+      },
+      "name": "top3",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 3,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      },
+      "query_changes": [
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "When must a newly eligible employee sign up for coverage?",
+          "query_id": "benefits-04",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p8-s0-e170-d1767e0b812e"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "My medical reimbursement was rejected. Who can reconsider it and what should I send?",
+          "query_id": "benefits-08",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.36907024642854247
+        },
+        {
+          "hybrid_minus_dense_ndcg": -0.23463936301137822,
+          "query": "What is the deadline?",
+          "query_id": "benefits-13",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p1-s0-e203-3a3542179186",
+              "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p4-s0-e152-199e6442e16c",
+              "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+              "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.46927872602275644
+        },
+        {
+          "hybrid_minus_dense_ndcg": 0.0,
+          "query": "Can I carry unused leave into next year?",
+          "query_id": "benefits-14",
+          "ranked_ids": {
+            "dense": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b"
+            ],
+            "hybrid": [
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7"
+            ],
+            "hybrid_rerank": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ],
+            "keyword": [
+              "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+              "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+              "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+            ]
+          },
+          "rerank_minus_hybrid_ndcg": 0.3065735963827292
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "machine": "AMD64",
+    "packages": {
+      "bm25s": "0.3.10",
+      "doc-grounded-rag": "0.1.0",
+      "numpy": "2.2.6",
+      "pydantic": "2.14.1",
+      "scipy": "1.18.1",
+      "sentence-transformers": "5.6.0",
+      "torch": "2.7.1",
+      "transformers": "4.57.6"
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.13",
+    "rag_source_sha256": "7c2aab1aeaef6984eb636df021cc774da8cf7ff5ca12ad7466ca3fb8bd96e5bb"
+  },
+  "held_out_aggregates": {
+    "dense": {
+      "answerable_queries": 11,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 22.566800005733967,
+        "p95": 111.99968496512145,
+        "p99": 184.4858569599456
+      },
+      "metrics": {
+        "mrr": 0.9393939393939394,
+        "ndcg_at_k": 0.9497184026841794,
+        "precision_at_k": 0.23636363636363636,
+        "recall_at_k": 1.0
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 1,
+      "no_answer_zero_results": 0,
+      "queries": 12,
+      "succeeded": 12,
+      "zero_results": 0
+    },
+    "hybrid": {
+      "answerable_queries": 11,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 12.81944999936968,
+        "p95": 76.32702002010764,
+        "p99": 138.01660401688432
+      },
+      "metrics": {
+        "mrr": 0.9393939393939394,
+        "ndcg_at_k": 0.9497184026841794,
+        "precision_at_k": 0.23636363636363636,
+        "recall_at_k": 1.0
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 1,
+      "no_answer_zero_results": 0,
+      "queries": 12,
+      "succeeded": 12,
+      "zero_results": 0
+    },
+    "hybrid_rerank": {
+      "answerable_queries": 11,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 169.82944999472238,
+        "p95": 259.5866599702275,
+        "p99": 319.4164519687184
+      },
+      "metrics": {
+        "mrr": 0.9318181818181818,
+        "ndcg_at_k": 0.9482433234612176,
+        "precision_at_k": 0.23636363636363636,
+        "recall_at_k": 1.0
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 1,
+      "no_answer_zero_results": 0,
+      "queries": 12,
+      "succeeded": 12,
+      "zero_results": 0
+    },
+    "keyword": {
+      "answerable_queries": 11,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 1.5893500240053982,
+        "p95": 3.3270450076088305,
+        "p99": 3.5910890204831962
+      },
+      "metrics": {
+        "mrr": 0.9272727272727272,
+        "ndcg_at_k": 0.9173428087516978,
+        "precision_at_k": 0.21818181818181823,
+        "recall_at_k": 0.9696969696969696
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 1,
+      "no_answer_zero_results": 0,
+      "queries": 12,
+      "succeeded": 12,
+      "zero_results": 0
+    }
+  },
+  "held_out_gates": {
+    "candidate_recall_nonregression": true,
+    "latency_within_budget": true,
+    "no_failures": true,
+    "reranking_improves": false
+  },
+  "held_out_measurement": {
+    "dense_candidate_recall": 1.0,
+    "failures": 0,
+    "hybrid_candidate_recall": 1.0,
+    "hybrid_mrr": 0.9393939393939394,
+    "hybrid_ndcg": 0.9497184026841794,
+    "keyword_candidate_recall": 0.9696969696969696,
+    "mrr": 0.9318181818181818,
+    "ndcg": 0.9482433234612176,
+    "p95_ms": 259.5866599702275,
+    "recall": 1.0
+  },
+  "held_out_query_changes": [
+    {
+      "hybrid_minus_dense_ndcg": 0.0,
+      "query": "Can I put my 27-year-old child on the employee plan?",
+      "query_id": "benefits-17",
+      "ranked_ids": {
+        "dense": [
+          "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+          "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+          "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+          "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+          "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+        ],
+        "hybrid": [
+          "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+          "fictional-benefits-v1-p9-s0-e188-a453830bc430",
+          "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+          "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+          "fictional-benefits-v1-p11-s0-e193-a8a310d0e197"
+        ],
+        "hybrid_rerank": [
+          "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+          "fictional-benefits-v1-p11-s0-e193-a8a310d0e197",
+          "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+          "fictional-benefits-v1-p8-s0-e170-d1767e0b812e",
+          "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+        ],
+        "keyword": [
+          "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+          "fictional-benefits-v1-p9-s0-e188-a453830bc430",
+          "fictional-benefits-v1-p7-s0-e126-a9e35539159c",
+          "fictional-benefits-v1-p0-s0-e181-7961269ca1df",
+          "fictional-benefits-v1-p8-s0-e170-d1767e0b812e"
+        ]
+      },
+      "rerank_minus_hybrid_ndcg": -0.06932344192660694
+    },
+    {
+      "hybrid_minus_dense_ndcg": 0.0,
+      "query": "How much will the company contribute?",
+      "query_id": "benefits-28",
+      "ranked_ids": {
+        "dense": [
+          "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+          "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+          "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+          "fictional-benefits-v1-p6-s0-e128-a237755f65a7",
+          "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0"
+        ],
+        "hybrid": [
+          "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+          "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+          "fictional-benefits-v1-p9-s0-e188-a453830bc430",
+          "fictional-benefits-v1-p2-s0-e213-3c03051a14a7",
+          "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a"
+        ],
+        "hybrid_rerank": [
+          "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+          "fictional-benefits-v1-p10-s0-e203-1a912e6bf96a",
+          "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+          "fictional-benefits-v1-p5-s0-e193-26b15d50dc9b",
+          "fictional-benefits-v1-p9-s0-e188-a453830bc430"
+        ],
+        "keyword": [
+          "fictional-benefits-v1-p13-s0-e163-dfc09468051e",
+          "fictional-benefits-v1-p3-s0-e189-aa7b72d22fa5",
+          "fictional-benefits-v1-p12-s0-e149-dab1ada3e2d0",
+          "fictional-benefits-v1-p9-s0-e188-a453830bc430",
+          "fictional-benefits-v1-p2-s0-e213-3c03051a14a7"
+        ]
+      },
+      "rerank_minus_hybrid_ndcg": 0.053097570474025524
+    }
+  ],
+  "index": {
+    "schema": {
+      "chunk_schema_version": "chunk.v1",
+      "collection_name": "benefits-v1",
+      "dim": 384,
+      "embedding_schema_version": "embedding.v1",
+      "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+      "model_version": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+      "vector_index_schema_version": "vector_index.v1"
+    },
+    "sha256": "dd11b079bf5ac9f05d21570c7ce8308372bc68316f43d26cfd3008499f97d6e6"
+  },
+  "label_review_status": "Assistant-authored synthetic labels; human review pending.",
+  "latency_budget_ms": 400,
+  "latency_policy": "Baseline mixed cold/warm p95 rounded up to 100 ms plus one 100 ms scheduler-noise bucket; host-specific.",
+  "model_configuration": {
+    "embedding_batch_size": 32,
+    "embedding_max_chars": 4096,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_model_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+    "reranker_batch_size": 16,
+    "reranker_fallback_on_unavailable": false,
+    "reranker_max_sequence_length": 512,
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "reranker_model_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8"
+  },
+  "parameters": {
+    "dense_top_k": 10,
+    "final_result_count": 5,
+    "fusion_rrf_k": 60,
+    "keyword_top_k": 5,
+    "rerank_candidate_count": 10
+  },
+  "protocol_note": "The first exploratory run prioritized nDCG across different cutoffs. That flawed selection rule was corrected to prioritize recall before inspecting held-out scores. This report uses the corrected fixed grid; held-out results did not select parameters.",
+  "quality_promotion_ready": false,
+  "real_model_ranking_and_metrics_repeatable": true,
+  "repeat_dev_aggregates": {
+    "dense": {
+      "answerable_queries": 14,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 28.759100008755922,
+        "p95": 82.87092500540894,
+        "p99": 179.24418503826013
+      },
+      "metrics": {
+        "mrr": 0.8928571428571429,
+        "ndcg_at_k": 0.910213426265773,
+        "precision_at_k": 0.24285714285714288,
+        "recall_at_k": 0.9821428571428571
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 16,
+      "succeeded": 16,
+      "zero_results": 0
+    },
+    "hybrid": {
+      "answerable_queries": 14,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 16.41564999590628,
+        "p95": 44.67777500394732,
+        "p99": 69.68979497905819
+      },
+      "metrics": {
+        "mrr": 0.8571428571428571,
+        "ndcg_at_k": 0.8823291369806229,
+        "precision_at_k": 0.2285714285714286,
+        "recall_at_k": 0.9642857142857143
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 16,
+      "succeeded": 16,
+      "zero_results": 0
+    },
+    "hybrid_rerank": {
+      "answerable_queries": 14,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 156.7671000084374,
+        "p95": 197.34322499425616,
+        "p99": 228.1962449866114
+      },
+      "metrics": {
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9987780058540492,
+        "precision_at_k": 0.2571428571428572,
+        "recall_at_k": 1.0
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 16,
+      "succeeded": 16,
+      "zero_results": 0
+    },
+    "keyword": {
+      "answerable_queries": 14,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 1.050299993949011,
+        "p95": 2.1398250391939655,
+        "p99": 2.196765018743463
+      },
+      "metrics": {
+        "mrr": 0.880952380952381,
+        "ndcg_at_k": 0.8897892522956404,
+        "precision_at_k": 0.21428571428571427,
+        "recall_at_k": 0.9464285714285714
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 16,
+      "succeeded": 16,
+      "zero_results": 0
+    }
+  },
+  "schema_version": "retrieval_tuning.v1",
+  "selected": "dense_heavy",
+  "selected_post_first_query_p95_ms": 174.5540199917741,
+  "selection_policy": "Development quality nonregression, candidate recall, rerank gain, latency; highest recall then MRR/nDCG then smallest budgets. Held-out results never select configuration.",
+  "validation_date": "2026-10-13"
+}

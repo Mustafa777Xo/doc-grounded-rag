@@ -1,0 +1,14 @@
+{
+  "dataset_id": "fictional-benefits-queries.v1",
+  "evidence": "docs/benchmarks/s3-tuning-windows-x86_64.json",
+  "reason": "Development winner; held-out reranking gain failed. Application defaults unchanged; human label review pending.",
+  "schema_version": "retrieval_profile.v1",
+  "settings": {
+    "dense_top_k": 10,
+    "final_result_count": 5,
+    "fusion_rrf_k": 60,
+    "keyword_top_k": 5,
+    "rerank_candidate_count": 10
+  },
+  "status": "candidate_not_promoted"
+}

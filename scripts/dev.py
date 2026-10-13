@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -43,7 +44,12 @@ def check() -> None:
     run_module("ruff", "check", ".")
     run_module("ruff", "format", "--check", ".")
     run_module(
-        "mypy", "src/", "tests/", "scripts/dev.py", "scripts/build_eval_fixture.py"
+        "mypy",
+        "src/",
+        "tests/",
+        "scripts/dev.py",
+        "scripts/build_eval_fixture.py",
+        "scripts/tune_retrieval.py",
     )
     run_module(
         "pytest", "--cov=rag", "--cov-report=term-missing", "--cov-fail-under=60"
@@ -110,9 +116,24 @@ def smoke() -> None:
         raise RuntimeError("Retrieval smoke must return evidence from the sample index")
 
 
+def models() -> None:
+    """Opt in to real cached-model tests without OS-specific shell syntax."""
+    subprocess.run(
+        [sys.executable, "-m", "pytest", "tests/integration", "-q"],
+        cwd=ROOT,
+        check=True,
+        env={
+            **os.environ,
+            "RUN_LOCAL_MODEL_TESTS": "1",
+            "HF_HUB_OFFLINE": "1",
+            "TRANSFORMERS_OFFLINE": "1",
+        },
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=("setup", "check", "noop", "smoke"))
+    parser.add_argument("task", choices=("setup", "check", "noop", "smoke", "models"))
     task = parser.parse_args().task
     try:
         if task == "setup":
@@ -121,6 +142,8 @@ def main() -> int:
             check()
         elif task == "noop":
             run_module("rag.pipeline.orchestrator")
+        elif task == "models":
+            models()
         else:
             smoke()
     except subprocess.CalledProcessError as exc:

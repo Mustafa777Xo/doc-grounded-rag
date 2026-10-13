@@ -26,6 +26,7 @@ details are documented here:
 - [Embeddings and indexing](docs/embeddings-and-indexing.md)
 - [Retrieval, fusion, and cross-encoder reranking](docs/retrieval-and-reranking.md)
 - [Retrieval evaluation dataset](docs/retrieval-evaluation.md)
+- [Sprint 3 reproduction, measurements, and remaining quality gate](docs/sprint3-validation.md)
 - [Sprint 0 execution board](docs/sprints/SPRINT_0_EXECUTION_BOARD.md)
 - [ADR 0001: System boundaries](docs/decisions/0001-system-boundaries.md)
 
@@ -76,6 +77,9 @@ Normal indexing uses the real SentenceTransformer provider and requires cached
 weights; see [the local retrieval stack](docs/decisions/0002-local-retrieval-stack.md)
 for the pinned model revisions and [indexing setup](docs/embeddings-and-indexing.md)
 for the prefetch workflow. Model-dependent integration tests are opt-in.
+
+After prefetching, `uv run --locked --extra dev python scripts/dev.py models`
+runs the real-model integration tests offline on any supported development OS.
 
 [Development checks](.github/workflows/check.yml) run this same setup and
 validation on Windows, Linux, and macOS after push/PR or manual workflow dispatch.
@@ -290,6 +294,9 @@ uv run --locked --extra dev python -m rag.pipeline.evaluate_retrieval --manifest
 The report includes Precision@k, Recall@k, MRR, nDCG@k, latency percentiles, raw
 results, failures, and model/configuration fingerprints. It defaults to the
 development split and refuses to overwrite reports. See [dataset setup, metric
-conventions, and reproducibility](docs/retrieval-evaluation.md). Default tuning
-from measured comparisons is next (#43). Answer correctness, faithfulness, and
-citation evaluation remain planned; the no-op evaluator does not measure quality.
+conventions, and reproducibility](docs/retrieval-evaluation.md). Real-model tuning
+selected a smaller development candidate, but its held-out reranking scores
+slightly regressed; application defaults are unchanged and #43 quality sign-off
+remains open. See [results and reproduction](docs/sprint3-validation.md).
+Answer correctness, faithfulness, and citation evaluation remain planned; the
+no-op evaluator does not measure quality.

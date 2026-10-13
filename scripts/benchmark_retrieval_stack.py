@@ -367,6 +367,8 @@ def _prefetch() -> None:
             repo_id=model_id,
             revision=revision,
             allow_patterns=allow_patterns,
+            # Avoid racing Hub symlink-capability detection on first Windows use.
+            max_workers=1 if os.name == "nt" else 8,
         )
         print(json.dumps({"model_id": model_id, "revision": revision, "path": path}))
 

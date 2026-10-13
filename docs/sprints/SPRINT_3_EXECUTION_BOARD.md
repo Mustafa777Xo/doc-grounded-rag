@@ -18,12 +18,22 @@ the earlier local implementation history.
 | --- | --- | --- |
 | S3-00 through S3-06 | #31 through #37 | Closed; model choices, contracts, config, normalization, dense and keyword retrieval implemented on dev |
 | S3-07: RRF fusion and candidate assembly | [#38](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/38) | Implemented on dev with deterministic tests |
-| S3-08: Cross-encoder reranker | [#39](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/39) | Implementation and tests on dev; keep open pending execution of the real-model integration test |
+| S3-08: Cross-encoder reranker | [#39](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/39) | Complete: pinned real-model integration test passed offline on Windows |
 | S3-09: Retrieval service and CLI | [#40](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/40) | Implemented on dev with a read-only shared snapshot, JSON output, and stage logs |
 | S3-10: Evaluation dataset | [#41](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/41) | Initial dataset implemented on dev: 28 synthetic questions and strict validator; human label review pending before production quality decisions |
 | S3-11: Metrics and comparison runner | [#42](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/42) | Implemented on dev: four modes, ranking metrics, failure records, latency percentiles, and versioned reports |
-| S3-12: Tune defaults and quality gates | [#43](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/43) | Next task: model-backed comparisons, then measured tuning |
-| S3-13: Regression tests and documentation | [#44](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/44) | Final integration and reproducibility checks |
+| S3-12: Tune defaults and quality gates | [#43](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/43) | Measured development candidate and gates implemented; keep open because held-out reranking regresses; defaults unchanged |
+| S3-13: Regression tests and documentation | [#44](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/44) | Regression, reproduction, troubleshooting, and Sprint 4 contract checks complete; sprint quality sign-off still depends on #43 |
+
+Latest validation: 454 default tests passed, two opt-in tests skipped, 93.03%
+coverage; both pinned real-model integration tests separately passed offline.
+Ruff, formatting, strict mypy, noop, hash smoke, and the documented real-PDF
+semantic-index/strict-query workflow passed on Windows/Python 3.12.13. The new
+gates explicitly reject held-out reranking regression. The eight-configuration
+development experiment and repeat selected 10/5/60/10/5, but held-out MRR fell
+from 0.939394 to 0.931818. Candidate recall and the observed local latency budget
+pass. Do not promote defaults or declare Sprint 3 quality complete. See
+[Sprint 3 evidence and next steps](../sprint3-validation.md).
 
 Issue #38 validation on Windows/Python 3.12.13: 29 fusion tests; the full gate
 passed with 304 tests passing, one cached-model integration test skipped, and

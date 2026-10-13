@@ -44,6 +44,8 @@ uv run --locked --extra dev python scripts/dev.py smoke
   check runs Ruff, strict mypy, pytest, and the coverage gate. Use noop for wiring
   changes and smoke for ingestion/index changes; smoke verifies zero writes on
   the second indexing pass.
+- After prefetching pinned weights, `scripts/dev.py models` opts into both real
+  model integration tests with offline flags, without OS-specific shell syntax.
 - Update uv.lock only for intentional dependency changes. Preserve .gitattributes:
   PDF line-ending conversion changes fixture bytes, offsets, and document hashes.
 - If host sandbox permissions block uv caches or test temporary directories,
@@ -108,12 +110,14 @@ These tools assist development; the application remains local-model based.
 
 ## Baseline and remaining work
 
-Verified dev Windows baseline including issues #38-42 on 2026-10-13:
-436 tests passed, two cached-model integration tests skipped, and 92.96%
+Verified dev Windows baseline on 2026-10-13:
+454 tests passed, two cached-model integration tests skipped, and 93.03%
 application coverage; lint, formatting, types, noop, and the extended
-indexing/retrieval smoke passed. An offline API check using a tiny temporary BERT
-model verified actual CrossEncoder scoring and truncation; it does not validate
-the selected model's retrieval quality. Before integration onto dev, a fresh copy in a
+indexing/retrieval smoke passed. Both real-model integration tests separately
+passed offline through `scripts/dev.py models`. The documented real-PDF ingestion,
+semantic index/reindex, and strict reranked query workflow also passed, with zero
+writes on the second indexing pass and correct claims evidence on page 1.
+Before integration onto dev, a fresh copy in a
 differently named directory containing spaces recreated its own environment and
 passed setup, noop, smoke, and bundled notebook scaffolding. Setup preserves an
 existing .env.
@@ -144,14 +148,19 @@ nDCG@k, latency percentiles, paired dense-baseline deltas, and versioned reports
 It defaults to the development split, shares one immutable index snapshot across
 four modes, and forces strict reranking. Failed queries stay in reports;
 answerable failures contribute zero to aggregate ranking means. No-answer cases
-are counted separately. Hash/fake-scorer comparisons validate determinism and
-wiring only; no real-model quality comparison has been performed on this set.
-Next is tuning from measured results (#43), Sprint 3
-regressions/docs (#44), grounded generation, and hardening.
-The implementation for #38-42 is packaged together on dev. Issue #39 still needs
-the opt-in integration test with the pinned real model before closure. The
-initial #41 dataset is implemented, but its human label review remains necessary
-before production quality decisions in #43. Check GitHub for current issue state.
+are counted separately. Issue #39 real-model verification and #44 regression/
+documentation work are now complete. The reproducible #43 tuning grid selected
+dense=10, keyword=5, RRF=60, rerank=10, final=5 on development data. Its measured
+profile and results are committed as review artifacts, but not promoted: held-out
+MRR decreased from 0.939394 (hybrid) to 0.931818 (reranked), and nDCG also fell.
+The application defaults remain 20/20/60/20/5. Do not silently switch to the
+candidate or tune against the exposed held-out set. #43 and Sprint 3 quality
+sign-off remain open pending reviewed representative development evidence and
+fresh held-out validation. Human review of the synthetic labels is still pending.
+See docs/sprint3-validation.md, scripts/tune_retrieval.py, and
+docs/benchmarks/s3-tuning-windows-x86_64.json for reproduction, measurements,
+regression analysis, and the failed promotion gate. Hash/fake-scorer tests still
+prove wiring only. Model caches remain machine-local. Check GitHub for issue state.
 Confirm current code before relying on this snapshot.
 
 Normal indexing requires the pinned cached model weights. HashEmbeddingProvider

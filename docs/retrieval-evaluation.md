@@ -107,7 +107,8 @@ uv run --locked --extra dev python -m rag.pipeline.embed_index_pipeline --chunks
 ```
 
 This indexing command requires the real model; dataset validation and rebuilding
-do not. Model-backed comparison runs have not yet been performed on this set.
+do not. The [Sprint 3 measurements](sprint3-validation.md) record the first real-model
+development and held-out comparisons, including a failed held-out reranking gate.
 
 Edit authored source pages and questions before regenerating derived files.
 Review label and split changes together, update dataset/corpus versions for
@@ -208,5 +209,7 @@ For fixed data, models, settings, and environment, rankings and metric values
 should repeat. Timing fields and reranker timing diagnostics naturally vary, and
 bitwise equality across different hardware is not guaranteed. The tests verify
 repeatable ordering and metrics with explicit deterministic doubles. Model-backed
-quality comparisons and default tuning remain work for #43; no quality threshold
-or model improvement is inferred from the unit-test results.
+quality comparisons are recorded in [Sprint 3 validation](sprint3-validation.md).
+The development-selected profile remains unpromoted because held-out reranking
+slightly regresses. #43 quality sign-off remains open; no model improvement is
+inferred from the unit-test results.
