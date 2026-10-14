@@ -48,6 +48,26 @@ writes, and a smoke-tested semantic read path for local development.
 
 ## Quick Start
 
+### Local Sprint 3 playground
+
+The local [Headless UI](https://headlessui.com/react/tabs) playground supports
+single-query retrieval, four-mode comparisons, evidence inspection, the
+28-question label review, and saved manual assessments. It uses the existing
+Python pipeline and cached models. Node.js 24.21.0 (see `.node-version`) is
+required to build the UI, in addition to the Python setup below.
+
+```sh
+uv run --locked --extra dev python scripts/dev.py lab-build
+uv run --locked --extra dev python scripts/dev.py lab-index
+uv run --locked --extra dev python scripts/dev.py lab
+```
+
+Open http://127.0.0.1:8765. If weights are missing, first run
+`uv run --locked --extra dev python scripts/benchmark_retrieval_stack.py prefetch`.
+Label review also works without an index or model weights. Local runs and
+reviews are stored in ignored `data/lab/`; use the UI export buttons to share.
+See [setup, manual testing, and the recurring sprint checkpoint](docs/lab.md).
+
 ### Windows, Linux, and macOS
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git.

@@ -131,10 +131,47 @@ def models() -> None:
     )
 
 
+def lab_build() -> None:
+    """Install the locked frontend dependencies and build local static assets."""
+    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
+    if npm is None:
+        raise RuntimeError("Install Node.js 24 (see .node-version), including npm")
+    for args in (("ci", "--no-audit", "--no-fund"), ("run", "build")):
+        subprocess.run([npm, *args], cwd=ROOT / "lab", check=True)
+
+
+def lab_index() -> None:
+    """Index the lab fixture using cached real weights; repeated runs are safe."""
+    run_module(
+        "rag.pipeline.embed_index_pipeline",
+        "--chunks",
+        "tests/fixtures/evaluation/benefits_v1/chunks.jsonl",
+        "--index",
+        "data/eval/benefits.sqlite",
+        "--collection",
+        "benefits-v1",
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=("setup", "check", "noop", "smoke", "models"))
-    task = parser.parse_args().task
+    parser.add_argument(
+        "task",
+        choices=(
+            "setup",
+            "check",
+            "noop",
+            "smoke",
+            "models",
+            "lab-build",
+            "lab-index",
+            "lab",
+        ),
+    )
+    args, extra = parser.parse_known_args()
+    task = args.task
+    if extra and task != "lab":
+        parser.error("Extra arguments are supported only for the lab server")
     try:
         if task == "setup":
             setup()
@@ -144,6 +181,12 @@ def main() -> int:
             run_module("rag.pipeline.orchestrator")
         elif task == "models":
             models()
+        elif task == "lab-build":
+            lab_build()
+        elif task == "lab-index":
+            lab_index()
+        elif task == "lab":
+            run_module("rag.lab.server", *extra)
         else:
             smoke()
     except subprocess.CalledProcessError as exc:

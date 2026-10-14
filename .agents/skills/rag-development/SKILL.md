@@ -13,7 +13,8 @@ as plans; confirm implementation status in code and tests.
 ## Constraints and integration
 
 - The current v1 scope is local models, text-based PDFs, one domain, and CLI
-  workflows. Respect explicit user changes to this scope.
+  workflows, plus the owner-authorized local Headless UI development playground.
+  Respect explicit user changes to this scope.
 - Keep contracts in `src/rag/contracts`. Use the existing provider protocols and
   dependency injection; let `pipeline` own orchestration and stage logging.
 - Preserve `doc_id`, `source_file`, page, `chunk_id`, `chunk_index`, and character
@@ -47,6 +48,11 @@ Run focused behavioral tests while iterating, then the quality gate (Ruff lint
 and formatting, strict mypy, pytest with coverage). Verify `noop` when changing
 pipeline wiring and `smoke` when changing ingestion/indexing. Do not report
 retrieval quality gains from the hash provider or claim unrun model tests passed.
+
+From Sprint 3 onward, expose the sprint's behavior in the smallest useful local
+playground view and follow docs/lab.md's manual-assessment checkpoint. Run the
+frontend build/browser checks for UI changes. Keep human assessments separate
+from automated tests and never label an agent-authored review as human approval.
 
 Use Context7 for dependency documentation and Hugging Face for model/dataset
 research when available. Use local docs and official web documentation when

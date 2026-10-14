@@ -1,0 +1,242 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const fixture = "../tests/fixtures/evaluation/benefits_v1/";
+const jsonl = (name: string) =>
+  readFileSync(fixture + name, "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => JSON.parse(line));
+const queries = jsonl("queries.jsonl");
+const chunks = jsonl("chunks.jsonl").map((record) => record.chunk || record);
+const settings = {
+  dense_top_k: 20,
+  keyword_top_k: 20,
+  fusion_rrf_k: 60,
+  rerank_candidate_count: 20,
+  final_result_count: 5,
+};
+
+async function mock(
+  page: Page,
+  options: { missing?: boolean; failure?: boolean } = {},
+) {
+  const reviews: any[] = [];
+  const assessments: any[] = [];
+  const requests: any[] = [];
+  await page.route("**/api/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const payload =
+      route.request().method() === "POST"
+        ? route.request().postDataJSON()
+        : null;
+    let result: any;
+    if (path === "/api/bootstrap")
+      result = {
+        queries,
+        chunks,
+        settings,
+        manifest: { dataset_id: "fictional-benefits-queries.v1" },
+        dataset_sha256: "fixture",
+        index_ready: !options.missing,
+        index_error: options.missing ? "No local index" : null,
+        reviews,
+        assessments,
+      };
+    if (path === "/api/run") {
+      requests.push(payload);
+      const label = queries.find((q) => q.query === payload.query) || null;
+      result = {
+        id: "a".repeat(32),
+        query: payload.query,
+        label,
+        settings: payload,
+        created_at: "2026-10-13T12:00:00Z",
+        timing_policy: "Test double; not a quality measurement.",
+        rows: payload.modes.map((mode: string) => ({
+          mode,
+          latency_ms: 10,
+          error: options.failure
+            ? { stage: "dense", message: "Cached model unavailable" }
+            : null,
+          metrics: label?.answerable
+            ? {
+                precision_at_k: 0.2,
+                recall_at_k: 1,
+                reciprocal_rank: 1,
+                ndcg_at_k: 1,
+              }
+            : null,
+          result: options.failure
+            ? null
+            : {
+                status: "ok",
+                candidates: [
+                  {
+                    chunk: chunks[0],
+                    rank: 1,
+                    scores: {
+                      dense_score: 0.5,
+                      keyword_score: 2,
+                      fusion_score: 0.03,
+                      rerank_score: 1,
+                    },
+                    fusion_diagnostics: { dense_rank: 2, keyword_rank: 1 },
+                    rerank_diagnostics: { status: "scored" },
+                  },
+                ],
+              },
+        })),
+      };
+    }
+    if (path === "/api/review" || path === "/api/assessment") {
+      result = {
+        ...payload,
+        id: String(reviews.length + assessments.length),
+        created_at: "2026-10-13T12:00:00Z",
+      };
+      (path === "/api/review" ? reviews : assessments).push(result);
+    }
+    if (path === "/api/export") result = { reviews, assessments };
+    await route.fulfill({ json: result });
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Question library" }),
+  ).toBeVisible();
+  return { requests, reviews, assessments };
+}
+
+test("compares all modes and opens a keyboard-accessible evidence inspector", async ({
+  page,
+}) => {
+  const { requests } = await mock(page);
+  await page.getByRole("button", { name: "Compare all 4" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Hybrid + reranker", exact: true }),
+  ).toBeVisible();
+  expect(requests[0].modes).toEqual([
+    "dense",
+    "keyword",
+    "hybrid",
+    "hybrid_rerank",
+  ]);
+  await page
+    .getByRole("button", { name: /Inspect passage & scores/ })
+    .first()
+    .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText(chunks[0].chunk_id);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Inspect passage & scores/ }).first(),
+  ).toBeFocused();
+});
+
+test("saves source review independently and restores it after reload", async ({
+  page,
+}) => {
+  const { reviews } = await mock(page);
+  await page.getByRole("tab", { name: /Label review/ }).click();
+  await page.getByRole("button", { name: "Read all 14 source pages" }).click();
+  await expect(
+    page.getByText(/Domestic remote work is permitted/),
+  ).toBeVisible();
+  await page.getByLabel("Reviewer name").fill("Manual reviewer");
+  await page.getByRole("radio", { name: "changes requested" }).click();
+  await page
+    .getByLabel("Corrections or notes")
+    .fill("Check missing evidence before acceptance.");
+  await page.getByRole("button", { name: "Save label review" }).click();
+  await expect(page.getByRole("status")).toContainText("Review saved");
+  expect(reviews[0].dataset_sha256).toBe("fixture");
+  expect(reviews[0].query_id).toBe("benefits-01");
+  await page.reload();
+  await page.getByRole("tab", { name: /Label review/ }).click();
+  await expect(page.getByLabel("Corrections or notes")).toHaveValue(
+    "Check missing evidence before acceptance.",
+  );
+  await expect(
+    page.getByRole("radio", { name: "changes requested" }),
+  ).toBeChecked();
+});
+
+test("records an assessment for the saved run and exports reviews", async ({
+  page,
+}) => {
+  const { assessments } = await mock(page);
+  await page.getByRole("button", { name: "Run query" }).click();
+  await page
+    .getByRole("button", { name: "Record a manual assessment" })
+    .click();
+  await page.getByLabel("Assessor name").fill("Tester");
+  await page
+    .getByLabel("Observation and follow-up")
+    .fill("Correct passage, check other methods next.");
+  await page.getByRole("button", { name: "Save assessment" }).click();
+  await expect(
+    page.getByText("Correct passage, check other methods next."),
+  ).toBeVisible();
+  expect(assessments[0].run_id).toBe("a".repeat(32));
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export reviews" }).click();
+  expect((await downloaded).suggestedFilename()).toBe("rag-lab-reviews.json");
+});
+
+test("missing index leaves source review available", async ({ page }) => {
+  await mock(page, { missing: true });
+  await expect(page.getByRole("button", { name: "Run query" })).toBeDisabled();
+  await expect(
+    page.getByText("Build the lab index to start querying."),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: /Label review/ }).click();
+  await expect(page.getByLabel("Reviewer name")).toBeEnabled();
+});
+
+test("custom queries have no invented metrics and model failures stay visible", async ({
+  page,
+}) => {
+  await mock(page, { failure: true });
+  await page.getByLabel("Query", { exact: true }).fill("A custom question");
+  await page.getByRole("button", { name: "Run query" }).click();
+  await expect(page.getByText("Cached model unavailable")).toBeVisible();
+  await expect(
+    page.getByText(/Custom query: no reference labels/),
+  ).toBeVisible();
+  await expect(page.getByText("Precision@5", { exact: true })).toHaveCount(0);
+});
+
+test("narrow layout remains usable and test questions are clearly marked", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mock(page);
+  await page.getByLabel("Question split").selectOption("test");
+  await page.getByRole("button", { name: /27-year-old child/ }).click();
+  await expect(
+    page.getByText(/This test question is already exposed/),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "test-results/playground-mobile.png",
+    fullPage: true,
+  });
+});
+
+test("desktop layout captures the comparison workspace", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await mock(page);
+  await page.getByRole("button", { name: "Compare all 4" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Dense", exact: true }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "test-results/playground-desktop.png",
+    fullPage: true,
+  });
+});

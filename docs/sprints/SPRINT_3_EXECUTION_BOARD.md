@@ -93,6 +93,21 @@ scorer, so they do not establish model quality. Issues #38-42 remain local and
 uncommitted; no GitHub issues were closed. Next: #43 model-backed comparisons
 and measured default tuning. See [evaluation commands](../retrieval-evaluation.md).
 
+## Playground and manual-assessment checkpoint
+
+The owner-authorized local Headless UI lab is implemented: four-mode query
+comparison, evidence inspection, source label review, and persistent manual
+assessments/export. Validation: 471 Python tests passed, two opt-in skips,
+92.45% coverage; seven Chromium checks and a live real-model browser comparison
+passed on Windows. Human manual assessment and #43 quality sign-off remain open.
+
+From Sprint 3 onward, the owner requires the smallest useful local Headless UI
+lab extension for each sprint, followed by a recorded human manual assessment.
+Follow [the shared lab workflow](../lab.md#required-checkpoint-at-every-sprint-end).
+Automated browser checks and model smoke runs do not replace human assessment or
+that sprint's quality criteria. Record defects against exact run artifacts and
+carry their issue links into the sign-off record.
+
 ## Scope Boundaries
 
 - In scope: query processing, dense retrieval integration, keyword retrieval integration, score fusion, candidate assembly, reranking, retrieval metrics.

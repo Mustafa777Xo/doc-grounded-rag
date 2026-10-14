@@ -6,6 +6,15 @@ Duration: 2-3 days
 
 Suggested GitHub labels: `sprint-4`, `generation`, `citations`, `faithfulness`, `safety`
 
+## Playground and manual-assessment checkpoint
+
+From Sprint 3 onward, the owner requires the smallest useful local Headless UI
+lab extension for each sprint, followed by a recorded human manual assessment.
+Follow [the shared lab workflow](../lab.md#required-checkpoint-at-every-sprint-end).
+Automated browser checks and model smoke runs do not replace human assessment or
+that sprint's quality criteria. Record defects against exact run artifacts and
+carry their issue links into the sign-off record.
+
 ## Scope Boundaries
 
 - In scope: prompt/context assembly, grounded generation flow, citation attachment rules, faithfulness guardrails, insufficient-evidence handling, and validation tests.

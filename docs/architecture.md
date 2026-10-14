@@ -127,7 +127,16 @@ No circular dependencies permitted.
 - Real-time document updates
 - Multi-tenant isolation
 - Streaming generation
-- Web UI
+- Production web UI (the local development playground is explicitly in scope)
+
+## Development playground
+
+The owner-authorized `lab/` React/Headless UI frontend is a local inspection and
+manual-assessment tool. `rag.lab` serves static assets and adapts typed requests
+to existing retrieval/evaluation stages on loopback. Inference remains local;
+the UI adds no dependency from pipeline stages back into the lab. Dataset
+labels remain immutable during review; local review events and run artifacts
+live under ignored `data/lab/`. See [the lab workflow](lab.md).
 
 ## Sequence Diagram (end-to-end query)
 ```mermaid

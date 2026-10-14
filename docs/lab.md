@@ -1,0 +1,167 @@
+# Local development playground
+
+The lab makes Sprint 3 retrieval and manual review accessible in a browser.
+It is a local development tool built with React, TypeScript, and
+[Headless UI](https://headlessui.com/), not a hosted product. Tabs, forms,
+disclosures, review radios, and the evidence dialog use Headless UI primitives.
+Its Python adapter calls the existing retrieval service and ranking metrics.
+
+## Start on Windows, macOS, or Linux
+
+Install Git, uv, and Node.js 24.21.0 (pinned in `.node-version`, with npm).
+From the repository root, in PowerShell, bash, or zsh:
+
+```sh
+uv sync --locked --extra dev
+uv run --locked --extra dev python scripts/dev.py setup
+uv run --locked --extra dev python scripts/dev.py lab-build
+uv run --locked --extra dev python scripts/benchmark_retrieval_stack.py prefetch
+uv run --locked --extra dev python scripts/dev.py lab-index
+uv run --locked --extra dev python scripts/dev.py lab
+```
+
+Open http://127.0.0.1:8765. Stop the server with Ctrl+C. To change its port:
+`uv run --locked --extra dev python scripts/dev.py lab --port 8766`.
+The runner resolves the repository from its own location, so it also works when
+invoked from another directory. Paths below are repository-relative.
+
+`lab-build` installs the locked npm dependencies and builds `lab/dist`.
+Re-run after UI edits. No Vite development server or external font/CDN is needed
+at runtime. `lab-index` uses pinned cached embedding weights and is idempotent;
+repeat it to verify zero writes. The default collection is `benefits-v1` in
+`data/eval/benefits.sqlite`. Models are loaded offline by the existing adapters.
+Prefetch is the explicit network-dependent setup step.
+
+You can open the UI and review labels before building an index. The UI explains
+when an index is missing; querying is disabled until it exists. After indexing,
+reload. If model weights are missing, a run shows an error for affected modes;
+it never silently substitutes hash embeddings or a no-op reranker.
+
+## Sprint 3 manual session
+
+1. In **Playground**, choose a development question and run it. The claims
+   question (`benefits-06`) should retrieve the passage stating 45 calendar days
+   on displayed page 3. Pages in the UI start at 1; exported metadata starts at 0.
+2. Use **Compare all 4** to inspect dense, keyword, hybrid, and hybrid + reranker
+   against the same immutable index snapshot. Click a passage to inspect its
+   complete text, source, chunk/document IDs, character offsets, channel ranks,
+   raw scores, and reranker diagnostics. Escape closes the dialog and returns
+   focus. Raw score scales differ and are not confidence probabilities.
+3. Change candidate budgets under **Retrieval settings** and run again. Each
+   result retains its submitted query, settings, model revisions, dataset and
+   index fingerprints, environment, metrics, failures, and elapsed timings.
+   These controls do not edit `.env` or application defaults. Interactive timings
+   use shared cached models and include the first load; they are not controlled
+   p95 latency measurements.
+4. Try a custom question and a no-answer fixture such as the gym discount.
+   A custom query has no reference metrics; a no-answer query has undefined
+   ranking metrics even if nearby passages are returned. Retrieval does not
+   generate answers or prove answerability. Known test queries are marked as
+   already exposed and must not select the next configuration.
+5. Open **Label review**. Read the proposed expectation, full supporting passages,
+   excerpts, grades, and the entire source corpus before accepting labels.
+   Enter your name, decision, and any source-based corrections. Save the review;
+   reload and confirm it remains. Reviewing labels is separate from judging a
+   retrieval run. The review count counts decisions, including uncertain or
+   changes-requested decisions, not approvals.
+6. In **Assessments**, record your manual verdict and observation for the current
+   saved run. Include missing evidence, incorrect ranks, UX problems, and next
+   actions. A pass here is a human observation, not automatic sprint sign-off.
+7. **Download run** exports the exact run JSON. **Export reviews** exports all
+   review events and assessments for the current dataset. Share these with the
+   developer to reconcile corrections and create/update issues.
+
+The 28 questions cover 14 synthetic employee-benefits text pages, with no
+corresponding PDF. The separate `sample_policy.pdf` fixture has different
+policy values. The UI does not yet upload PDFs or generate answers. The CLI
+remains available for ingestion and indexing other corpora. Advanced lab runs
+can supply `--manifest`, `--index`, and `--collection` to the server; the index
+must exactly match the chosen validated dataset.
+Do not load a new held-out dataset into the interactive lab before freezing the
+experiment's settings; the lab exposes its questions and reference labels.
+
+## Persistence and boundaries
+
+`data/lab/runs`, `data/lab/reviews`, and `data/lab/assessments` hold append-only
+JSON records. Review events include reviewer, UTC timestamp, query ID, notes,
+and dataset fingerprint. New decisions supersede previous decisions in the UI
+while preserving history. Records from a different dataset fingerprint are not
+presented as reviews of the current dataset. The UI does not import or overwrite
+the committed CSV, alter labels, change defaults, or close GitHub issues.
+
+The server binds only to 127.0.0.1 and serves only the built asset directory.
+It validates local Host/Origin headers and requires a JSON request with the lab
+header for writes. It serializes requests to avoid competing CPU inference.
+Use it on a trusted development machine; it is not a multi-user/public server.
+Local artifacts can contain private evidence, so they remain ignored in Git.
+
+## Checks
+
+Backend changes use the normal Python gate and noop:
+
+```sh
+uv run --locked --extra dev python scripts/dev.py check
+uv run --locked --extra dev python scripts/dev.py noop
+```
+
+From `lab/`, install/build and run browser checks:
+
+```sh
+npm ci --no-audit --no-fund
+npm run format:check
+npm run build
+npx playwright install chromium
+npm test
+```
+
+Python tests exercise real local HTTP requests, typed validation, provenance,
+failure handling, metric eligibility, immutable labels, and review persistence
+with explicit model doubles. Playwright tests cover comparison, dialog keyboard
+behavior, missing-index/error states, review reload, export, assessment linkage,
+and desktop/mobile layouts with mocked API responses. These do not measure model
+quality. Check the actual browser-to-Python-to-model path separately after changes
+to that boundary. Browser downloads are test tooling, not runtime requirements.
+
+## Verified implementation checks
+
+On Windows/Python 3.12.13 and Node 24.21.0, 2026-10-13:
+
+- Python gate: 471 passed, two opt-in model tests skipped, 92.45% coverage;
+  Ruff, formatting, strict mypy, and noop passed.
+- UI: TypeScript/Vite build, formatting, and all seven Chromium browser checks
+  passed. Desktop and narrow-layout screenshots were visually inspected.
+- Live browser/API/model smoke: all four modes succeeded for `benefits-06` with
+  cached real weights. The reranker returned the claims passage first at raw
+  page index 2 (displayed page 3), with 45-day evidence and no browser errors.
+  Its local run ID is `dc34f35cd48643189dcb116e6d97a79a`; the artifact remains
+  under ignored `data/lab/runs/` on the verification machine.
+
+The live smoke is an agent-run integration check, not a human label review,
+manual sign-off, or a new benchmark improvement. The new UI CI job is configured
+separately from the existing three-platform Python matrix.
+
+## Required checkpoint at every sprint end
+
+The owner requested this workflow from Sprint 3 onward:
+
+1. Expose the sprint's completed behavior in the smallest useful lab view.
+   Keep future features out until their backend exists.
+2. Write a short manual scenario with expected evidence and visible outcomes,
+   covering the happy path, an empty/unsupported case, and a failure case.
+3. Pass backend and UI checks; inspect keyboard use and a narrow viewport.
+4. Have a human run the scenario and record a dated assessment tied to exact
+   run artifacts, settings, corpus, and application revision.
+5. Link defects and unresolved quality findings to issues. Only sign off when
+   that sprint's acceptance criteria and manual assessment are satisfied.
+   Never substitute an automated smoke run for a human assessment.
+
+| Sprint | Minimal lab extension | Manual assessment focus |
+| --- | --- | --- |
+| 3 | Query, four-mode evidence comparison, source review, assessment/export | Supporting passages, ranking, provenance, visible failures |
+| 4 | Generated answer, packed context, clickable citations, abstention state | Supported claims, correct citations, insufficient evidence |
+| 5 | Dataset/run comparisons and error analysis | Regressions, answer and citation quality, reproducibility |
+| 6 | Only the operational controls required by that sprint's accepted scope | Repeatable setup and end-to-end acceptance |
+
+Sprint 3 and #43 remain open. This playground makes the required human work
+easier; it does not waive the failed held-out reranking gate or make the exposed
+test set fresh again. See [the quality protocol](sprint3-validation.md).

@@ -1,2 +1,5 @@
 # PDF byte offsets and content hashes must survive checkout unchanged on Windows.
 *.pdf binary
+
+# Keep the playground formatter stable across Windows/macOS/Linux checkouts.
+lab/** text=auto eol=lf

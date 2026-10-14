@@ -175,4 +175,39 @@ indexing. Model-dependent integration tests are opt-in; a skipped model test is
 not evidence of semantic quality. Preserve typed stage boundaries,
 citation metadata, idempotent writes, and meaningful insufficient-evidence
 behavior. Current v1 is a single-domain text-PDF CLI with local models; OCR,
-web UI, streaming, and multi-turn conversation require an explicit scope change.
+production web UI, streaming, and multi-turn conversation require an explicit
+scope change. On 2026-10-13 the owner explicitly added a local development
+playground using Headless UI and an incremental UI/manual-assessment checkpoint
+at the end of every sprint from Sprint 3 onward.
+
+## Local playground and sprint assessment
+
+Lab implementation validation on Windows, 2026-10-13: 471 Python tests passed,
+two opt-in skips, 92.45% coverage; lint/types/noop passed. Seven Chromium UI
+tests, frontend formatting/build, and a live browser query through all four
+real-model modes passed. These checks do not constitute human assessment.
+
+- `lab/` contains the React/TypeScript/Headless UI frontend. `.node-version` pins
+  Node 24.21.0; `lab/package-lock.json` pins npm dependencies. Recreate
+  `node_modules` and `dist` on each machine; neither is committed.
+- `uv run --locked --extra dev python scripts/dev.py lab-build` runs npm ci and
+  the typed production build. `lab-index` indexes the benefits fixture with
+  cached real models. `lab` serves the built UI/API at http://127.0.0.1:8765.
+- `src/rag/lab` adapts existing retrieval and metric services. Keep model and
+  ranking logic in their original stages. The HTTP server binds to loopback;
+  this is a development tool, not a public application server.
+- Local runs, label-review events, and manual assessments are stored under
+  ignored `data/lab/`. Reviews never automatically rewrite benchmark labels,
+  promote configuration, or close issues. User review must remain distinct from
+  agent/browser smoke checks. Never fabricate a human reviewer.
+- For UI changes, run `npm run format:check`, `npm run build`, and `npm test`
+  from `lab/` (install Chromium once with `npx playwright install chromium`).
+  Run the Python check and noop for adapter changes. Browser tests mock API
+  responses; verify one actual cached-model browser query separately when
+  changing the browser/API boundary.
+- Every sprint from Sprint 3 onward must expose its new behavior in the smallest
+  useful lab view, define expected manual observations, run automated checks,
+  record a human manual assessment, and link unresolved findings to issues
+  before sign-off. See docs/lab.md for the workflow and future sprint scope.
+- #43 and Sprint 3 quality sign-off remain open. Building or passing the UI
+  checks does not waive the existing held-out ranking-quality requirement.
