@@ -108,11 +108,17 @@ class LabService:
     def _save(self, kind: str, record: dict[str, Any]) -> dict[str, Any]:
         directory = self.storage / kind
         directory.mkdir(parents=True, exist_ok=True)
+        # The local HTTP server serializes writes. Persist their order across
+        # restarts even when the wall clock ties or moves backwards.
+        sequence = (
+            max((r.get("sequence", 0) for r in self.records(kind)), default=0) + 1
+        )
         record = {
             **record,
             "id": uuid4().hex,
             "created_at": now(),
             "dataset_sha256": self.dataset_hash,
+            "sequence": sequence,
         }
         # Exclusive append-only artifacts: reviews never rewrite source labels.
         temporary = directory / f"{record['id']}.tmp"
@@ -132,7 +138,8 @@ class LabService:
         ]
         return sorted(
             [r for r in records if r["dataset_sha256"] == self.dataset_hash],
-            key=lambda r: (r["created_at"], r["id"]),
+            # Legacy artifacts retain their original ordering before new writes.
+            key=lambda r: (r.get("sequence", 0), r["created_at"], r["id"]),
         )
 
     def bootstrap(self) -> dict[str, Any]:

@@ -85,7 +85,10 @@ experiment's settings; the lab exposes its questions and reference labels.
 `data/lab/runs`, `data/lab/reviews`, and `data/lab/assessments` hold append-only
 JSON records. Review events include reviewer, UTC timestamp, query ID, notes,
 and dataset fingerprint. New decisions supersede previous decisions in the UI
-while preserving history. Records from a different dataset fingerprint are not
+while preserving history. A persisted sequence preserves save order across
+restarts, equal timestamps, and clock adjustments. Older records without a
+sequence remain unchanged and sort before new records using their original
+timestamp/ID order. Records from a different dataset fingerprint are not
 presented as reviews of the current dataset. The UI does not import or overwrite
 the committed CSV, alter labels, change defaults, or close GitHub issues.
 

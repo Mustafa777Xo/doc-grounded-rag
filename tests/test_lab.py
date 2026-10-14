@@ -7,6 +7,7 @@ from collections.abc import Iterator, Sequence
 from http.client import HTTPConnection
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 import pytest
 
@@ -86,7 +87,14 @@ def test_custom_and_no_answer_queries_have_no_metrics(
     assert (report["label"] is None) == (query_index is None)
 
 
-def test_review_is_append_only_and_survives_restart(lab: LabService) -> None:
+def test_review_is_append_only_and_survives_restart(
+    lab: LabService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Coarse clocks can assign both saves the same timestamp. UUIDs deliberately
+    # sort in the opposite order so the test cannot pass by chance.
+    monkeypatch.setattr("rag.lab.service.now", lambda: "2026-10-14T06:00:00+00:00")
+    ids = iter([UUID(int=2), UUID(int=1)])
+    monkeypatch.setattr("rag.lab.service.uuid4", lambda: next(ids))
     before = (FIXTURE / "queries.jsonl").read_bytes()
     request = ReviewRequest(
         query_id="benefits-01",
@@ -108,6 +116,34 @@ def test_review_is_append_only_and_survives_restart(lab: LabService) -> None:
         lab.review(request.model_copy(update={"dataset_sha256": "stale"}))
     with pytest.raises(ValueError, match="Unknown query"):
         lab.review(request.model_copy(update={"query_id": "unknown"}))
+
+
+@pytest.mark.parametrize("kind", ["reviews", "assessments", "runs"])
+def test_saved_order_survives_restart_clock_changes_and_legacy_records(
+    lab: LabService, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    timestamps = iter(
+        [
+            "2026-10-14T06:00:02+00:00",
+            "2026-10-14T06:00:01+00:00",
+            "2026-10-14T06:00:00+00:00",
+        ]
+    )
+    monkeypatch.setattr("rag.lab.service.now", lambda: next(timestamps))
+    legacy = lab._save(kind, {"notes": "Original event"})
+    del legacy["sequence"]
+    legacy_path = lab.storage / kind / f"{legacy['id']}.json"
+    legacy_path.write_text(json.dumps(legacy), encoding="utf-8")
+    original_bytes = legacy_path.read_bytes()
+
+    second = lab._save(kind, {"notes": "First sequenced event"})
+    restarted = LabService(FIXTURE / "manifest.json", lab.settings, lab.storage)
+    third = restarted._save(kind, {"notes": "Saved after restart"})
+
+    assert restarted.records(kind) == [legacy, second, third]
+    assert second["sequence"] == 1
+    assert third["sequence"] == 2
+    assert legacy_path.read_bytes() == original_bytes
 
 
 def test_assessment_requires_real_saved_run(lab: LabService) -> None:
