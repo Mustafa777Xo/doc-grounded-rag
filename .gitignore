@@ -45,3 +45,6 @@ test-results/
 .impeccable/live/cache/
 .impeccable/live/*.png
 .agents/skills/impeccable/scripts/bin/
+
+# This upstream font catalog is skill source, not a local document corpus.
+!.agents/skills/impeccable/scripts/data/
