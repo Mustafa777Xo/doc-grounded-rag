@@ -3,3 +3,6 @@
 
 # Keep the playground formatter stable across Windows/macOS/Linux checkouts.
 lab/** text=auto eol=lf
+
+# The portable Impeccable POSIX launcher must not acquire Windows line endings.
+.agents/skills/impeccable/scripts/impeccable text eol=lf

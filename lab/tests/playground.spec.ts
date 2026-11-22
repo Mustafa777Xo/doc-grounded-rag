@@ -19,7 +19,11 @@ const settings = {
 
 async function mock(
   page: Page,
-  options: { missing?: boolean; failure?: boolean } = {},
+  options: {
+    missing?: boolean;
+    failure?: boolean;
+    differentRanks?: boolean;
+  } = {},
 ) {
   const reviews: any[] = [];
   const assessments: any[] = [];
@@ -71,20 +75,25 @@ async function mock(
             ? null
             : {
                 status: "ok",
-                candidates: [
-                  {
-                    chunk: chunks[0],
-                    rank: 1,
-                    scores: {
-                      dense_score: 0.5,
-                      keyword_score: 2,
-                      fusion_score: 0.03,
-                      rerank_score: 1,
-                    },
-                    fusion_diagnostics: { dense_rank: 2, keyword_rank: 1 },
-                    rerank_diagnostics: { status: "scored" },
+                candidates: (options.differentRanks
+                  ? mode === "dense"
+                    ? [chunks[1], chunks[0]]
+                    : mode === "keyword"
+                      ? [chunks[1]]
+                      : [chunks[0]]
+                  : [chunks[0]]
+                ).map((chunk, index) => ({
+                  chunk,
+                  rank: index + 1,
+                  scores: {
+                    dense_score: 0.5,
+                    keyword_score: 2,
+                    fusion_score: 0.03,
+                    rerank_score: 1,
                   },
-                ],
+                  fusion_diagnostics: { dense_rank: 2, keyword_rank: 1 },
+                  rerank_diagnostics: { status: "scored" },
+                })),
               },
         })),
       };
@@ -132,6 +141,7 @@ test("compares all modes and opens a keyboard-accessible evidence inspector", as
   await expect(
     page.getByRole("button", { name: /Inspect passage & scores/ }).first(),
   ).toBeFocused();
+  await expect(page.getByRole("status")).toBeHidden({ timeout: 10000 });
 });
 
 test("saves source review independently and restores it after reload", async ({
@@ -204,7 +214,10 @@ test("custom queries have no invented metrics and model failures stay visible", 
   await expect(
     page.getByText(/Custom query: no reference labels/),
   ).toBeVisible();
-  await expect(page.getByText("Precision@5", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("cell", { name: "Not available" })).toHaveCount(
+    4,
+  );
+  await expect(page.getByRole("cell", { name: "0.200" })).toHaveCount(0);
 });
 
 test("narrow layout remains usable and test questions are clearly marked", async ({
@@ -212,11 +225,16 @@ test("narrow layout remains usable and test questions are clearly marked", async
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mock(page);
+  await expect(page.getByLabel("Query", { exact: true })).toBeInViewport();
+  await page.getByRole("button", { name: "Browse questions" }).click();
   await page.getByLabel("Question split").selectOption("test");
   await page.getByRole("button", { name: /27-year-old child/ }).click();
   await expect(
     page.getByText(/This test question is already exposed/),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Browse questions" }),
+  ).toHaveAttribute("aria-expanded", "false");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -239,4 +257,30 @@ test("desktop layout captures the comparison workspace", async ({ page }) => {
     path: "test-results/playground-desktop.png",
     fullPage: true,
   });
+});
+
+test("traces the same passage across different method ranks and missing results", async ({
+  page,
+}) => {
+  await mock(page, { differentRanks: true });
+  await page.getByRole("button", { name: "Compare all 4" }).click();
+  const passage = page
+    .locator(".method-dense .evidence")
+    .filter({ hasText: chunks[0].text });
+  await passage.focus();
+  await expect(page.locator(".evidence.traced")).toHaveCount(3);
+  await passage.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".trace-methods .method-dense")).toContainText(
+    "Rank 2",
+  );
+  await expect(dialog.locator(".trace-methods .method-keyword")).toContainText(
+    "Not in results",
+  );
+  await expect(
+    dialog.locator(".trace-methods .method-hybrid_rerank"),
+  ).toContainText("Rank 1");
+  await expect(dialog).toContainText(chunks[0].chunk_id);
+  await page.keyboard.press("Escape");
+  await expect(passage).toBeFocused();
 });

@@ -55,6 +55,43 @@ const defaults: Budgets = {
   final_result_count: 5,
 };
 
+function Icon({
+  name,
+}: {
+  name:
+    | "lab"
+    | "search"
+    | "compare"
+    | "file"
+    | "chevron"
+    | "download"
+    | "close";
+}) {
+  const paths = {
+    lab: "M5 3h9v14H5z M9 7h8v14H9 M8 7h3 M8 10h3 M12 12h2 M12 15h2",
+    search: "M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",
+    compare: "M4 5h6v14H4z M14 5h6v14h-6z M7 9v6 M17 9v6",
+    file: "M14 2H5v20h14V7z M14 2v5h5 M8 12h8 M8 16h6",
+    chevron: "m8 5 7 7-7 7",
+    download: "M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5",
+    close: "m6 6 12 12 M6 18 18 6",
+  };
+  return (
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+
 async function api<T>(path: string, payload?: unknown): Promise<T> {
   const response = await fetch(
     `/api/${path}`,
@@ -100,6 +137,14 @@ function App() {
   const [reviewNotes, setReviewNotes] = useState("");
   const [verdict, setVerdict] = useState<Assessment["verdict"]>("mixed");
   const [assessmentNotes, setAssessmentNotes] = useState("");
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [tracedChunk, setTracedChunk] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(""), 6000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
 
   useEffect(() => {
     api<Bootstrap>("bootstrap")
@@ -131,6 +176,7 @@ function App() {
     setNotice("");
     setReviewStatus(reviews[q.query_id]?.review_status || "pending");
     setReviewNotes(reviews[q.query_id]?.notes || "");
+    setLibraryOpen(false);
   }
   // Bootstrap may include reviews saved in an earlier server session.
   useEffect(() => {
@@ -204,25 +250,47 @@ function App() {
     ) || [];
   return (
     <div className="app">
+      <a className="skip-link" href="#workspace-content">
+        Skip to workspace
+      </a>
       <header className="topbar">
         <a className="brand" href="/">
-          <span className="brand-icon">R</span> RAG <strong>Lab</strong>
+          <Icon name="lab" />
+          <span>
+            RAG <strong>Lab</strong>
+          </span>
         </a>
+        <span className="workspace-name">
+          {data?.manifest.dataset_id || "Document retrieval workspace"}
+        </span>
         <div className="topmeta">
-          <span className="local-dot" /> Local workspace{" "}
+          <span
+            className={`local-dot ${data && !data.index_ready ? "unavailable" : ""}`}
+          />
+          <span>
+            {!data
+              ? "Connecting"
+              : data.index_ready
+                ? "Local index ready"
+                : "Index unavailable"}
+          </span>
           <span className="divider">/</span>
           <span>Sprint 03</span>
         </div>
       </header>
       <div className="intro">
         <div>
-          <p className="eyebrow">
-            DOCUMENT-GROUNDED RAG / DEVELOPMENT PLAYGROUND
-          </p>
-          <h1>Find the evidence.</h1>
+          <h1>
+            {["Retrieval bench", "Label review", "Manual assessments"][tab]}
+          </h1>
           <p className="subtitle">
-            Explore retrieval, inspect the sources, and record what needs to
-            improve.
+            {
+              [
+                "One question. Four methods. Follow the evidence.",
+                "Check each expectation against the original source.",
+                "Turn a saved run into a clear observation and next action.",
+              ][tab]
+            }
           </p>
         </div>
         <span className="sprint-state">Quality validation open</span>
@@ -238,6 +306,13 @@ function App() {
       {notice && (
         <div className="banner success" role="status">
           {notice}
+          <Button
+            className="text-button"
+            aria-label="Dismiss notification"
+            onClick={() => setNotice("")}
+          >
+            <Icon name="close" />
+          </Button>
         </div>
       )}
       {!data ? (
@@ -250,18 +325,20 @@ function App() {
         <>
           <TabGroup selectedIndex={tab} onChange={setTab}>
             <div className="navline">
-              <TabList className="tabs">
+              <TabList className="tabs" aria-label="Lab views">
                 <Tab>
-                  01 <span>Playground</span>
+                  <Icon name="compare" />
+                  <span>Playground</span>
                 </Tab>
                 <Tab>
-                  02 <span>Label review</span>
+                  <Icon name="file" />
+                  <span>Label review</span>
                   <span className="count">
                     {reviewed}/{data.queries.length}
                   </span>
                 </Tab>
                 <Tab>
-                  03 <span>Assessments</span>
+                  <span>Assessments</span>
                 </Tab>
               </TabList>
               <Button
@@ -273,79 +350,102 @@ function App() {
                   )
                 }
               >
-                Export reviews ↗
+                <Icon name="download" /> Export reviews
               </Button>
             </div>
             <div className={`workspace ${tab === 2 ? "wide" : ""}`}>
               {tab !== 2 && (
-                <aside className="library">
+                <aside
+                  className={`library ${libraryOpen ? "expanded" : ""}`}
+                  aria-label="Benchmark questions"
+                >
                   <div className="section-heading">
                     <h2>Question library</h2>
-                    <span>{data.queries.length}</span>
+                    <span className="pill">{data.queries.length}</span>
                   </div>
-                  <p className="muted small">
-                    {data.manifest.dataset_id} · {data.chunks.length} source
-                    chunks
-                  </p>
-                  <Field>
-                    <Label className="sr-only">Search questions</Label>
-                    <Input
-                      placeholder="Search questions…"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                    />
-                  </Field>
-                  <Field className="split-field">
-                    <Label>Question split</Label>
-                    <Select
-                      value={split}
-                      onChange={(e) => setSplit(e.target.value)}
-                    >
-                      <option value="dev">
-                        Development ·{" "}
-                        {data.queries.filter((q) => q.split === "dev").length}
-                      </option>
-                      <option value="test">
-                        Test ·{" "}
-                        {data.queries.filter((q) => q.split === "test").length}
-                      </option>
-                      <option value="all">
-                        All questions · {data.queries.length}
-                      </option>
-                    </Select>
-                  </Field>
-                  <div className="question-list">
-                    {filtered.map((q) => (
-                      <Button
-                        disabled={busy}
-                        key={q.query_id}
-                        className={`question ${selected === q.query_id ? "active" : ""}`}
-                        onClick={() => choose(q)}
+                  <Button
+                    className="library-toggle secondary"
+                    aria-expanded={libraryOpen}
+                    aria-controls="question-browser"
+                    onClick={() => setLibraryOpen(!libraryOpen)}
+                  >
+                    {libraryOpen ? "Hide questions" : "Browse questions"}
+                    <Icon name="chevron" />
+                  </Button>
+                  <div className="library-body" id="question-browser">
+                    <p className="muted small">
+                      {data.chunks.length} source chunks · {reviewed} reviewed
+                    </p>
+                    <Field className="search-field">
+                      <Label className="sr-only">Search questions</Label>
+                      <Icon name="search" />
+                      <Input
+                        placeholder="Search questions…"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                      />
+                    </Field>
+                    <Field className="split-field">
+                      <Label>Question split</Label>
+                      <Select
+                        value={split}
+                        onChange={(e) => setSplit(e.target.value)}
                       >
-                        <span className="question-meta">
-                          {q.query_id.replace("benefits-", "#")}{" "}
-                          <span>{q.category.replace("_", " ")}</span>
-                        </span>
-                        <span>{q.query}</span>
-                        <span className="review-state">
-                          {reviews[q.query_id]?.review_status.replace(
-                            "_",
-                            " ",
-                          ) || "pending review"}
-                        </span>
-                      </Button>
-                    ))}
-                    {!filtered.length && (
-                      <p className="muted">No matching questions.</p>
-                    )}
+                        <option value="dev">
+                          Development ·{" "}
+                          {data.queries.filter((q) => q.split === "dev").length}
+                        </option>
+                        <option value="test">
+                          Test ·{" "}
+                          {
+                            data.queries.filter((q) => q.split === "test")
+                              .length
+                          }
+                        </option>
+                        <option value="all">
+                          All questions · {data.queries.length}
+                        </option>
+                      </Select>
+                    </Field>
+                    <div className="question-list">
+                      {filtered.map((q) => (
+                        <Button
+                          disabled={busy}
+                          key={q.query_id}
+                          className={`question ${selected === q.query_id ? "active" : ""}`}
+                          aria-pressed={selected === q.query_id}
+                          onClick={() => choose(q)}
+                        >
+                          <span className="question-meta">
+                            {q.query_id.replace("benefits-", "#")}{" "}
+                            <span>{q.category.replace("_", " ")}</span>
+                          </span>
+                          <span className="question-text">{q.query}</span>
+                          <span className="review-state">
+                            {reviews[q.query_id]?.review_status.replace(
+                              "_",
+                              " ",
+                            ) || "pending review"}
+                          </span>
+                        </Button>
+                      ))}
+                      {!filtered.length && (
+                        <p className="muted">No matching questions.</p>
+                      )}
+                    </div>
+                    <p className="library-note">
+                      Labels were authored from the source text. Human review is
+                      still required.
+                    </p>
                   </div>
-                  <p className="library-note">
-                    Labels were authored from the source text. Human review is
-                    still required.
-                  </p>
                 </aside>
               )}
-              <TabPanels className="panels">
+              <TabPanels
+                as="main"
+                className="panels"
+                id="workspace-content"
+                tabIndex={-1}
+              >
                 <TabPanel>
                   {!data.index_ready && (
                     <div className="banner warning">
@@ -364,12 +464,12 @@ function App() {
                   <section className="card query-card">
                     <div className="section-heading">
                       <h2>Your question</h2>
-                      <span className="pill">Retrieval only</span>
+                      <span className="query-context">
+                        {data.queries.find((q) => q.query === query)
+                          ?.query_id || "Custom query"}
+                        <span className="pill">Retrieval only</span>
+                      </span>
                     </div>
-                    <p className="muted small">
-                      Choose an example or ask your own question about this
-                      corpus.
-                    </p>
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
@@ -411,24 +511,30 @@ function App() {
                           <div className="button-row">
                             <Button
                               type="button"
-                              className="secondary"
+                              className="primary compare-button"
                               disabled={!data.index_ready || !query.trim()}
                               onClick={() => execute(true)}
                             >
-                              Compare all 4
+                              <Icon name="compare" /> Compare all 4
                             </Button>
                             <Button
                               type="submit"
-                              className="primary"
+                              className="secondary"
                               disabled={!data.index_ready || !query.trim()}
                             >
-                              {busy ? "Running…" : "Run query →"}
+                              {busy ? "Running…" : "Run query"}
                             </Button>
                           </div>
                         </div>
                         <Disclosure>
                           <DisclosureButton className="disclosure">
-                            Retrieval settings <span>⌄</span>
+                            <span>Retrieval settings</span>
+                            <span className="settings-summary">
+                              {budgets.dense_top_k} dense /{" "}
+                              {budgets.keyword_top_k} keyword /{" "}
+                              {budgets.final_result_count} results
+                            </span>
+                            <Icon name="chevron" />
                           </DisclosureButton>
                           <DisclosurePanel>
                             <div className="budget-grid">
@@ -474,27 +580,35 @@ function App() {
                       "Working locally… The first query includes loading model weights."}
                   </div>
                   {!run ? (
-                    <div className="empty">
-                      <span className="empty-symbol">⌕</span>
-                      <h2>Trace a question back to its source</h2>
+                    <div className="empty bench-empty">
+                      <Icon name="compare" />
+                      <h2>See where the methods agree.</h2>
                       <p>
-                        Run a query to see ranked passages. Compare all four
-                        methods to see how fusion and reranking change the
-                        evidence.
+                        Compare all four methods to inspect ranked passages,
+                        spot missing evidence, and see what reranking changes.
                       </p>
-                      <div className="pipeline">
-                        Dense + keyword <span>→</span> Fusion <span>→</span>{" "}
-                        Reranking
+                      <div className="method-legend">
+                        {Object.entries(modes).map(([key, name]) => (
+                          <span
+                            key={key}
+                            className={`method-name method-${key}`}
+                          >
+                            <span className="method-dot" />
+                            {name}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   ) : (
-                    <section>
+                    <section
+                      className="results"
+                      aria-label="Retrieval results"
+                      aria-busy={busy}
+                    >
                       <div className="results-heading">
                         <div>
-                          <p className="eyebrow">
-                            SAVED RUN · {run.id.slice(0, 8)}
-                          </p>
-                          <h2>{run.query}</h2>
+                          <h2>Evidence comparison</h2>
+                          <p className="run-query">{run.query}</p>
                         </div>
                         <Button
                           className="text-button"
@@ -502,33 +616,116 @@ function App() {
                             download(run, `rag-run-${run.id}.json`)
                           }
                         >
-                          Download run ↗
+                          <Icon name="download" /> Download run
                         </Button>
                       </div>
-                      <p className="muted small">
+                      <p className="muted small run-reference">
                         {run.label
                           ? run.label.answerable
                             ? "Metrics use the original, unreviewed benchmark labels."
                             : "No labeled answer exists. Nearest passages do not establish answerability; ranking metrics are not applicable."
                           : "Custom query: no reference labels, so ranking metrics are not available."}{" "}
-                        {run.timing_policy}
+                        Interactive timings share a model cache.
                       </p>
-                      <p className="muted small">
-                        Run settings: dense {run.settings.dense_top_k} · keyword{" "}
-                        {run.settings.keyword_top_k} · RRF{" "}
-                        {run.settings.fusion_rrf_k} · rerank{" "}
-                        {run.settings.rerank_candidate_count} · final{" "}
-                        {run.settings.final_result_count}.
-                      </p>
+                      <div
+                        className="comparison-table-wrap"
+                        role="region"
+                        aria-label="Method metrics"
+                        tabIndex={0}
+                      >
+                        <table className="comparison-table">
+                          <caption className="sr-only">
+                            Metrics for this query using reference labels;
+                            failed methods have no score.
+                          </caption>
+                          <thead>
+                            <tr>
+                              <th scope="col">Method</th>
+                              <th scope="col">
+                                Precision@{run.settings.final_result_count}
+                              </th>
+                              <th scope="col">
+                                Recall@{run.settings.final_result_count}
+                              </th>
+                              <th scope="col">RR</th>
+                              <th scope="col">
+                                nDCG@{run.settings.final_result_count}
+                              </th>
+                              <th scope="col">Time</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {run.rows.map((row) => (
+                              <tr key={row.mode}>
+                                <th scope="row">
+                                  <span
+                                    className={`method-name method-${row.mode}`}
+                                  >
+                                    <span className="method-dot" />
+                                    {modes[row.mode]}
+                                  </span>
+                                  {row.error && (
+                                    <span className="failed-label">Failed</span>
+                                  )}
+                                </th>
+                                {[
+                                  "precision_at_k",
+                                  "recall_at_k",
+                                  "reciprocal_rank",
+                                  "ndcg_at_k",
+                                ].map((metric) => (
+                                  <td key={metric}>
+                                    {row.metrics && !row.error ? (
+                                      row.metrics[
+                                        metric as keyof typeof row.metrics
+                                      ].toFixed(3)
+                                    ) : (
+                                      <span aria-label="Not available">—</span>
+                                    )}
+                                  </td>
+                                ))}
+                                <td>
+                                  {Math.round(row.latency_ms)}
+                                  <span className="unit"> ms</span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <Disclosure>
+                        <DisclosureButton className="disclosure run-details">
+                          Run {run.id.slice(0, 8)} · Settings & timing
+                          <Icon name="chevron" />
+                        </DisclosureButton>
+                        <DisclosurePanel className="run-detail-content">
+                          <p className="muted small">{run.timing_policy}</p>
+                          <p className="muted small">
+                            Run settings: dense {run.settings.dense_top_k} ·
+                            keyword {run.settings.keyword_top_k} · RRF{" "}
+                            {run.settings.fusion_rrf_k} · rerank{" "}
+                            {run.settings.rerank_candidate_count} · final{" "}
+                            {run.settings.final_result_count}.
+                          </p>
+                        </DisclosurePanel>
+                      </Disclosure>
                       <div
                         className={`results-grid ${run.rows.length === 1 ? "single" : ""}`}
                       >
                         {run.rows.map((row) => (
-                          <article className="card result-card" key={row.mode}>
+                          <article
+                            className={`result-card method-${row.mode}`}
+                            key={row.mode}
+                          >
                             <div className="section-heading">
-                              <h3>{modes[row.mode]}</h3>
-                              <span className="pill">
-                                {Math.round(row.latency_ms)} ms
+                              <h3>
+                                <span className="method-dot" />
+                                {modes[row.mode]}
+                              </h3>
+                              <span className="result-count">
+                                {row.error
+                                  ? "Failed"
+                                  : `${row.result?.candidates.length || 0} ${row.result?.candidates.length === 1 ? "passage" : "passages"}`}
                               </span>
                             </div>
                             {row.error ? (
@@ -538,24 +735,6 @@ function App() {
                               </div>
                             ) : (
                               <>
-                                {row.metrics && (
-                                  <dl className="metrics">
-                                    {Object.entries({
-                                      [`Precision@${run.settings.final_result_count}`]:
-                                        row.metrics.precision_at_k,
-                                      [`Recall@${run.settings.final_result_count}`]:
-                                        row.metrics.recall_at_k,
-                                      RR: row.metrics.reciprocal_rank,
-                                      [`nDCG@${run.settings.final_result_count}`]:
-                                        row.metrics.ndcg_at_k,
-                                    }).map(([name, value]) => (
-                                      <div key={name}>
-                                        <dt>{name}</dt>
-                                        <dd>{value.toFixed(3)}</dd>
-                                      </div>
-                                    ))}
-                                  </dl>
-                                )}
                                 {!row.result?.candidates.length && (
                                   <p className="muted">
                                     No passages found. This is an empty
@@ -565,7 +744,15 @@ function App() {
                                 {row.result?.candidates.map((c, i) => (
                                   <Button
                                     key={c.chunk.chunk_id}
-                                    className="evidence"
+                                    className={`evidence ${tracedChunk === c.chunk.chunk_id ? "traced" : ""}`}
+                                    onMouseEnter={() =>
+                                      setTracedChunk(c.chunk.chunk_id)
+                                    }
+                                    onMouseLeave={() => setTracedChunk(null)}
+                                    onFocus={() =>
+                                      setTracedChunk(c.chunk.chunk_id)
+                                    }
+                                    onBlur={() => setTracedChunk(null)}
                                     onClick={() => setCandidate(c)}
                                   >
                                     <span className="rank">{i + 1}</span>
@@ -583,8 +770,9 @@ function App() {
                                       <span className="passage-preview">
                                         {c.chunk.text}
                                       </span>
-                                      <span className="muted small">
-                                        Inspect passage & scores ↗
+                                      <span className="inspect-link">
+                                        Inspect passage & scores{" "}
+                                        <Icon name="chevron" />
                                       </span>
                                     </span>
                                   </Button>
@@ -598,7 +786,7 @@ function App() {
                         className="secondary assess-link"
                         onClick={() => setTab(2)}
                       >
-                        Record a manual assessment →
+                        Record a manual assessment
                       </Button>
                     </section>
                   )}
@@ -608,10 +796,10 @@ function App() {
                     <>
                       <div className="results-heading">
                         <div>
-                          <p className="eyebrow">
-                            SOURCE-BASED REVIEW · {question.query_id}
-                          </p>
                           <h2>{question.query}</h2>
+                          <p className="muted small">
+                            Source-based review · {question.query_id}
+                          </p>
                         </div>
                         <span className="pill">{question.split}</span>
                       </div>
@@ -621,7 +809,7 @@ function App() {
                         system passed.
                       </p>
                       <section className="card">
-                        <p className="eyebrow">PROPOSED EXPECTATION</p>
+                        <h3>Proposed expectation</h3>
                         <p className="expected">{question.expected_answer}</p>
                         <span className="pill">
                           {question.answerable
@@ -665,7 +853,7 @@ function App() {
                       <Disclosure>
                         <DisclosureButton className="disclosure corpus-toggle">
                           Read all {data.chunks.length} source pages{" "}
-                          <span>⌄</span>
+                          <Icon name="chevron" />
                         </DisclosureButton>
                         <DisclosurePanel className="corpus">
                           {data.chunks.map((c) => (
@@ -747,7 +935,6 @@ function App() {
                 <TabPanel>
                   <div className="assessment-layout">
                     <section>
-                      <p className="eyebrow">SPRINT 03 / MANUAL VALIDATION</p>
                       <h2>What did the run tell you?</h2>
                       <p className="muted">
                         Record an observation tied to the exact query,
@@ -783,10 +970,10 @@ function App() {
                           }}
                         >
                           <fieldset disabled={busy}>
-                            <p className="eyebrow">
-                              CURRENT RUN · {run.id.slice(0, 8)}
-                            </p>
                             <h3>{run.query}</h3>
+                            <p className="muted small">
+                              Current run · {run.id.slice(0, 8)}
+                            </p>
                             <Field>
                               <Label>Assessor name</Label>
                               <Input
@@ -840,7 +1027,7 @@ function App() {
                             className="secondary"
                             onClick={() => setTab(0)}
                           >
-                            Open playground →
+                            Open playground
                           </Button>
                         </div>
                       )}
@@ -899,15 +1086,45 @@ function App() {
             <div className="section-heading">
               <DialogTitle>Evidence inspector</DialogTitle>
               <Button className="secondary" onClick={() => setCandidate(null)}>
-                Close
+                <Icon name="close" /> Close
               </Button>
             </div>
             {candidate && (
               <>
-                <p className="eyebrow">
-                  {candidate.chunk.source_file} · PAGE{" "}
+                <p className="inspector-source">
+                  <Icon name="file" />
+                  {candidate.chunk.source_file} · Page{" "}
                   {candidate.chunk.page + 1}
                 </p>
+                {run && (
+                  <div className="passage-trace">
+                    <h3>This passage across methods</h3>
+                    <div className="trace-methods">
+                      {run.rows.map((row) => {
+                        const rank =
+                          row.result?.candidates.findIndex(
+                            (c) =>
+                              c.chunk.chunk_id === candidate.chunk.chunk_id,
+                          ) ?? -1;
+                        return (
+                          <div className={`method-${row.mode}`} key={row.mode}>
+                            <span className="method-name">
+                              <span className="method-dot" />
+                              {modes[row.mode]}
+                            </span>
+                            <strong>
+                              {row.error
+                                ? "Failed"
+                                : rank >= 0
+                                  ? `Rank ${rank + 1}`
+                                  : "Not in results"}
+                            </strong>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
                 <p className="full-passage">{candidate.chunk.text}</p>
                 <dl className="provenance">
                   <dt>Chunk ID</dt>

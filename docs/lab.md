@@ -80,6 +80,28 @@ must exactly match the chosen validated dataset.
 Do not load a new held-out dataset into the interactive lab before freezing the
 experiment's settings; the lab exposes its questions and reference labels.
 
+## Comparing evidence in the dashboard
+
+The owner requested the Impeccable dashboard design skill on 2026-11-22 and
+prioritized method comparison and evidence inspection. `Compare all 4` is the
+primary query action. The shared metrics table aligns each method's scores;
+the passage columns show each method's actual ordering. On smaller screens,
+the columns stack and the table scrolls horizontally. Use `Browse questions`
+to open the question library on a phone.
+
+Focus or hover over a passage to highlight its appearances across methods.
+Open `Inspect passage & scores` to see its full text, source metadata, and rank
+in each method. `Not in results` means it is absent from that method's returned
+list; it does not establish that the source lacks an answer. Failed methods
+remain marked as failed. Scores and timing come from the existing API; interactive
+timings share a model cache and are not a fair benchmark between methods.
+
+The portable skill is bundled in `.agents/skills/impeccable/`, with its pinned
+source recorded in `.agents/skills/SOURCES.md`. `PRODUCT.md`, `DESIGN.md`, and
+`.impeccable/surfaces/` preserve product and design context for future agents.
+The skill's local engine and captures are development tools; the lab itself
+requires no Impeccable account or runtime network assets.
+
 ## Persistence and boundaries
 
 `data/lab/runs`, `data/lab/reviews`, and `data/lab/assessments` hold append-only
@@ -142,6 +164,18 @@ On Windows/Python 3.12.13 and Node 24.21.0, 2026-10-13:
 The live smoke is an agent-run integration check, not a human label review,
 manual sign-off, or a new benchmark improvement. The new UI CI job is configured
 separately from the existing three-platform Python matrix.
+
+The Impeccable dashboard redesign was verified on Windows on 2026-11-22:
+474 Python tests passed, two opt-in tests skipped, and 92.45% coverage; lint,
+formatting, and strict typing passed. Frontend formatting, TypeScript/Vite build,
+and eight Chromium checks passed, including cross-method passage tracing and
+automatic clearing of save confirmations. A live cached-model comparison of
+`benefits-01` succeeded in all four methods. Desktop (1440 × 900) and phone
+(390 × 844) views and their evidence inspectors were visually inspected. The
+Impeccable mechanical source scan returned no findings. Independent design
+review identified notification overlap; after correction and recapture, the
+reviewer scored that fix resolved. These checks are implementation evidence,
+not human Sprint 3 assessment or a new retrieval-quality benchmark.
 
 ## Required checkpoint at every sprint end
 

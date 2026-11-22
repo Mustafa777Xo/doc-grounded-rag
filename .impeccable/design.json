@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-22T00:00:00+03:00",
+  "title": "Design System: RAG Lab",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Research Blue",
+        "tonalRamp": [
+          "oklch(15% 0.0717 267.41)",
+          "oklch(26% 0.1152 267.41)",
+          "oklch(38% 0.1469 267.41)",
+          "oklch(49% 0.1579 267.41)",
+          "oklch(61% 0.1486 267.41)",
+          "oklch(72% 0.1217 267.41)",
+          "oklch(84% 0.0761 267.41)",
+          "oklch(95% 0.0247 267.41)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Deep Research Blue",
+        "tonalRamp": [
+          "oklch(15% 0.0617 267.23)",
+          "oklch(26% 0.0990 267.23)",
+          "oklch(38% 0.1263 267.23)",
+          "oklch(49% 0.1358 267.23)",
+          "oklch(61% 0.1278 267.23)",
+          "oklch(72% 0.1047 267.23)",
+          "oklch(84% 0.0655 267.23)",
+          "oklch(95% 0.0213 267.23)"
+        ]
+      },
+      "selection": {
+        "role": "primary",
+        "displayName": "Selection Blue",
+        "tonalRamp": [
+          "oklch(15% 0.0088 273.23)",
+          "oklch(26% 0.0141 273.23)",
+          "oklch(38% 0.0180 273.23)",
+          "oklch(49% 0.0193 273.23)",
+          "oklch(61% 0.0182 273.23)",
+          "oklch(72% 0.0149 273.23)",
+          "oklch(84% 0.0093 273.23)",
+          "oklch(95% 0.0030 273.23)"
+        ]
+      },
+      "dense": {
+        "role": "secondary",
+        "displayName": "Dense Blue",
+        "tonalRamp": [
+          "oklch(15% 0.0588 260.03)",
+          "oklch(26% 0.0945 260.03)",
+          "oklch(38% 0.1205 260.03)",
+          "oklch(49% 0.1295 260.03)",
+          "oklch(61% 0.1219 260.03)",
+          "oklch(72% 0.0999 260.03)",
+          "oklch(84% 0.0624 260.03)",
+          "oklch(95% 0.0203 260.03)"
+        ]
+      },
+      "dense-ground": {
+        "role": "secondary",
+        "displayName": "Dense Tint",
+        "tonalRamp": [
+          "oklch(15% 0.0060 262.38)",
+          "oklch(26% 0.0096 262.38)",
+          "oklch(38% 0.0123 262.38)",
+          "oklch(49% 0.0132 262.38)",
+          "oklch(61% 0.0124 262.38)",
+          "oklch(72% 0.0102 262.38)",
+          "oklch(84% 0.0064 262.38)",
+          "oklch(95% 0.0021 262.38)"
+        ]
+      },
+      "keyword": {
+        "role": "secondary",
+        "displayName": "Keyword Ochre",
+        "tonalRamp": [
+          "oklch(15% 0.0507 74.47)",
+          "oklch(26% 0.0815 74.47)",
+          "oklch(38% 0.1039 74.47)",
+          "oklch(49% 0.1117 74.47)",
+          "oklch(61% 0.1052 74.47)",
+          "oklch(72% 0.0861 74.47)",
+          "oklch(84% 0.0538 74.47)",
+          "oklch(95% 0.0175 74.47)"
+        ]
+      },
+      "keyword-ground": {
+        "role": "secondary",
+        "displayName": "Keyword Tint",
+        "tonalRamp": [
+          "oklch(15% 0.0094 88.72)",
+          "oklch(26% 0.0152 88.72)",
+          "oklch(38% 0.0193 88.72)",
+          "oklch(49% 0.0208 88.72)",
+          "oklch(61% 0.0196 88.72)",
+          "oklch(72% 0.0160 88.72)",
+          "oklch(84% 0.0100 88.72)",
+          "oklch(95% 0.0033 88.72)"
+        ]
+      },
+      "hybrid": {
+        "role": "secondary",
+        "displayName": "Hybrid Violet",
+        "tonalRamp": [
+          "oklch(15% 0.0706 297.56)",
+          "oklch(26% 0.1133 297.56)",
+          "oklch(38% 0.1446 297.56)",
+          "oklch(49% 0.1554 297.56)",
+          "oklch(61% 0.1463 297.56)",
+          "oklch(72% 0.1198 297.56)",
+          "oklch(84% 0.0749 297.56)",
+          "oklch(95% 0.0243 297.56)"
+        ]
+      },
+      "hybrid-ground": {
+        "role": "secondary",
+        "displayName": "Hybrid Tint",
+        "tonalRamp": [
+          "oklch(15% 0.0095 304.03)",
+          "oklch(26% 0.0152 304.03)",
+          "oklch(38% 0.0194 304.03)",
+          "oklch(49% 0.0209 304.03)",
+          "oklch(61% 0.0197 304.03)",
+          "oklch(72% 0.0161 304.03)",
+          "oklch(84% 0.0101 304.03)",
+          "oklch(95% 0.0033 304.03)"
+        ]
+      },
+      "reranked": {
+        "role": "secondary",
+        "displayName": "Reranker Teal",
+        "tonalRamp": [
+          "oklch(15% 0.0400 186.55)",
+          "oklch(26% 0.0642 186.55)",
+          "oklch(38% 0.0819 186.55)",
+          "oklch(49% 0.0880 186.55)",
+          "oklch(61% 0.0829 186.55)",
+          "oklch(72% 0.0679 186.55)",
+          "oklch(84% 0.0424 186.55)",
+          "oklch(95% 0.0138 186.55)"
+        ]
+      },
+      "reranked-ground": {
+        "role": "secondary",
+        "displayName": "Reranker Tint",
+        "tonalRamp": [
+          "oklch(15% 0.0054 184.08)",
+          "oklch(26% 0.0087 184.08)",
+          "oklch(38% 0.0111 184.08)",
+          "oklch(49% 0.0119 184.08)",
+          "oklch(61% 0.0112 184.08)",
+          "oklch(72% 0.0092 184.08)",
+          "oklch(84% 0.0057 184.08)",
+          "oklch(95% 0.0019 184.08)"
+        ]
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Problem Red",
+        "tonalRamp": [
+          "oklch(15% 0.0692 20.69)",
+          "oklch(26% 0.1111 20.69)",
+          "oklch(38% 0.1417 20.69)",
+          "oklch(49% 0.1524 20.69)",
+          "oklch(61% 0.1434 20.69)",
+          "oklch(72% 0.1175 20.69)",
+          "oklch(84% 0.0734 20.69)",
+          "oklch(95% 0.0238 20.69)"
+        ]
+      },
+      "warning": {
+        "role": "secondary",
+        "displayName": "Caution Ochre",
+        "tonalRamp": [
+          "oklch(15% 0.0429 77.99)",
+          "oklch(26% 0.0689 77.99)",
+          "oklch(38% 0.0879 77.99)",
+          "oklch(49% 0.0945 77.99)",
+          "oklch(61% 0.0890 77.99)",
+          "oklch(72% 0.0729 77.99)",
+          "oklch(84% 0.0456 77.99)",
+          "oklch(95% 0.0148 77.99)"
+        ]
+      },
+      "success": {
+        "role": "secondary",
+        "displayName": "Saved Green",
+        "tonalRamp": [
+          "oklch(15% 0.0355 164.55)",
+          "oklch(26% 0.0570 164.55)",
+          "oklch(38% 0.0727 164.55)",
+          "oklch(49% 0.0781 164.55)",
+          "oklch(61% 0.0735 164.55)",
+          "oklch(72% 0.0602 164.55)",
+          "oklch(84% 0.0377 164.55)",
+          "oklch(95% 0.0122 164.55)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0148 267.07)",
+          "oklch(26% 0.0238 267.07)",
+          "oklch(38% 0.0304 267.07)",
+          "oklch(49% 0.0327 267.07)",
+          "oklch(61% 0.0307 267.07)",
+          "oklch(72% 0.0252 267.07)",
+          "oklch(84% 0.0157 267.07)",
+          "oklch(95% 0.0051 267.07)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "tonalRamp": [
+          "oklch(15% 0.0139 264.26)",
+          "oklch(26% 0.0223 264.26)",
+          "oklch(38% 0.0284 264.26)",
+          "oklch(49% 0.0305 264.26)",
+          "oklch(61% 0.0287 264.26)",
+          "oklch(72% 0.0235 264.26)",
+          "oklch(84% 0.0147 264.26)",
+          "oklch(95% 0.0048 264.26)"
+        ]
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Slate Shell",
+        "tonalRamp": [
+          "oklch(15% 0.0240 267.00)",
+          "oklch(26% 0.0386 267.00)",
+          "oklch(38% 0.0492 267.00)",
+          "oklch(49% 0.0529 267.00)",
+          "oklch(61% 0.0498 267.00)",
+          "oklch(72% 0.0407 267.00)",
+          "oklch(84% 0.0255 267.00)",
+          "oklch(95% 0.0083 267.00)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Ground",
+        "tonalRamp": [
+          "oklch(15% 0.0025 274.97)",
+          "oklch(26% 0.0040 274.97)",
+          "oklch(38% 0.0050 274.97)",
+          "oklch(49% 0.0054 274.97)",
+          "oklch(61% 0.0051 274.97)",
+          "oklch(72% 0.0042 274.97)",
+          "oklch(84% 0.0026 274.97)",
+          "oklch(95% 0.0008 274.97)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(26% 0.0000 89.88)",
+          "oklch(38% 0.0000 89.88)",
+          "oklch(49% 0.0000 89.88)",
+          "oklch(61% 0.0000 89.88)",
+          "oklch(72% 0.0000 89.88)",
+          "oklch(84% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Panel Line",
+        "tonalRamp": [
+          "oklch(15% 0.0071 269.97)",
+          "oklch(26% 0.0114 269.97)",
+          "oklch(38% 0.0145 269.97)",
+          "oklch(49% 0.0156 269.97)",
+          "oklch(61% 0.0147 269.97)",
+          "oklch(72% 0.0120 269.97)",
+          "oklch(84% 0.0075 269.97)",
+          "oklch(95% 0.0024 269.97)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "tonalRamp": [
+          "oklch(15% 0.0107 266.88)",
+          "oklch(26% 0.0173 266.88)",
+          "oklch(38% 0.0220 266.88)",
+          "oklch(49% 0.0237 266.88)",
+          "oklch(61% 0.0223 266.88)",
+          "oklch(72% 0.0182 266.88)",
+          "oklch(84% 0.0114 266.88)",
+          "oklch(95% 0.0037 266.88)"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus Blue",
+        "tonalRamp": [
+          "oklch(15% 0.0608 270.55)",
+          "oklch(26% 0.0976 270.55)",
+          "oklch(38% 0.1245 270.55)",
+          "oklch(49% 0.1338 270.55)",
+          "oklch(61% 0.1260 270.55)",
+          "oklch(72% 0.1032 270.55)",
+          "oklch(84% 0.0645 270.55)",
+          "oklch(95% 0.0209 270.55)"
+        ]
+      },
+      "chip-ground": {
+        "role": "neutral",
+        "displayName": "Cool Badge Ground",
+        "tonalRamp": [
+          "oklch(15% 0.0039 264.52)",
+          "oklch(26% 0.0063 264.52)",
+          "oklch(38% 0.0081 264.52)",
+          "oklch(49% 0.0087 264.52)",
+          "oklch(61% 0.0082 264.52)",
+          "oklch(72% 0.0067 264.52)",
+          "oklch(84% 0.0042 264.52)",
+          "oklch(95% 0.0014 264.52)"
+        ]
+      },
+      "chip-ink": {
+        "role": "neutral",
+        "displayName": "Cool Badge Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0194 266.26)",
+          "oklch(26% 0.0311 266.26)",
+          "oklch(38% 0.0397 266.26)",
+          "oklch(49% 0.0427 266.26)",
+          "oklch(61% 0.0402 266.26)",
+          "oklch(72% 0.0329 266.26)",
+          "oklch(84% 0.0206 266.26)",
+          "oklch(95% 0.0067 266.26)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Application headline",
+        "purpose": "Compact page headings; 1.65rem at the phone breakpoint."
+      },
+      "title": {
+        "displayName": "Section title",
+        "purpose": "Working-section headings."
+      },
+      "subheading": {
+        "displayName": "Subheading",
+        "purpose": "Tertiary headings and working panel titles."
+      },
+      "body": {
+        "displayName": "Application body",
+        "purpose": "Ordinary reading on the 14px root."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Visible or programmatically associated field names."
+      },
+      "passage": {
+        "displayName": "Full passage",
+        "purpose": "Unclamped source text in the inspector."
+      }
+    },
+    "shadows": [
+      {
+        "name": "inspector-separation",
+        "value": "-12px 0 48px #15234729",
+        "purpose": "The right-side evidence inspector, above a #101b3659 backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "160ms ease-out",
+        "purpose": "Background and border changes for buttons and evidence rows; chevron rotation. Removed for prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1250px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main comparison or save action.",
+      "html": "<button class=\"ds-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h6v14H4z M14 5h6v14h-6z M7 9v6 M17 9v6\"/></svg>Compare all 4</button>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--radius-control,6px);padding:9px 13px;min-height:40px;font-size:12.6px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color 160ms ease-out,border-color 160ms ease-out;font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;background:var(--accent,#3451b2);border:1px solid var(--accent,#3451b2);color:white}.ds-primary:hover:not(:disabled){background:var(--accent-hover,#263e8e);border-color:var(--accent-hover,#263e8e)}.ds-primary:active:not(:disabled){background:#1b3078}.ds-primary:focus-visible{outline:3px solid var(--focus,#6b83da);outline-offset:3px;}.ds-primary:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-primary{transition:none}}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Runs one selected method or performs a supporting action.",
+      "html": "<button class=\"ds-secondary\">Run query</button>",
+      "css": ".ds-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--radius-control,6px);padding:9px 13px;min-height:40px;font-size:12.6px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color 160ms ease-out,border-color 160ms ease-out;font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;background:var(--surface,#fff);border:1px solid #bfc6d6;color:#3c4864}.ds-secondary:hover:not(:disabled){background:#edf0f8;border-color:#9ba7c1}.ds-secondary:active:not(:disabled){background:#e1e7f4}.ds-secondary:focus-visible{outline:3px solid var(--focus,#6b83da);outline-offset:3px;}.ds-secondary:disabled{opacity:.48;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-secondary{transition:none}}"
+    },
+    {
+      "name": "Text action",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Quiet export and disclosure-adjacent actions.",
+      "html": "<button class=\"ds-text\">Download run</button>",
+      "css": ".ds-text{font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;padding:8px 2px;min-height:36px;background:transparent;color:var(--accent,#3451b2);font-size:11.9px;cursor:pointer}.ds-text:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}.ds-text:focus-visible{outline:3px solid var(--focus,#6b83da);outline-offset:3px;}.ds-text:disabled{opacity:.48;cursor:not-allowed}"
+    },
+    {
+      "name": "Labeled field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A local review field with its visible label.",
+      "html": "<label class=\"ds-label\" for=\"ds-reviewer\">Reviewer name</label><input class=\"ds-field\" id=\"ds-reviewer\" type=\"text\" required maxlength=\"200\">",
+      "css": ".ds-label{font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;display:block;font-size:11.9px;font-weight:600;margin-bottom:6px;color:var(--ink,#252c3d)}.ds-field{font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;font-size:14px;width:100%;color:var(--ink,#252c3d);background:var(--surface,#fff);border:1px solid #bfc6d6;border-radius:var(--radius-control,6px);padding:9px 11px;caret-color:var(--accent,#3451b2)}.ds-field:hover{border-color:#8e9bb6}.ds-field:focus-visible{outline:3px solid var(--focus,#6b83da);outline-offset:3px;}.ds-field::placeholder{color:#6a7384;opacity:1}@media(max-width:680px){.ds-field{font-size:16px}}"
+    },
+    {
+      "name": "View navigation",
+      "kind": "nav",
+      "refersTo": "navigation-tab",
+      "description": "Visual preview of the Headless UI tab family; the application supplies tab keyboard behavior.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Lab views\"><button class=\"ds-tab ds-selected\" aria-current=\"page\">Playground</button><button class=\"ds-tab\">Label review</button><button class=\"ds-tab\">Assessments</button></nav>",
+      "css": ".ds-tabs{display:flex;align-items:center;gap:28px;border-bottom:1px solid var(--line,#dce0eb)}.ds-tab{font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;padding:12px 0 13px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted,#60697b);font-size:13.3px;cursor:pointer}.ds-tab:hover{color:var(--accent,#3451b2)}.ds-tab.ds-selected{color:var(--accent,#3451b2);border-bottom-color:var(--accent,#3451b2);font-weight:600}.ds-tab:focus-visible{outline:3px solid var(--focus,#6b83da);outline-offset:3px;}@media(max-width:680px){.ds-tabs{gap:18px}.ds-tab{font-size:12.6px;min-height:48px}}"
+    },
+    {
+      "name": "Context badge",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A noninteractive context label.",
+      "html": "<span class=\"ds-chip\">Retrieval only</span>",
+      "css": ".ds-chip{font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;display:inline-flex;align-items:center;background:#edf0f6;color:#535e77;font-size:11.2px;border-radius:4px;padding:3px 7px;white-space:nowrap}"
+    },
+    {
+      "name": "Working panel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The flat bordered container used for source expectations and review forms.",
+      "html": "<section class=\"ds-card\"><h3 class=\"ds-card-title\">Proposed expectation</h3><span class=\"ds-chip\">Evidence available</span></section>",
+      "css": ".ds-card{font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;background:var(--surface,#fff);color:var(--ink,#252c3d);border:1px solid var(--line,#dce0eb);border-radius:var(--radius-panel,12px);padding:22px}.ds-card-title{font-size:14px;font-weight:650;line-height:1.5;margin:0 0 10px}.ds-chip{display:inline-flex;align-items:center;background:#edf0f6;color:#535e77;font-size:11.2px;border-radius:4px;padding:3px 7px;white-space:nowrap}@media(max-width:680px){.ds-card{padding:18px}}"
+    },
+    {
+      "name": "Review decision",
+      "kind": "custom",
+      "refersTo": "radio",
+      "description": "Native-radio preview of the decision choices; the application uses Headless UI RadioGroup.",
+      "html": "<label class=\"ds-decision\"><input class=\"ds-native-radio\" name=\"ds-decision\" type=\"radio\" checked><span class=\"ds-radio\">Accepted</span></label><label class=\"ds-decision\"><input class=\"ds-native-radio\" name=\"ds-decision\" type=\"radio\"><span class=\"ds-radio\">Uncertain</span></label>",
+      "css": ".ds-decision{font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;display:inline-block;margin-right:8px;position:relative}.ds-native-radio{position:absolute;opacity:0;width:1px;height:1px}.ds-radio{display:block;cursor:pointer;border:1px solid #bfc6d6;border-radius:var(--radius-control,6px);padding:10px 12px;font-size:12.6px;color:var(--ink,#252c3d);text-transform:capitalize}.ds-radio:hover{background:#f0f3fa}.ds-native-radio:checked+.ds-radio{border-color:#8d9ed2;background:var(--selection,#e9edfb);color:#293f8a}.ds-native-radio:focus-visible+.ds-radio{outline:3px solid var(--focus,#6b83da);outline-offset:3px;}.ds-native-radio:disabled+.ds-radio{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Evidence row",
+      "kind": "custom",
+      "refersTo": "evidence-row",
+      "description": "Passage inspection row; preview copy marks the source-text slot rather than asserting a retrieval result.",
+      "html": "<button class=\"ds-evidence\"><span class=\"ds-rank\">1</span><span class=\"ds-evidence-content\"><span class=\"ds-evidence-meta\">Page 1 <span>Unlabeled</span></span><span class=\"ds-passage\">Passage text from the selected source.</span><span class=\"ds-inspect\">Inspect passage &amp; scores</span></span></button>",
+      "css": ".ds-evidence{font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;display:flex;align-items:start;gap:8px;width:100%;border:0;border-top:1px solid #e7eaf2;padding:14px 0;background:transparent;color:var(--ink,#252c3d);text-align:left;cursor:pointer;transition:background-color 160ms ease-out;--method:#3562ad;--method-ground:#edf2fb}.ds-evidence:hover,.ds-evidence:focus{background:var(--method-ground)}.ds-evidence:focus-visible{outline:3px solid var(--focus,#6b83da);outline-offset:3px;}.ds-evidence:hover .ds-inspect{text-decoration:underline;text-underline-offset:3px}.ds-rank{font-size:11.9px;color:var(--method);font-weight:650;font-variant-numeric:tabular-nums;min-width:16px;padding-top:1px}.ds-evidence-content{display:grid;gap:8px;min-width:0;flex:1}.ds-evidence-meta{display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;font-size:11.2px;color:#465573}.ds-evidence-meta>span{font-size:10.5px;color:#5b6578}.ds-passage{font-size:12.6px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.ds-inspect{font-size:11.2px;color:var(--accent,#3451b2)}@media(prefers-reduced-motion:reduce){.ds-evidence{transition:none}}"
+    },
+    {
+      "name": "Method metrics",
+      "kind": "custom",
+      "refersTo": "comparison-table",
+      "description": "Table preview with unavailable values; the application fills metrics only from eligible run data.",
+      "html": "<div class=\"ds-table-wrap\" role=\"region\" aria-label=\"Method metrics\" tabindex=\"0\"><table class=\"ds-table\"><thead><tr><th scope=\"col\">Method</th><th scope=\"col\">Precision@5</th><th scope=\"col\">Recall@5</th><th scope=\"col\">RR</th><th scope=\"col\">nDCG@5</th><th scope=\"col\">Time</th></tr></thead><tbody><tr><th scope=\"row\"><span class=\"ds-method-dot\"></span> Dense</th><td aria-label=\"Not available\">—</td><td aria-label=\"Not available\">—</td><td aria-label=\"Not available\">—</td><td aria-label=\"Not available\">—</td><td aria-label=\"Not available\">—</td></tr></tbody></table></div>",
+      "css": ".ds-table-wrap{font-family:\"Segoe UI\",\"Helvetica Neue\",system-ui,sans-serif;width:100%;overflow-x:auto;border:1px solid var(--line,#dce0eb);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#252c3d)}.ds-table-wrap:focus-visible{outline:3px solid var(--focus,#6b83da);outline-offset:3px;}.ds-table{border-collapse:collapse;width:100%;text-align:right;font-size:11.9px;font-variant-numeric:tabular-nums;white-space:nowrap}.ds-table th,.ds-table td{padding:9px 14px;border-bottom:1px solid #e8ebf2}.ds-table thead th{background:#eef1f8;color:#525e78;font-size:11.2px;font-weight:600}.ds-table th:first-child{text-align:left}.ds-table tbody th{font-weight:500}.ds-table tr:last-child>*{border-bottom:0}.ds-method-dot{display:inline-block;width:7px;height:7px;background:#3562ad;border-radius:2px;margin-right:7px}@media(max-width:680px){.ds-table th,.ds-table td{padding:10px 12px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Retrieval Bench",
+    "overview": "The Retrieval Bench is a compact, precise research workspace. Cool light surfaces, a slate shell, and restrained controls give the source text and ranking differences room to carry the interface. The implemented world favors readable evidence and aligned measurements over promotional display typography.\n\nMethod identities persist through the legend, results, metrics, and inspector. Color supports names and explicit states; actual run data supplies the content. Saved confirmations announce status in the normal content flow, allow manual dismissal, and clear after six seconds. Application fonts come from the host platform, and authored SVG supplies the icons and favicon without runtime network assets. This record was extracted from `lab/src/main.tsx`, `lab/src/style.css`, and `lab/index.html` on 2026-11-22; the surface composition belongs in `.impeccable/surfaces/lab-src-main-tsx.md`.",
+    "keyCharacteristics": [
+      "Cool light work surfaces beneath a slate shell.",
+      "Compact application typography and tabular measurements.",
+      "Four persistent, text-labeled method identities.",
+      "Flat bordered panels with a single elevated inspector.",
+      "Keyboard-visible states and a folded question library on phones."
+    ],
+    "rules": [
+      {
+        "name": "The Method Identity Rule",
+        "body": "Keep each method's named color consistent across legend, metric row, passage rank, and inspector trace; always show its text label.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measured Figures Rule",
+        "body": "Use tabular numerals wherever the interface compares metrics, rank positions, counts, or budgets.",
+        "section": "typography"
+      },
+      {
+        "name": "The Working Surface Rule",
+        "body": "Use borders and tonal separation for resting workspace panels; reserve the existing soft shadow for the overlaid evidence inspector.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep method names beside their consistent color markers.",
+      "Do use tabular numerals and aligned columns for comparative values.",
+      "Do keep source text readable and long provenance identifiers wrappable.",
+      "Do preserve visible focus, programmatic labels, reduced-motion behavior, and narrow-screen question access.",
+      "Do use local font fallbacks and authored SVG without runtime network assets."
+    ],
+    "donts": [
+      "Don't replace evidence content with decorative charts or invented metrics.",
+      "Don't use method color alone to communicate identity, error, or selection.",
+      "Don't add shadows to resting workspace cards.",
+      "Don't present unavailable metrics, unlabeled passages, or unreviewed labels as confirmed quality."
+    ]
+  }
+}

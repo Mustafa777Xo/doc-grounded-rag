@@ -61,6 +61,7 @@ repository; user-home installations are not required.
 | --- | --- |
 | rag-development | Pipeline implementation and debugging |
 | rag-evaluation | Benchmarks, ranking metrics, citations, and abstentions |
+| impeccable | Owner-requested dashboard/UI design, critique, and verification |
 | pdf | PDF content and layout review |
 | jupyter-notebook | Experiment notebooks |
 | gh-fix-ci | Failing GitHub Actions PR checks; needs gh and its own authentication |
@@ -181,6 +182,14 @@ playground using Headless UI and an incremental UI/manual-assessment checkpoint
 at the end of every sprint from Sprint 3 onward.
 
 ## Local playground and sprint assessment
+
+The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
+retrieval-method comparison and evidence inspection. Read
+`.agents/skills/impeccable/SKILL.md` for UI work, plus `PRODUCT.md`, `DESIGN.md`,
+and the matching `.impeccable/surfaces/` brief. The pinned skill and license
+travel with the repo; its engine is downloaded per machine when needed. Keep
+runtime captures/caches out of Git. This design tooling is separate from the
+RAG runtime and does not require an Impeccable account to operate the lab.
 
 Lab implementation validation on Windows, 2026-10-13: 471 Python tests passed,
 two opt-in skips, 92.45% coverage; lint/types/noop passed. Seven Chromium UI

@@ -106,10 +106,12 @@ validation on Windows, Linux, and macOS after push/PR or manual workflow dispatc
 
 ### Agent skills and MCPs
 
-[AGENTS.md](AGENTS.md) is the agent entry point. All six skills are bundled under
+[AGENTS.md](AGENTS.md) is the agent entry point. All seven skills are bundled under
 [.agents/skills](.agents/skills), including their helpers, templates, and licenses.
 Open the repository itself in Codex so it discovers the project skills.
 [Skill provenance](.agents/skills/SOURCES.md) describes the bundled copies.
+The lab dashboard uses the pinned [Impeccable](.agents/skills/impeccable/SKILL.md)
+design skill; `PRODUCT.md` and `DESIGN.md` carry its project context.
 
 [.codex/config.toml](.codex/config.toml) defines Context7 and Hugging Face.
 Codex loads project MCP configuration for trusted projects; open/trust the folder
