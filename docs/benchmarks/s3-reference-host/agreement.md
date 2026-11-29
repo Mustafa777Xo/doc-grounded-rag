@@ -20,3 +20,20 @@ Apply the existing held-out gates: fused candidate recall at least as high as ei
 uv run --offline --locked --extra dev python scripts/compare_host_profiles.py compare --plan docs/benchmarks/s3-reference-host/windows-plan.json --control-profile configs/retrieval/fmla-full-union-96.env --candidate-profile configs/retrieval/fmla-shared-first-96.env --output-dir data/eval/fmla-v2/reference-host-agreement
 uv run --offline --locked --extra dev python scripts/validate_host_profile.py --development data/eval/fmla-v2/reference-host-agreement/summary.json --manifest docs/benchmarks/s3-reference-host/agreement-holdout-manifest.json --output-dir data/eval/fmla-v2/reference-host-agreement-test
 ```
+
+## Held-out result and manual sign-off
+
+All 40 query/mode evaluations completed on the reference host. Reranked p95 was **235.1 ms** against the 400 ms budget. Host CPU was 13.7% immediately before the run. Mean fused candidate recall was 1.000, matching dense retrieval and exceeding keyword retrieval (0.917).
+
+| Ordering | Precision@5 | Recall@5 | MRR | nDCG@5 |
+| --- | ---: | ---: | ---: | ---: |
+| Hybrid | 0.250 | 0.958 | 0.792 | 0.819 |
+| Cross-encoder with shared first | 0.275 | 1.000 | 0.875 | 0.878 |
+
+The plain cross-encoder produced the same top five as the agreement profile on every fresh question. Dense and keyword retrieval agreed four times, and the cross-encoder already placed that passage first each time. On question 05, the second labeled passage about the eligibility deadline ranked lower than under hybrid, reducing nDCG for that query. All supporting passages appeared in the final five on all eight answerable questions. The two unsupported questions count toward failures and timing.
+
+On the previously exposed 96-token holdout, applying the frozen rule to the archived outputs fixes the first result for the worksite and bonding-placement questions. The vacation question still ranks the optional-use passage first. This replay explains the earlier failures. The fresh single-pass run supplies the sign-off measurements. [Ranks, control comparison and gates](agreement-holdout-results.json)
+
+Use the [FMLA profile](../../../configs/retrieval/fmla-shared-first-96.env) for manual sign-off. Its measured settings meet the local #43 gates on this corpus. Application-wide defaults require evidence across additional corpora. Local measurements include the working tree's existing alias and chunking changes; the report records its source fingerprint.
+
+In the local lab, select `fmla-dev-15`, run all four methods and inspect the first reranked passage on PDF viewer page 16. Verify the schedule and nearby-location wording against the PDF, then save an assessment with the run. On `agree-test-05`, check the prose and flowchart supporting the five-business-day deadline. The human assessment and remote CI for the integrated revision remain Sprint 3 sign-off steps.

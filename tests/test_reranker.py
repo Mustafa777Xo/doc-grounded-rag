@@ -95,7 +95,9 @@ def test_shared_first_precedes_final_cutoff(
         scores=replace(first.scores, keyword_score=1.0),
         sources=frozenset({RetrieverSource.DENSE, RetrieverSource.KEYWORD}),
         keyword_diagnostics=KeywordDiagnostics(keyword_rank, ("benefits",)),
-        fusion_diagnostics=FusionDiagnostics(60, dense_rank=1, keyword_rank=keyword_rank),
+        fusion_diagnostics=FusionDiagnostics(
+            60, dense_rank=1, keyword_rank=keyword_rank
+        ),
     )
     service = CrossEncoderReranker(
         _settings(reranker_preserve_shared_first=enabled), scorer_factory=FakeScorer

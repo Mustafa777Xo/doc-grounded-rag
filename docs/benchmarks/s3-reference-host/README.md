@@ -4,6 +4,8 @@ Windows laptop `sprint3-windows-i7` is the designated sign-off host for the next
 
 ## Windows development results
 
+The [shared-first FMLA profile](agreement.md) passed the four fresh held-out gates at 235.1 ms p95 and is ready for the Sprint 3 manual assessment.
+
 The [96-token follow-up](token-limit.md) passed both development timing runs. Its fresh held-out test met the 400 ms gate and lost ranking quality, keeping #43 open.
 
 | Trial in execution order | Pre-start CPU | First reranked query | Reranked p95 |
