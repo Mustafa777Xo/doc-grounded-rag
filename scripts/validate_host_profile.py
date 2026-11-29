@@ -125,6 +125,7 @@ def main() -> None:
             "This validation requires the frozen corpus and a strict full union"
         )
     pools: dict[str, Sequence[RetrievalCandidate]] = {}
+    scored_pools: dict[str, Sequence[RetrievalCandidate]] = {}
     logger = logging.Logger("held-out", logging.ERROR)
 
     class ObservedReranker(CrossEncoderReranker):
@@ -135,6 +136,11 @@ def main() -> None:
             limit: int | None = None,
         ) -> tuple[RetrievalCandidate, ...]:
             pools[query.query_id] = tuple(candidates)
+            if settings.reranker_preserve_shared_first:
+                # Retain every score to recover the control order from this one pass.
+                scored = super().rerank(query, candidates)
+                scored_pools[query.query_id] = scored
+                return scored[:limit]
             return super().rerank(query, candidates, limit)
 
     args.output_dir.mkdir(parents=True, exist_ok=False)
@@ -155,6 +161,11 @@ def main() -> None:
     report["fused_inputs"] = {
         qid: [c.to_dict() for c in candidates] for qid, candidates in pools.items()
     }
+    if scored_pools:
+        report["scored_pools"] = {
+            qid: [c.to_dict() for c in candidates]
+            for qid, candidates in scored_pools.items()
+        }
     import torch
 
     report["torch_threads"] = [torch.get_num_threads(), torch.get_num_interop_threads()]
