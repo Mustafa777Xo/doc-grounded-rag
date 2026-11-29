@@ -1,0 +1,97 @@
+{
+  "candidate": {
+    "dense_candidate_recall": 1.0,
+    "failures": 0,
+    "hybrid_candidate_recall": 1.0,
+    "hybrid_mrr": 0.6944444444444445,
+    "hybrid_ndcg": 0.7266762572074649,
+    "keyword_candidate_recall": 0.5833333333333334,
+    "mrr": 1.0,
+    "ndcg": 0.9412135016701653,
+    "p95_ms": 355.1019899992751,
+    "recall": 1.0
+  },
+  "control": {
+    "dense_candidate_recall": 1.0,
+    "failures": 0,
+    "hybrid_candidate_recall": 1.0,
+    "hybrid_mrr": 0.6944444444444445,
+    "hybrid_ndcg": 0.7266762572074649,
+    "keyword_candidate_recall": 0.5833333333333334,
+    "mrr": 1.0,
+    "ndcg": 0.9412135016701653,
+    "p95_ms": 510.72187999961864,
+    "recall": 1.0
+  },
+  "gates": {
+    "candidate_recall_nonregression": true,
+    "final_recall_nonregression": true,
+    "latency_within_budget": true,
+    "mrr_nonregression": true,
+    "ndcg_nonregression": true,
+    "no_failures": true,
+    "reranking_improves": true
+  },
+  "index": {
+    "schema": {
+      "chunk_schema_version": "chunk.v1",
+      "collection_name": "fmla-v2",
+      "dim": 384,
+      "embedding_schema_version": "embedding.v1",
+      "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+      "model_version": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+      "vector_index_schema_version": "vector_index.v1"
+    },
+    "sha256": "010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5"
+  },
+  "repeat_p95_ms": 288.6159200006658,
+  "repeatable": true,
+  "settings": {
+    "dense_top_k": 10,
+    "final_result_count": 5,
+    "fusion_rrf_k": 60,
+    "keyword_top_k": 5,
+    "rerank_candidate_count": 15
+  },
+  "queries_sha256": "7f970598610b3691fa11ccbb1b0288ac058801788da6eabcf43d2a8959cd56f4",
+  "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+  "latency_budget_ms": 400,
+  "selected_model_settings": {
+    "chunk_hard_max": 512,
+    "chunk_output_path": "data\\processed\\chunks\\chunks.jsonl",
+    "chunk_overlap": 0,
+    "chunk_size": 320,
+    "chunk_write_mode": "overwrite",
+    "dense_top_k": 10,
+    "docs_dir": ".",
+    "embedding_batch_size": 32,
+    "embedding_max_chars": 4096,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_model_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+    "final_result_count": 5,
+    "fusion_rrf_k": 60,
+    "k": 5,
+    "keyword_top_k": 5,
+    "log_level": "INFO",
+    "modes": [
+      "dense",
+      "keyword",
+      "hybrid",
+      "hybrid_rerank"
+    ],
+    "profile": "dev",
+    "rerank_candidate_count": 15,
+    "reranker_batch_size": 16,
+    "reranker_fallback_on_unavailable": false,
+    "reranker_max_sequence_length": 512,
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "reranker_model_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+    "reranker_query_aliases": {
+      "pays for": "is responsible for the cost of"
+    },
+    "split": "dev",
+    "vector_collection_name": "fmla-v2",
+    "vector_index_path": "data\\eval\\fmla-v2\\retrieval.sqlite"
+  },
+  "experiment": "Only the rerank pool increases from 10 to 15. The candidate set must equal the deduplicated union for each query. Holdout once. Gates per rag.eval.tuning. Checks use real offline models and include first model use per mode."
+}
