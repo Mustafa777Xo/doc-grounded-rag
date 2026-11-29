@@ -49,6 +49,46 @@ To upgrade a legacy answer, recover its original evidence and link each claim
 to the appropriate source. The older payload alone lacks document and chunk IDs.
 `Citation.from_chunk()` copies provenance directly from a retrieved chunk.
 
-The existing no-op generator exercises serialization and the retrieval handoff.
-Evidence selection and checking whether a passage supports the claim belong to
-later Sprint 4 tasks. [Execution board](sprints/SPRINT_4_EXECUTION_BOARD.md)
+## Pack evidence from a retrieval result
+
+`rag.generate.pack_context` takes the candidates from `RetrievalService.run()`.
+Supply the downstream tokenizer's character offsets and the budget available for
+the evidence block. The caller reserves room for the query, instructions, model
+special tokens and output. For a local fast tokenizer, already loaded as
+`tokenizer`, the following packs up to five passages into 256 evidence tokens.
+
+```python
+from rag.generate import pack_context
+
+
+def token_offsets(text):
+    return tokenizer(
+        text, add_special_tokens=False, truncation=False, return_offsets_mapping=True
+    )["offset_mapping"]
+
+
+context = pack_context(
+    result.candidates, max_segments=5, token_budget=256, token_offsets=token_offsets
+)
+evidence_text = context.render()
+citations = {s.citation.citation_id: s.citation for s in context.segments}
+```
+
+Selection uses three passes in rank order. First it takes the best chunk from
+each document, then the best chunk from each remaining page, then the remaining
+chunks. Ties use chunk ID, with unranked candidates last within rank ordering.
+Repeated chunk IDs contribute once. Conflicting source records for the same ID
+raise an error.
+
+The token count covers the exact rendered text, including `[c1]` labels and
+blank-line separators. On overflow, the packer tries a prefix at a token
+boundary and tokenizes the result again. Each included prefix retains the
+original page-relative start and an exclusive end at the last included
+character plus one. A passage is skipped if its label and a nonblank excerpt
+cannot fit. A zero budget produces empty context. `budget_limited` and a
+warning record token-budget cuts and omissions; stopping at the requested
+passage count alone leaves the flag false.
+
+The no-op generator exercises answer serialization. The next sprint task uses
+the evidence block and citation map to build the grounded prompt.
+[Execution board](sprints/SPRINT_4_EXECUTION_BOARD.md)

@@ -10,7 +10,9 @@ Suggested GitHub labels: `sprint-4`, `generation`, `citations`, `faithfulness`, 
 
 S4-01 is implemented. The [answer and citation contract](../grounded-generation-and-citations.md)
 validates claim references and source coordinates at the generation boundary.
-S4-02 is next and will pack reranked passages into a deterministic context budget.
+S4-02 is implemented. The [context packer](../grounded-generation-and-citations.md#pack-evidence-from-a-retrieval-result)
+selects diverse passages within an explicit token budget and preserves their source spans.
+S4-03 is next and will build the grounded prompt template.
 
 ## Playground and manual-assessment checkpoint
 

@@ -1,5 +1,6 @@
 from rag.contracts.answer import AnswerStatus, AnswerWithCitations, Citation, Claim
 from rag.contracts.chunk import Chunk
+from rag.contracts.context import PackedContext, PackedSegment
 from rag.contracts.document import Document, ParsedPage
 from rag.contracts.indexing import (
     CHUNK_SCHEMA_VERSION,
@@ -28,6 +29,8 @@ __all__ = [
     "Document",
     "ParsedPage",
     "Chunk",
+    "PackedContext",
+    "PackedSegment",
     "CHUNK_SCHEMA_VERSION",
     "EMBEDDING_SCHEMA_VERSION",
     "VECTOR_INDEX_SCHEMA_VERSION",

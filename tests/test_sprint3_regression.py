@@ -8,7 +8,7 @@ from pathlib import Path
 from rag.config import Settings
 from rag.contracts import QueryFilters
 from rag.embed import HashEmbeddingProvider
-from rag.generate import NoOpGenerator
+from rag.generate import NoOpGenerator, pack_context
 from rag.pipeline.embed_index_pipeline import (
     build_embed_index_pipeline,
     load_chunk_records,
@@ -65,6 +65,19 @@ def test_pdf_to_generation_handoff_preserves_evidence_and_empty_behavior(
     assert wire["schema_version"] == "retrieval_result.v1" and wire["status"] == "ok"
     assert result.candidates[0].chunk.page == 1
     originals = {c.chunk_id: c for c in chunks}
+    packed = pack_context(
+        result.candidates,
+        max_segments=2,
+        token_budget=18,
+        token_offsets=lambda text: [(i, i + 1) for i in range(len(text))],
+    )
+    assert packed.budget_limited and packed.token_count <= 18
+    assert packed.segments[0].citation.chunk_id == result.candidates[0].chunk.chunk_id
+    for segment in packed.segments:
+        source = originals[segment.citation.chunk_id]
+        assert segment.citation.char_start == source.char_start
+        assert segment.citation.char_end == source.char_start + len(segment.text)
+        assert source.text.startswith(segment.text)
     for candidate in result.candidates:
         assert candidate.chunk == originals[candidate.chunk.chunk_id]
         assert candidate.scores.rerank_score is not None
