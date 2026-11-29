@@ -72,6 +72,14 @@ def test_pdf_to_generation_handoff_preserves_evidence_and_empty_behavior(
     # Exercise the existing Sprint 4 protocol without claiming grounded generation.
     answer = NoOpGenerator().generate(result.query, result.candidates)
     citation = answer.citations[0]
+    top = result.candidates[0].chunk
+    assert (
+        citation.doc_id,
+        citation.chunk_id,
+        citation.char_start,
+        citation.char_end,
+    ) == (top.doc_id, top.chunk_id, top.char_start, top.char_end)
+    assert answer.claims[0].citation_ids == (citation.citation_id,)
     assert (citation.source_file, citation.page, citation.chunk_index) == (
         result.candidates[0].chunk.source_file,
         1,
@@ -84,4 +92,5 @@ def test_pdf_to_generation_handoff_preserves_evidence_and_empty_behavior(
     )
     assert empty.to_dict()["status"] == "empty"
     abstention = NoOpGenerator().generate(empty.query, empty.candidates)
+    assert abstention.status == "insufficient_evidence"
     assert not abstention.grounded and not abstention.citations

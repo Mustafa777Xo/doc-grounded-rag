@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from rag.contracts.answer import AnswerWithCitations, Citation
+from rag.contracts.answer import AnswerWithCitations, Citation, Claim
 from rag.contracts.chunk import Chunk
 from rag.contracts.document import Document, ParsedPage
 from rag.contracts.indexing import (
@@ -524,11 +524,19 @@ def test_candidate_requires_keyword_diagnostics_with_keyword_source() -> None:
 
 
 def test_answer_with_citations_grounded() -> None:
-    citation = Citation(source_file="a.pdf", page=0, chunk_index=2)
+    citation = Citation(
+        citation_id="c1",
+        doc_id="d1",
+        chunk_id="k2",
+        source_file="a.pdf",
+        page=0,
+        chunk_index=2,
+    )
     answer = AnswerWithCitations(
         answer_text="The answer is X.",
         citations=(citation,),
-        grounded=True,
+        status="grounded_answer",
+        claims=(Claim(text="The answer is X.", citation_ids=("c1",)),),
     )
     assert answer.grounded is True
     assert len(answer.citations) == 1
@@ -540,30 +548,47 @@ def test_answer_no_evidence_response() -> None:
     answer = AnswerWithCitations(
         answer_text="The answer is not available in the provided documents.",
         citations=(),
-        grounded=False,
+        status="insufficient_evidence",
+        claims=(),
     )
     assert answer.grounded is False
     assert answer.citations == ()
 
 
 def test_citation_fields() -> None:
-    citation = Citation(source_file="report.pdf", page=3, chunk_index=7)
+    citation = Citation(
+        citation_id="c1",
+        doc_id="d1",
+        chunk_id="k7",
+        source_file="report.pdf",
+        page=3,
+        chunk_index=7,
+    )
     assert citation.source_file == "report.pdf"
     assert citation.page == 3
     assert citation.chunk_index == 7
 
 
 def test_answer_to_json_round_trip() -> None:
-    citation = Citation(source_file="a.pdf", page=1, chunk_index=3)
+    citation = Citation(
+        citation_id="c1",
+        doc_id="d1",
+        chunk_id="k3",
+        source_file="a.pdf",
+        page=1,
+        chunk_index=3,
+    )
     answer = AnswerWithCitations(
         answer_text="The answer is X.",
         citations=(citation,),
-        grounded=True,
+        status="grounded_answer",
+        claims=(Claim(text="The answer is X.", citation_ids=("c1",)),),
     )
     parsed = json.loads(answer.to_json())
     assert parsed["answer_text"] == "The answer is X."
     assert parsed["grounded"] is True
     assert parsed["citations"][0]["source_file"] == "a.pdf"
+    assert AnswerWithCitations.model_validate_json(answer.to_json()) == answer
 
 
 # ── Chunk serialization ───────────────────────────────────────────────────────

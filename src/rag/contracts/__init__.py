@@ -1,4 +1,4 @@
-from rag.contracts.answer import AnswerWithCitations, Citation
+from rag.contracts.answer import AnswerStatus, AnswerWithCitations, Citation, Claim
 from rag.contracts.chunk import Chunk
 from rag.contracts.document import Document, ParsedPage
 from rag.contracts.indexing import (
@@ -45,5 +45,7 @@ __all__ = [
     "RetrieverSource",
     "ScoreProvenance",
     "Citation",
+    "Claim",
+    "AnswerStatus",
     "AnswerWithCitations",
 ]

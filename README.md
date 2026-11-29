@@ -25,6 +25,7 @@ details are documented here:
 - [Ingestion and chunking](docs/ingestion-and-chunking.md)
 - [Embeddings and indexing](docs/embeddings-and-indexing.md)
 - [Retrieval, fusion, and cross-encoder reranking](docs/retrieval-and-reranking.md)
+- [Grounded answer and citation contract](docs/grounded-generation-and-citations.md)
 - [Retrieval evaluation dataset](docs/retrieval-evaluation.md)
 - [Sprint 3 reproduction, measurements, and remaining quality gate](docs/sprint3-validation.md)
 - [Sprint 0 execution board](docs/sprints/SPRINT_0_EXECUTION_BOARD.md)

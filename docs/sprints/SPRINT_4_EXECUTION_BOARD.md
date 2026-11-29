@@ -6,6 +6,12 @@ Duration: 2-3 days
 
 Suggested GitHub labels: `sprint-4`, `generation`, `citations`, `faithfulness`, `safety`
 
+## Progress
+
+S4-01 is implemented. The [answer and citation contract](../grounded-generation-and-citations.md)
+validates claim references and source coordinates at the generation boundary.
+S4-02 is next and will pack reranked passages into a deterministic context budget.
+
 ## Playground and manual-assessment checkpoint
 
 From Sprint 3 onward, the owner requires the smallest useful local Headless UI
