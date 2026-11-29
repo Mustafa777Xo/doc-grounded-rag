@@ -1,0 +1,20 @@
+{
+  "schema_version": "evaluation_dataset.v1",
+  "dataset_id": "fmla-keyword-slot-test.v1",
+  "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+  "description": "Frozen expanded development split plus ten new questions for single-pass slot-five validation.",
+  "label_provenance": "Codex authored and checked the new labels against the March 2022 guide before scoring. Owner authorized agent-reviewed validation. Some subjects recur in earlier tests. The new questions target distinct facts.",
+  "chunks_file": "chunks.jsonl",
+  "queries_file": "validation-queries.jsonl",
+  "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+  "queries_sha256": "d070d51ff3b47f5db2d3e8eae5932a3355bf77a9470883912a14a75965946638",
+  "chunking": {
+    "target_size": 320,
+    "overlap": 0,
+    "hard_max_size": 512
+  },
+  "split_counts": {
+    "dev": 19,
+    "test": 10
+  }
+}

@@ -1,4 +1,4 @@
-"""Evaluate cited sentence continuations on the final reranked development results."""
+"""Evaluate cited sentence continuations on the final reranked results."""
 
 from __future__ import annotations
 
@@ -99,11 +99,13 @@ class CitedContextReranker:
         contexts: dict[str, list[list[SourceSpan]]],
         *,
         keyword_slot: bool = False,
+        scored_pools: dict[str, tuple[RetrievalCandidate, ...]] | None = None,
     ) -> None:
         self.scorer = scorer
         self.fragments = fragments
         self.contexts = contexts
         self.keyword_slot = keyword_slot
+        self.scored_pools = scored_pools
 
     def rerank(
         self,
@@ -114,7 +116,10 @@ class CitedContextReranker:
         if self.keyword_slot:
             if limit != 5:
                 raise ValueError("The keyword slot experiment requires five results")
-            ranked = keyword_slot_five(self.scorer.rerank(query, candidates))
+            scored = self.scorer.rerank(query, candidates)
+            if self.scored_pools is not None:
+                self.scored_pools[query.query_id] = scored
+            ranked = keyword_slot_five(scored)
         else:
             ranked = self.scorer.rerank(query, candidates, limit=limit)
         evidence = []
@@ -133,6 +138,7 @@ def main() -> None:
     parser.add_argument("--collection", required=True)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--keyword-slot", action="store_true")
+    parser.add_argument("--split", choices=("dev", "test"), default="dev")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose an unused output path")
@@ -149,20 +155,26 @@ def main() -> None:
     fragments = preceding_fragments(dataset.chunks)
     setup_ms = 1000 * (time.perf_counter() - started)
     contexts: dict[str, list[list[SourceSpan]]] = {}
+    scored_pools: dict[str, tuple[RetrievalCandidate, ...]] = {}
     report = run_comparison(
         dataset,
         settings,
-        split="dev",
+        split=args.split,
         k=settings.final_result_count,
         reranker_factory=lambda cfg: CitedContextReranker(
             CrossEncoderReranker(cfg, logger=logger),
             fragments,
             contexts,
             keyword_slot=args.keyword_slot,
+            scored_pools=scored_pools if args.split == "test" else None,
         ),
         logger=logger,
     )
     torch = import_module("torch")
+    if scored_pools:
+        report["cross_encoder_pools"] = {
+            qid: [c.to_dict() for c in pool] for qid, pool in scored_pools.items()
+        }
     report.update(
         keyword_slot=args.keyword_slot,
         fragment_lookup_setup_ms=setup_ms,
