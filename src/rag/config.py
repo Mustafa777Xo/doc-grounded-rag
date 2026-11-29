@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, StringConstraints, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     reranker_preserve_shared_first: bool = False
     final_result_count: int = Field(default=5, gt=0)
     reranker_batch_size: int = Field(default=16, gt=0)
+    reranker_query_aliases: dict[
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)],
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)],
+    ] = Field(default_factory=dict)
     reranker_max_sequence_length: int = Field(default=512, ge=3, le=512)
     reranker_fallback_on_unavailable: bool = True
     reranker_model_revision: str = Field(

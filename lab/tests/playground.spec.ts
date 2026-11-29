@@ -149,7 +149,9 @@ test("saves source review independently and restores it after reload", async ({
 }) => {
   const { reviews } = await mock(page);
   await page.getByRole("tab", { name: /Label review/ }).click();
-  await page.getByRole("button", { name: "Read all 14 source pages" }).click();
+  await page
+    .getByRole("button", { name: "Read all 14 source passages" })
+    .click();
   await expect(
     page.getByText(/Domestic remote work is permitted/),
   ).toBeVisible();

@@ -142,7 +142,7 @@ envelope contains the typed query and evidence candidates for Sprint 4. The
 portable smoke now exercises this CLI with explicit test doubles. Issue #41 adds
 a strict evaluation dataset validator, 28 source-labeled questions over 14
 synthetic employee-benefits pages, and a reproducible fixture builder. Labels
-are assistant-authored independently of retrieval, with human review pending;
+are assistant-authored independently of retrieval and were accepted in source review;
 the fixed split contains 16 development and 12 test queries. See
 docs/retrieval-evaluation.md. Issue #42 adds the comparison CLI
 (`python -m rag.pipeline.evaluate_retrieval`), Precision@k, Recall@k, MRR,
@@ -156,12 +156,14 @@ dense=10, keyword=5, RRF=60, rerank=10, final=5 on development data. Its measure
 profile and results are committed as review artifacts, but not promoted: held-out
 MRR decreased from 0.939394 (hybrid) to 0.931818 (reranked), and nDCG also fell.
 The application defaults remain 20/20/60/20/5. Do not silently switch to the
-candidate or tune against the exposed held-out set. #43 and Sprint 3 quality
-sign-off remain open pending reviewed representative development evidence and
-fresh held-out validation. Human review of the synthetic labels is still pending.
+candidate or tune against the exposed held-out set. The later FMLA shared-first
+profile passed the fresh held-out gate for #43. See the Sprint 3 sign-off below.
 The owner explicitly chose to retain this Sprint 3 quality gate on 2026-10-13.
-docs/benchmarks/s3-label-review.csv contains all 28 source-backed review rows,
-with every review pending. docs/sprint3-validation.md defines the review procedure
+docs/benchmarks/s3-label-review.csv records all 28 accepted v1 decisions.
+The seven FMLA development reviews recorded two acceptances and five change requests.
+The revised FMLA corpus, opt-in reranker wording and development replay are documented
+in docs/sprint3-validation.md. The revised lab uses port 8768 and separate review storage.
+See docs/lab.md for setup. docs/sprint3-validation.md defines the review procedure
 and next experiment protocol. Do not mark worksheet export as human review or
 reuse v1 test queries as fresh held-out data.
 See docs/sprint3-validation.md, scripts/tune_retrieval.py, and
@@ -218,5 +220,7 @@ real-model modes passed. These checks do not constitute human assessment.
   useful lab view, define expected manual observations, run automated checks,
   record a human manual assessment, and link unresolved findings to issues
   before sign-off. See docs/lab.md for the workflow and future sprint scope.
-- #43 and Sprint 3 quality sign-off remain open. Building or passing the UI
-  checks does not waive the existing held-out ranking-quality requirement.
+- For Sprint 3 the owner accepted the agent-run lab check and waived a separate
+  human assessment. The selected FMLA profile and final held-out results are in
+  `docs/benchmarks/s3-reference-host/agreement.md`. Continue with
+  `docs/sprints/SPRINT_4_EXECUTION_BOARD.md` for grounded answer generation.

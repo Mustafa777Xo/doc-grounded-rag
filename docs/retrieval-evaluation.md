@@ -13,7 +13,8 @@ corresponding PDF: this fixture exercises chunking and retrieval data contracts,
 not PDF parsing. It is not actual company policy.
 
 The questions and evidence labels were authored by the assistant from the source
-pages without consulting retrieval output. Human review is pending. Each positive
+pages without consulting retrieval output. The project owner subsequently confirmed
+source review of all 28 questions. See the [review worksheet](benchmarks/s3-label-review.csv). Each positive
 label includes an exact source excerpt and a short expected answer or clarification.
 The corpus includes an unqueried remote-work policy as a distractor.
 
@@ -114,7 +115,7 @@ Edit authored source pages and questions before regenerating derived files.
 Review label and split changes together, update dataset/corpus versions for
 meaningful revisions, and retain the old version for comparable experiments.
 Never replace gold labels with the retriever's output. The initial fixture is
-small, synthetic, and pending review; add representative reviewed domain data
+small and synthetic. Add representative reviewed domain data
 before using it to select production quality thresholds.
 
 ## Compare retrieval modes

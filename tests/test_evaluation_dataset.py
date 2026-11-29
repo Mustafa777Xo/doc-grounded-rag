@@ -36,6 +36,25 @@ def _write(path: Path, payloads: list[dict[str, Any]]) -> Path:
     return path
 
 
+def test_development_only_review_manifest_requires_opt_in(tmp_path: Path) -> None:
+    shutil.copy(FIXTURE / "chunks.jsonl", tmp_path)
+    dev = [q for q in _payloads() if q["split"] == "dev"]
+    _write(tmp_path / "queries.jsonl", dev)
+    manifest = json.loads((FIXTURE / "manifest.json").read_text(encoding="utf-8"))
+    queries = load_queries(
+        tmp_path / "queries.jsonl", load_dataset(FIXTURE / "manifest.json").chunks
+    )
+    manifest["queries_sha256"] = canonical_sha256(
+        [q.model_dump(mode="json") for q in queries]
+    )
+    manifest["split_counts"] = {"dev": len(dev), "test": 0}
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert load_dataset(path, allow_dev_only=True).queries == queries
+    with pytest.raises(DatasetValidationError, match="test at least 1"):
+        load_dataset(path)
+
+
 def test_fixture_is_versioned_has_28_queries_and_all_required_categories() -> None:
     dataset = load_dataset(FIXTURE / "manifest.json")
     assert dataset.manifest.dataset_id == "fictional-benefits-queries.v1"

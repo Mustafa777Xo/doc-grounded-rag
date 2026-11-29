@@ -10,9 +10,9 @@ Suggested GitHub labels: `sprint-3`, `retrieval`, `reranking`, `evaluation`, `pe
 
 The live GitHub issues expanded and renumbered the original plan below. Use this
 mapping for current development; the older ticket backlog remains design context.
-Status was checked on 2026-10-13. Implementation is on dev through `9df10cb`;
-GitHub is authoritative for issue closure. Validation checkpoints below record
-the earlier local implementation history.
+Sprint 3 is complete. The owner accepted the agent-run lab check and waived a
+separate manual assessment. The selected FMLA profile passed all four held-out
+gates. [Sprint sign-off](../sprint3-validation.md) · [Sprint 4 board](SPRINT_4_EXECUTION_BOARD.md)
 
 | Live ticket | GitHub issue | Status / next step |
 | --- | --- | --- |
@@ -20,12 +20,12 @@ the earlier local implementation history.
 | S3-07: RRF fusion and candidate assembly | [#38](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/38) | Implemented on dev with deterministic tests |
 | S3-08: Cross-encoder reranker | [#39](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/39) | Complete: pinned real-model integration test passed offline on Windows |
 | S3-09: Retrieval service and CLI | [#40](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/40) | Implemented on dev with a read-only shared snapshot, JSON output, and stage logs |
-| S3-10: Evaluation dataset | [#41](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/41) | Initial dataset implemented on dev: 28 synthetic questions and strict validator; human label review pending before production quality decisions |
+| S3-10: Evaluation dataset | [#41](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/41) | All 28 synthetic questions have accepted source-label reviews as of 2026-11-29 |
 | S3-11: Metrics and comparison runner | [#42](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/42) | Implemented on dev: four modes, ranking metrics, failure records, latency percentiles, and versioned reports |
-| S3-12: Tune defaults and quality gates | [#43](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/43) | Measured development candidate and gates implemented; keep open because held-out reranking regresses; defaults unchanged |
-| S3-13: Regression tests and documentation | [#44](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/44) | Regression, reproduction, troubleshooting, and Sprint 4 contract checks complete; sprint quality sign-off still depends on #43 |
+| S3-12: Tune defaults and quality gates | [#43](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/43) | Complete. The shared-first FMLA profile passed held-out candidate recall, ranking, latency and failure gates. |
+| S3-13: Regression tests and documentation | [#44](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/44) | Regression, reproduction, troubleshooting and Sprint 4 contract checks complete. |
 
-Latest validation: 454 default tests passed, two opt-in tests skipped, 93.03%
+At the initial implementation checkpoint, 454 default tests passed, two opt-in tests skipped, 93.03%
 coverage; both pinned real-model integration tests separately passed offline.
 Ruff, formatting, strict mypy, noop, hash smoke, and the documented real-PDF
 semantic-index/strict-query workflow passed on Windows/Python 3.12.13. The new
@@ -36,9 +36,17 @@ pass. Do not promote defaults or declare Sprint 3 quality complete. See
 [Sprint 3 evidence and next steps](../sprint3-validation.md).
 
 The owner confirmed that Sprint 3 must remain open for quality validation.
-The [28-question review worksheet](../benchmarks/s3-label-review.csv) is ready;
-all human reviews remain pending. The next experiment protocol and required
-fresh held-out evidence are recorded in the validation document above.
+The [28-question review worksheet](../benchmarks/s3-label-review.csv) records
+the completed synthetic v1 review. All seven FMLA development questions received a
+human decision. Five requested changes. Codex source-checked the revised passages.
+On ten FAQ-derived test questions, reranking improved and met the latency budget.
+Hybrid candidate recall trailed dense retrieval, leaving #43 open.
+[Validation report](../benchmarks/fmla-faq-validation/README.md)
+
+The subsequent full-union FMLA profile passed candidate retention, reranking
+gain and query failure gates on fresh questions. Held-out p95 was 465.5 ms
+against the 400 ms budget. #43 remains open on latency.
+[Follow-up validation](../benchmarks/fmla-union-validation/README.md)
 GitHub Actions [run 38401339818](https://github.com/Mustafa777Xo/doc-grounded-rag/actions/runs/38401339818)
 passed Ubuntu, macOS, and Windows checks for `9df10cb`; this does not waive #43.
 

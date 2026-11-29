@@ -4,7 +4,7 @@ Windows laptop `sprint3-windows-i7` is the designated sign-off host for the next
 
 ## Windows development results
 
-The [shared-first FMLA profile](agreement.md) passed the four fresh held-out gates at 235.1 ms p95 and is ready for the Sprint 3 manual assessment.
+The [shared-first FMLA profile](agreement.md) passed the four fresh held-out gates at 235.1 ms p95. The owner accepted the agent-run lab check for Sprint 3 sign-off.
 
 The [96-token follow-up](token-limit.md) passed both development timing runs. Its fresh held-out test met the 400 ms gate and lost ranking quality, keeping #43 open.
 
@@ -44,4 +44,4 @@ The runner measures the default first and writes `effective-plan.json` **before 
 
 Use the measured baseline and candidate from the same host for speed comparisons. Report quality, dataset and index fingerprints, and model revisions alongside latency. An exploratory pass on another computer does not supersede a failed sign-off run. Formally changing the designated sign-off host starts a new baseline and budget record before any candidate is scored there, with a stated reason for the switch.
 
-Issue #43 still requires one frozen candidate to pass the held-out ranking gain, candidate recall, failure and latency gates together. Review regressions and run real-model checks before promotion. Sprint closure also requires CI and the lab assessment tied to the final configuration.
+The four #43 gates apply together to one frozen candidate on one fresh held-out run. The [final validation](agreement.md#held-out-result-and-manual-sign-off) records the selected profile, regressions reviewed and lab sign-off.

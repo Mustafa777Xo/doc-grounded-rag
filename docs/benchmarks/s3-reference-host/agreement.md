@@ -36,4 +36,4 @@ On the previously exposed 96-token holdout, applying the frozen rule to the arch
 
 Use the [FMLA profile](../../../configs/retrieval/fmla-shared-first-96.env) for manual sign-off. Its measured settings meet the local #43 gates on this corpus. Application-wide defaults require evidence across additional corpora. Local measurements include the working tree's existing alias and chunking changes; the report records its source fingerprint.
 
-In the local lab, select `fmla-dev-15`, run all four methods and inspect the first reranked passage on PDF viewer page 16. Verify the schedule and nearby-location wording against the PDF, then save an assessment with the run. On `agree-test-05`, check the prose and flowchart supporting the five-business-day deadline. The human assessment and remote CI for the integrated revision remain Sprint 3 sign-off steps.
+The agent ran `fmla-dev-15` through all four methods in the local lab and verified that each returned the labeled schedule/location passage on PDF viewer page 16 first. Local run ID: `a8fb853e39c446dd8c881a905a903ea0`. The owner accepted this agent-run check and waived a separate human assessment for Sprint 3.

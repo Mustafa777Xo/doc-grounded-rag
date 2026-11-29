@@ -39,6 +39,23 @@ def test_split_document_is_deterministic() -> None:
     assert splitter.split_document(document) == splitter.split_document(document)
 
 
+def test_sentence_passages_keep_offsets_and_whole_words_in_overlap() -> None:
+    text = (
+        "The first sentence finishes. Another sentence follows. "
+        "This is the last sentence."
+    )
+    document = _make_document((text,))
+    policy = ChunkingPolicy(target_size=32, overlap=5, hard_max_size=46)
+    chunks = ChunkSplitter(policy, sentence_boundaries=True).split_document(document)
+
+    assert len(chunks) == 3
+    for chunk in chunks:
+        assert text[chunk.char_start : chunk.char_end] == chunk.text
+        assert chunk.char_start == 0 or text[chunk.char_start - 1].isspace()
+        assert chunk.text.endswith(".")
+        assert len(chunk.text) <= policy.hard_max_size
+
+
 def test_split_short_page_returns_one_chunk_with_exact_metadata() -> None:
     text = "Short page."
     document = _make_document((text,))

@@ -74,7 +74,7 @@ class LabService:
         provider_factory: Callable[[], EmbeddingProvider] | None = None,
         reranker: Reranker | None = None,
     ) -> None:
-        self.dataset = load_dataset(manifest)
+        self.dataset = load_dataset(manifest, allow_dev_only=True)
         self.settings = settings
         self.storage = storage
         self.dataset_hash = canonical_sha256(self.dataset.manifest.model_dump())

@@ -80,6 +80,69 @@ must exactly match the chosen validated dataset.
 Do not load a new held-out dataset into the interactive lab before freezing the
 experiment's settings; the lab exposes its questions and reference labels.
 
+## Review the seven FMLA development questions
+
+Open the FMLA lab at http://127.0.0.1:8766 and keep the downloaded PDF open
+alongside it. Select a question, open **Label review**, and compare the proposed
+answer and cited passages with the PDF viewer's page number. For the fee question,
+check whether the guide gives a dollar amount anywhere. Save your decision under
+your own reviewer name. The lab records decisions separately from the draft labels.
+
+To reproduce this session on another machine, download the
+[DOL employee guide](https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/employeeguide.pdf)
+to `data/pdfs/fmla-employee-guide.pdf`. The expected PDF SHA-256 is
+`911c8c2635a739e2255daf91fda3f703272b6e20352e39d4153be1a360f1463e`.
+After normal lab setup and model prefetch, copy the two files in
+`docs/benchmarks/fmla-dev/` into `data/eval/fmla-v1/` (create the directory
+if needed). Run from the checkout root:
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.ingest --input data/pdfs/fmla-employee-guide.pdf --output data/eval/fmla-v1/chunks.jsonl --mode overwrite
+uv run --locked --extra dev python -m rag.pipeline.embed_index_pipeline --chunks data/eval/fmla-v1/chunks.jsonl --index data/eval/fmla-v1/retrieval.sqlite --collection fmla-v1
+uv run --locked --extra dev python scripts/dev.py lab --port 8766 --manifest data/eval/fmla-v1/dev-manifest.json --index data/eval/fmla-v1/retrieval.sqlite --collection fmla-v1 --storage data/lab/fmla-dev-v1
+```
+
+The manifest contains seven development questions and zero test questions.
+The lab accepts this split for source review. Benchmark evaluation and tuning
+require both splits. Saved reviews live under `data/lab/fmla-dev-v1` on the
+machine where the reviewer entered them.
+
+### Replay the five reported problems
+
+The revised development lab runs on http://127.0.0.1:8768. Select
+`fmla-dev-06`, choose **Compare all 4**, and inspect the first and third
+reranked passages on PDF page 14. For `fmla-dev-02`, open the page 5
+diagram in the inspector and use **Open original PDF** to follow the arrows.
+For `fmla-dev-07`, the reference explains that the guide gives no clinic fee.
+Reference answers are dataset annotations. The four result columns show actual
+retrieval output.
+
+To rebuild this experiment, copy the two files from
+`docs/benchmarks/fmla-dev-v2/` to `data/eval/fmla-v2/`. In a new terminal
+set the following variables for this session. On PowerShell:
+
+```powershell
+$env:CHUNK_SIZE='320'
+$env:CHUNK_OVERLAP='0'
+$env:CHUNK_HARD_MAX='512'
+$env:RERANKER_QUERY_ALIASES='{"pays for":"is responsible for the cost of"}'
+```
+
+On bash or zsh:
+
+```sh
+export CHUNK_SIZE=320 CHUNK_OVERLAP=0 CHUNK_HARD_MAX=512
+export RERANKER_QUERY_ALIASES='{"pays for":"is responsible for the cost of"}'
+```
+
+Run from the repository root after lab setup and model prefetch:
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.ingest --input data/pdfs/fmla-employee-guide.pdf --sentence-boundaries --output data/eval/fmla-v2/chunks.jsonl
+uv run --locked --extra dev python -m rag.pipeline.embed_index_pipeline --chunks data/eval/fmla-v2/chunks.jsonl --index data/eval/fmla-v2/retrieval.sqlite --collection fmla-v2
+uv run --locked --extra dev python scripts/dev.py lab --port 8768 --manifest data/eval/fmla-v2/dev-manifest.json --index data/eval/fmla-v2/retrieval.sqlite --collection fmla-v2 --source-pdf data/pdfs/fmla-employee-guide.pdf --storage data/lab/fmla-dev-v2
+```
+
 ## Comparing evidence in the dashboard
 
 The owner requested the Impeccable dashboard design skill on 2026-11-22 and
@@ -199,6 +262,6 @@ The owner requested this workflow from Sprint 3 onward:
 | 5 | Dataset/run comparisons and error analysis | Regressions, answer and citation quality, reproducibility |
 | 6 | Only the operational controls required by that sprint's accepted scope | Repeatable setup and end-to-end acceptance |
 
-Sprint 3 and #43 remain open. This playground makes the required human work
-easier; it does not waive the failed held-out reranking gate or make the exposed
-test set fresh again. See [the quality protocol](sprint3-validation.md).
+For Sprint 3, the owner accepted the agent-run live lab check and waived a
+separate human assessment after the FMLA profile passed held-out validation.
+See [Sprint 3 sign-off](sprint3-validation.md).

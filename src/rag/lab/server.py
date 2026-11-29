@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import mimetypes
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -14,8 +15,19 @@ from rag.config import Settings
 from rag.lab.service import AssessmentRequest, LabService, ReviewRequest, RunRequest
 
 
-def make_server(service: LabService, assets: Path, port: int) -> HTTPServer:
+def make_server(
+    service: LabService, assets: Path, port: int, *, source_pdf: Path | None = None
+) -> HTTPServer:
     root = assets.resolve()
+    pdf_bytes = source_pdf.read_bytes() if source_pdf is not None else None
+    pdf_doc_id = (
+        hashlib.sha256(pdf_bytes).hexdigest()[:16] if pdf_bytes is not None else None
+    )
+    if pdf_bytes is not None and (
+        not pdf_bytes.startswith(b"%PDF-")
+        or not any(c.doc_id == pdf_doc_id for c in service.dataset.chunks)
+    ):
+        raise ValueError("The source PDF must match a document in the lab corpus")
 
     class Handler(BaseHTTPRequestHandler):
         def _send(self, status: int, body: bytes, content_type: str) -> None:
@@ -56,7 +68,11 @@ def make_server(service: LabService, assets: Path, port: int) -> HTTPServer:
             route = urlsplit(self.path).path
             try:
                 if route == "/api/bootstrap":
-                    self._json(200, service.bootstrap())
+                    self._json(
+                        200, {**service.bootstrap(), "source_pdf_doc_id": pdf_doc_id}
+                    )
+                elif route == "/api/source.pdf" and pdf_bytes is not None:
+                    self._send(200, pdf_bytes, "application/pdf")
                 elif route == "/api/export":
                     self._json(
                         200,
@@ -131,6 +147,9 @@ def main() -> None:
     parser.add_argument("--index", type=Path, default=Path("data/eval/benefits.sqlite"))
     parser.add_argument("--collection", default="benefits-v1")
     parser.add_argument("--storage", type=Path, default=Path("data/lab"))
+    parser.add_argument(
+        "--source-pdf", type=Path, help="Local corpus PDF to open at the cited page"
+    )
     args = parser.parse_args()
     if not (args.assets / "index.html").is_file():
         parser.error("Build the playground: python scripts/dev.py lab-build")
@@ -144,7 +163,9 @@ def main() -> None:
         ),
         args.storage,
     )
-    with make_server(service, args.assets, args.port) as server:
+    with make_server(
+        service, args.assets, args.port, source_pdf=args.source_pdf
+    ) as server:
         print(f"RAG Lab: http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

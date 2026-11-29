@@ -299,8 +299,9 @@ Before merging, confirm:
 
 The versioned retrieval fixture contains 28 source-labeled questions over 14
 synthetic employee-benefits pages, with fixed development/test splits. Labels
-include exact evidence excerpts and explicit no-answer cases; human review is
-pending. Validate its schema, chunk references, and fingerprints without models:
+include exact evidence excerpts and explicit no-answer cases. All 28 decisions
+are recorded in the [review worksheet](docs/benchmarks/s3-label-review.csv).
+Validate the schema, chunk references, and fingerprints without models:
 
 ```sh
 uv run --locked --extra dev python -m rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
@@ -316,9 +317,9 @@ uv run --locked --extra dev python -m rag.pipeline.evaluate_retrieval --manifest
 The report includes Precision@k, Recall@k, MRR, nDCG@k, latency percentiles, raw
 results, failures, and model/configuration fingerprints. It defaults to the
 development split and refuses to overwrite reports. See [dataset setup, metric
-conventions, and reproducibility](docs/retrieval-evaluation.md). Real-model tuning
-selected a smaller development candidate, but its held-out reranking scores
-slightly regressed; application defaults are unchanged and #43 quality sign-off
-remains open. See [results and reproduction](docs/sprint3-validation.md).
+conventions, and reproducibility](docs/retrieval-evaluation.md). The Sprint 3
+FMLA profile passed held-out ranking, candidate recall, latency and failure gates.
+Use `configs/retrieval/fmla-shared-first-96.env` to reproduce it.
+See [Sprint 3 results and sign-off](docs/sprint3-validation.md).
 Answer correctness, faithfulness, and citation evaluation remain planned; the
 no-op evaluator does not measure quality.

@@ -150,6 +150,24 @@ def test_query_pairs_batch_order_scores_metadata_and_truncation(
     assert all(c.scores.rerank_score is None for c in candidates)
 
 
+def test_query_alias_is_literal_and_applies_only_to_the_scoring_query() -> None:
+    scorer = FakeScorer()
+    reranker = CrossEncoderReranker(
+        _settings(reranker_query_aliases={"pays for": "covers the cost of"}),
+        scorer_factory=lambda: scorer,
+    )
+    query = QueryNormalizer().normalize(
+        query_id="q", original_text="Who pays for prepays for X?"
+    )
+    candidates = _candidates()
+    reranker.rerank(query, candidates)
+    assert scorer.calls[0][0] == (
+        "who covers the cost of prepays for x?",
+        candidates[0].chunk.text,
+    )
+    assert query.original_text == "Who pays for prepays for X?"
+
+
 def test_model_is_loaded_once_and_empty_input_does_not_load() -> None:
     loads: list[int] = []
 

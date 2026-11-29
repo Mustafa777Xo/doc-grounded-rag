@@ -1,10 +1,16 @@
-# Sprint 3 validation and remaining quality gate
+# Sprint 3 validation and sign-off
+
+Sprint 3 is complete. The selected FMLA profile passed the four #43 gates on ten fresh, agent-reviewed questions. On eight answerable questions, reranking improved MRR from 0.792 to 0.875 and nDCG@5 from 0.819 to 0.878. Fused candidate recall matched dense at 1.000. All 40 query/mode combinations succeeded, with reranked p95 of 235.1 ms against the Windows reference host's 400 ms budget. [Profile, labels, per-query results and reproduction](benchmarks/s3-reference-host/agreement.md)
+
+The owner accepted the agent's live lab check on development question 15 for Sprint 3 and waived a separate human assessment. The agent verified that all four modes returned the labeled schedule/location passage first. The check used the selected FMLA profile. It is recorded as agent-run. Sprint 4 takes the typed retrieval results into grounded generation and citation assembly.
+
+## Earlier validation checkpoints
 
 The real embedding and cross-encoder integration tests passed on Windows x86_64,
 Python 3.12.13, on 2026-10-13, with both pinned models running offline. Retrieval,
 evaluation, and the Sprint 4 evidence handoff are implemented. Sprint 3 quality
-sign-off remains open: the development winner slightly regresses on held-out
-ranking, so application defaults have not been changed.
+sign-off was still open at this checkpoint because the initial development winner
+slightly regressed on held-out ranking.
 
 The final local gate passed with 454 tests, two opt-in skips, and 93.03% coverage;
 Ruff, formatting, strict mypy, noop, and smoke passed. Both skipped model tests
@@ -72,8 +78,7 @@ grid, model/package revisions, dataset/index/source fingerprints, per-query
 ranking changes, aggregate metrics, and latency. Raw reports remain in ignored
 `data/eval/sprint3/tuning-v2/` on the measurement machine and can be regenerated.
 The corpus is 14 synthetic extracted pages with 28 assistant-authored questions;
-human label review remains pending. Results are an engineering benchmark, not
-evidence of production accuracy.
+the measurements predate human label review. They describe performance on this fixture.
 
 The development-selected [candidate profile](../configs/retrieval/benefits-dev-candidate.json)
 uses dense=10, keyword=5, RRF constant=60, rerank budget=10, final count=5. It is a
@@ -138,18 +143,19 @@ The next quality iteration needs reviewed, representative development examples,
 a predeclared model/ranking experiment, and fresh held-out validation. The
 current candidate remains available for review without changing global defaults.
 
-## Quality validation work remaining (#43)
+## Earlier quality validation plan for #43
 
 On 2026-10-13 the project owner explicitly chose to keep Sprint 3 open until
 quality validation succeeds, rather than carry this criterion into another
 sprint. Implementation completion and green CI do not waive the ranking gate.
 
-The next required input is a source-based human label review. The
-[review worksheet](benchmarks/s3-label-review.csv) contains all 28 questions,
-proposed answers, relevance grades, exact excerpts, and complete labeled
-passages. It was exported from the validated v1 fixture without model rankings
-or scores. Every review is pending; export and schema validation are not human
-approval. The worksheet does not modify evaluation labels automatically.
+On 2026-11-29 the project owner confirmed source review. All 28 questions have
+an accepted decision in the [review worksheet](benchmarks/s3-label-review.csv)
+(16 development, 12 previously evaluated test). The worksheet records the latest
+lab decision and UTC timestamp for each query against manifest fingerprint
+`edf1bbc2282b680d5d47a7e80e63cc8aaddc87536f6b0a5fe06aff64be485def`.
+Reviewer roles appear in the worksheet. Names and free-text notes stay in the
+local lab records. The original v1 labels and measured scores remain reproducible.
 
 Review procedure:
 
@@ -206,9 +212,45 @@ The next experiment is fixed as follows before new held-out scores are available
   the evidence and known regressions before promoting settings, rerun development
   checks and real-model integration tests, then close #43 and Sprint 3.
 
-Pending inputs are the completed human review and representative questions with
-a fresh held-out partition. No new experiment or quality improvement is claimed
-by preparing this worksheet and protocol.
+The next corpus is the [U.S. Department of Labor employee guide to the FMLA](https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/employeeguide.pdf)
+(WH1506, March 2022). The local PDF is `data/pdfs/fmla-employee-guide.pdf`,
+SHA-256 `911c8c2635a739e2255daf91fda3f703272b6e20352e39d4153be1a360f1463e`.
+It has 20 PDF pages, including flowcharts and numbered booklet pages. The
+current ingestion run produced 38 chunks. Use PDF viewer page numbers for
+manual review and subtract one for retrieval's zero-based page field.
+On 2026-11-29 the reviewer accepted FMLA development questions 01 and 04 and
+requested changes on 02, 03, 05, 06 and 07. The review identified unreadable
+flowchart text and a word clipped by chunk overlap. The saved results also put
+passages about medical opinions above the passages explaining who pays.
+
+A separate development experiment tested shorter sentence-aligned passages to
+reduce mixed topics within each embedding, then a configurable payment paraphrase
+to align cross-encoder input with cost terminology. It kept the same PDF,
+models, budgets and questions, and mapped each proposed evidence excerpt to its
+new passage on the same page. No test questions were used. The three rows below
+describe the hybrid + reranker result at five on six answerable development
+questions. The seventh question has no reference evidence.
+
+| Corpus and scoring input | MRR | Recall@5 | nDCG@5 | Ranks of payment evidence (#06) |
+| --- | ---: | ---: | ---: | --- |
+| Original 38 passages | 0.8889 | 1.0000 | 0.9017 | 3, 4 |
+| 82 sentence-aligned passages | 0.9167 | 0.9167 | 0.8524 | 2, other absent |
+| Same 82 passages with payment paraphrase | 1.0000 | 1.0000 | 0.9412 | 1, 3 |
+
+The shorter passages also lowered standalone keyword MRR from 0.7778 to
+0.5833 and hybrid MRR from 0.9167 to 0.6250. The payment paraphrase only
+affects the cross-encoder. All 28 method/question combinations completed.
+This diagnostic replay used proposed labels on exposed development questions.
+The revised passages subsequently received seven source checks recorded under
+Codex in the lab. The subsequent FAQ-derived test passed ranking, latency and
+failure gates. Hybrid candidate recall fell below dense retrieval, keeping #43
+open. [Test results](benchmarks/fmla-faq-validation/README.md) ·
+[Lab reproduction instructions](lab.md#replay-the-five-reported-problems)
+
+The follow-up FMLA profile retains all dense and keyword hits by raising the
+rerank budget from 10 to 15. All ten fresh test queries preserved their complete
+candidate union. Reranked p95 exceeded 400 ms, leaving #43 open.
+[Fusion validation and lab command](benchmarks/fmla-union-validation/README.md)
 
 ## Sprint 4 handoff
 

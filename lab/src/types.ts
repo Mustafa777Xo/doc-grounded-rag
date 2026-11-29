@@ -44,6 +44,7 @@ export type Assessment = {
   created_at: string;
 };
 export type Bootstrap = {
+  source_pdf_doc_id?: string | null;
   dataset_sha256: string;
   manifest: { dataset_id: string; label_provenance: string };
   queries: Query[];

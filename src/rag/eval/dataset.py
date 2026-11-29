@@ -8,7 +8,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal, cast
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationInfo,
+    model_validator,
+)
 
 from rag.chunking import ChunkIdGenerator, ChunkingPolicy
 from rag.contracts import Chunk
@@ -78,14 +85,19 @@ class DatasetManifest(BaseModel):
     split_counts: dict[Literal["dev", "test"], int]
 
     @model_validator(mode="after")
-    def validate_metadata(self) -> DatasetManifest:
+    def validate_metadata(self, info: ValidationInfo) -> DatasetManifest:
         if set(self.chunking) != {"target_size", "overlap", "hard_max_size"}:
             raise ValueError("chunking must explicitly specify all three policy fields")
         ChunkingPolicy(**self.chunking)
-        if set(self.split_counts) != {"dev", "test"} or any(
-            n < 1 for n in self.split_counts.values()
+        min_test = 0 if info.context and info.context.get("allow_dev_only") else 1
+        if (
+            set(self.split_counts) != {"dev", "test"}
+            or self.split_counts["dev"] < 1
+            or self.split_counts["test"] < min_test
         ):
-            raise ValueError("both dev and test splits must have positive counts")
+            raise ValueError(
+                f"dev requires at least 1 query and test at least {min_test}"
+            )
         return self
 
 
@@ -199,11 +211,15 @@ def _local_file(root: Path, relative: str) -> Path:
 
 
 def load_dataset(
-    manifest_path: Path, *, chunks_path: Path | None = None
+    manifest_path: Path,
+    *,
+    chunks_path: Path | None = None,
+    allow_dev_only: bool = False,
 ) -> EvaluationDataset:
     try:
         manifest = DatasetManifest.model_validate_json(
-            json.dumps(read_json(manifest_path))
+            json.dumps(read_json(manifest_path)),
+            context={"allow_dev_only": allow_dev_only},
         )
         root = manifest_path.parent
         corpus_path = (

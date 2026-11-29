@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import sys
 import time
 from collections.abc import Callable, Sequence
@@ -34,6 +35,16 @@ class CrossEncoderReranker:
         self._preserve_shared_first = settings.reranker_preserve_shared_first
         self._batch_size = settings.reranker_batch_size
         self._fallback = settings.reranker_fallback_on_unavailable
+        self._aliases = {
+            phrase.casefold(): replacement
+            for phrase, replacement in settings.reranker_query_aliases.items()
+        }
+        phrases = sorted(self._aliases, key=len, reverse=True)
+        self._alias_pattern = (
+            re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, phrases)) + r")(?!\w)")
+            if phrases
+            else None
+        )
         self._factory = (
             scorer_factory
             if scorer_factory is not None
@@ -79,11 +90,14 @@ class CrossEncoderReranker:
                 try:
                     if self._scorer is None:
                         self._scorer = self._factory()
+                    scoring_query = query.normalized_text
+                    if self._alias_pattern is not None:
+                        scoring_query = self._alias_pattern.sub(
+                            lambda match: self._aliases[match[0]], scoring_query
+                        )
                     for offset in range(0, len(ordered), self._batch_size):
                         batch = ordered[offset : offset + self._batch_size]
-                        pairs = tuple(
-                            (query.normalized_text, c.chunk.text) for c in batch
-                        )
+                        pairs = tuple((scoring_query, c.chunk.text) for c in batch)
                         scores = self._scorer.score(pairs)
                         batch_count += 1
                         if len(scores) != len(batch):

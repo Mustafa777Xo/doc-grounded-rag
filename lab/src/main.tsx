@@ -27,6 +27,7 @@ import type {
   Bootstrap,
   Budgets,
   Candidate,
+  Chunk,
   Mode,
   Query,
   Review,
@@ -54,6 +55,42 @@ const defaults: Budgets = {
   rerank_candidate_count: 20,
   final_result_count: 5,
 };
+
+// PDF text extraction can put the branch labels ahead of a diagram's content.
+const diagramLabels = /^(?:(?:yes|no|and|or)+[ \t]*\r?\n){3,}/i;
+
+function SourcePassage({
+  chunk,
+  pdf,
+  diagram,
+}: {
+  chunk: Chunk;
+  pdf: boolean;
+  diagram: boolean;
+}) {
+  const text = <p className="full-passage">{chunk.text}</p>;
+  return (
+    <>
+      {pdf && (
+        <a
+          href={`/api/source.pdf#page=${chunk.page + 1}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open original PDF · page {chunk.page + 1}
+        </a>
+      )}
+      {diagram ? (
+        <details>
+          <summary>Show extracted diagram text</summary>
+          {text}
+        </details>
+      ) : (
+        text
+      )}
+    </>
+  );
+}
 
 function Icon({
   name,
@@ -164,6 +201,13 @@ function App() {
       .catch((e) => setError(String(e)));
   }, []);
   const question = data?.queries.find((q) => q.query_id === selected);
+  const diagramPages = new Set(
+    data?.chunks
+      .filter((c) => diagramLabels.test(c.text))
+      .map((c) => `${c.doc_id}:${c.page}`),
+  );
+  const isDiagram = (chunk: Chunk) =>
+    diagramPages.has(`${chunk.doc_id}:${chunk.page}`);
   const reviews = Object.fromEntries(
     (data?.reviews || []).map((r) => [r.query_id, r]),
   );
@@ -619,10 +663,20 @@ function App() {
                           <Icon name="download" /> Download run
                         </Button>
                       </div>
+                      {run.label && (
+                        <p className="run-reference">
+                          <strong>
+                            {run.label.answerable
+                              ? "Reference answer"
+                              : "Reference · no answer in source"}
+                          </strong>{" "}
+                          {run.label.expected_answer}
+                        </p>
+                      )}
                       <p className="muted small run-reference">
                         {run.label
                           ? run.label.answerable
-                            ? "Metrics use the original, unreviewed benchmark labels."
+                            ? "Metrics use this dataset’s reference labels."
                             : "No labeled answer exists. Nearest passages do not establish answerability; ranking metrics are not applicable."
                           : "Custom query: no reference labels, so ranking metrics are not available."}{" "}
                         Interactive timings share a model cache.
@@ -768,7 +822,9 @@ function App() {
                                         </span>
                                       </span>
                                       <span className="passage-preview">
-                                        {c.chunk.text}
+                                        {isDiagram(c.chunk)
+                                          ? "Decision diagram. Inspect the original page to follow its branches."
+                                          : c.chunk.text}
                                       </span>
                                       <span className="inspect-link">
                                         Inspect passage & scores{" "}
@@ -843,7 +899,11 @@ function App() {
                                   "binary"}
                               </span>
                             </div>
-                            <p>{c.text}</p>
+                            <SourcePassage
+                              chunk={c}
+                              pdf={data.source_pdf_doc_id === c.doc_id}
+                              diagram={isDiagram(c)}
+                            />
                             <blockquote>
                               {question.evidence[c.chunk_id]}
                             </blockquote>
@@ -852,14 +912,18 @@ function App() {
                         ))}
                       <Disclosure>
                         <DisclosureButton className="disclosure corpus-toggle">
-                          Read all {data.chunks.length} source pages{" "}
+                          Read all {data.chunks.length} source passages{" "}
                           <Icon name="chevron" />
                         </DisclosureButton>
                         <DisclosurePanel className="corpus">
                           {data.chunks.map((c) => (
                             <article key={c.chunk_id}>
                               <h4>Page {c.page + 1}</h4>
-                              <p>{c.text}</p>
+                              <SourcePassage
+                                chunk={c}
+                                pdf={data.source_pdf_doc_id === c.doc_id}
+                                diagram={isDiagram(c)}
+                              />
                             </article>
                           ))}
                         </DisclosurePanel>
@@ -1125,7 +1189,11 @@ function App() {
                     </div>
                   </div>
                 )}
-                <p className="full-passage">{candidate.chunk.text}</p>
+                <SourcePassage
+                  chunk={candidate.chunk}
+                  pdf={data?.source_pdf_doc_id === candidate.chunk.doc_id}
+                  diagram={isDiagram(candidate.chunk)}
+                />
                 <dl className="provenance">
                   <dt>Chunk ID</dt>
                   <dd>{candidate.chunk.chunk_id}</dd>
