@@ -1,0 +1,308 @@
+{
+  "candidate_pool_measurements": {
+    "candidate": {
+      "dense_candidate_recall": 0.9117647058823529,
+      "failures": 0,
+      "hybrid_candidate_recall": 0.9705882352941176,
+      "hybrid_mrr": 0.75,
+      "hybrid_ndcg": 0.7422053902907142,
+      "keyword_candidate_recall": 0.7941176470588235,
+      "mrr": 0.9117647058823529,
+      "ndcg": 0.8672907975677882,
+      "p95_ms": 501.23824999900535,
+      "recall": 0.9117647058823529
+    },
+    "default": {
+      "dense_candidate_recall": 0.9411764705882353,
+      "failures": 0,
+      "hybrid_candidate_recall": 0.9705882352941176,
+      "hybrid_mrr": 0.7107843137254902,
+      "hybrid_ndcg": 0.7109121422144911,
+      "keyword_candidate_recall": 0.9117647058823529,
+      "mrr": 0.8725490196078431,
+      "ndcg": 0.8312233156404083,
+      "p95_ms": 446.0391500000691,
+      "recall": 0.8823529411764706
+    }
+  },
+  "dataset": {
+    "chunking": {
+      "hard_max_size": 512,
+      "overlap": 0,
+      "target_size": 320
+    },
+    "chunks_file": "chunks.jsonl",
+    "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+    "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+    "dataset_id": "fmla-expanded-dev.v1",
+    "description": "Original seven development queries and twelve source-labeled probes for lists, exceptions and adjacent passages.",
+    "label_provenance": "Original seven labels retained. Codex authored and source-checked twelve additions against the March 2022 PDF before retrieval. No independent human review of the additions.",
+    "queries_file": "expanded-queries.jsonl",
+    "queries_sha256": "8b3e323ee7aded8d54dcb8abb5ea8a3fcbd357d940addb269316c70e83df854a",
+    "schema_version": "evaluation_dataset.v1",
+    "split_counts": {
+      "dev": 19,
+      "test": 0
+    }
+  },
+  "development_gates": {
+    "candidate_recall_nonregression": true,
+    "final_recall_nonregression": true,
+    "latency_within_budget": false,
+    "mrr_nonregression": true,
+    "ndcg_nonregression": true,
+    "no_failures": true,
+    "reranking_improves": true
+  },
+  "effective_budget_ms": 400.0,
+  "environment": {
+    "machine": "AMD64",
+    "packages": {
+      "bm25s": "0.3.10",
+      "doc-grounded-rag": "0.1.0",
+      "numpy": "2.2.6",
+      "pydantic": "2.14.1",
+      "scipy": "1.18.1",
+      "sentence-transformers": "5.6.0",
+      "torch": "2.7.1",
+      "transformers": "4.57.6"
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.13",
+    "rag_source_sha256": "9ebd7dbd7b6158784ce6057be05dd831c829a735aa4f6b7185339c3a7efb98a5"
+  },
+  "host": {
+    "hardware": {
+      "architecture": "AMD64",
+      "logical_cpus": 12,
+      "processor": "13th Gen Intel(R) Core(TM) i7-1355U",
+      "ram_gib_rounded": 16,
+      "system": "Windows"
+    },
+    "latency_budget_ms": 400.0,
+    "name": "sprint3-windows-i7"
+  },
+  "index": {
+    "schema": {
+      "chunk_schema_version": "chunk.v1",
+      "collection_name": "fmla-v2",
+      "dim": 384,
+      "embedding_schema_version": "embedding.v1",
+      "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+      "model_version": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+      "vector_index_schema_version": "vector_index.v1"
+    },
+    "sha256": "010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5"
+  },
+  "rank_and_metric_sha256": {
+    "candidate": "2a4cfffc9f936f8248a45c40e963c5a0bd3cf03038ac7d9d820601ad0b2b07ea",
+    "default": "bbaa81aed3ee9f4381821597200f092ec7b3250a8745e98e6c66cf8c1d7a27b0"
+  },
+  "split": "dev",
+  "torch_threads": [
+    10,
+    10
+  ],
+  "trials": [
+    {
+      "arm": "default",
+      "configuration": {
+        "chunk_hard_max": 512,
+        "chunk_output_path": "data\\processed\\chunks\\chunks.jsonl",
+        "chunk_overlap": 0,
+        "chunk_size": 320,
+        "chunk_write_mode": "overwrite",
+        "dense_top_k": 20,
+        "docs_dir": ".",
+        "embedding_batch_size": 32,
+        "embedding_max_chars": 4096,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "embedding_model_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "k": 5,
+        "keyword_top_k": 20,
+        "log_level": "INFO",
+        "modes": [
+          "dense",
+          "keyword",
+          "hybrid",
+          "hybrid_rerank"
+        ],
+        "profile": "dev",
+        "rerank_candidate_count": 20,
+        "reranker_batch_size": 16,
+        "reranker_fallback_on_unavailable": false,
+        "reranker_max_sequence_length": 512,
+        "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+        "reranker_model_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+        "reranker_query_aliases": {},
+        "split": "dev",
+        "vector_collection_name": "fmla-v2",
+        "vector_index_path": "data\\eval\\fmla-v2\\retrieval.sqlite"
+      },
+      "failures": 0,
+      "first_ms": 650.8274000007077,
+      "metrics": {
+        "mrr": 0.8725490196078431,
+        "ndcg_at_k": 0.8312233156404083,
+        "precision_at_k": 0.25882352941176473,
+        "recall_at_k": 0.8823529411764706
+      },
+      "p95_ms": 446.0391500000691,
+      "pre_start_cpu_percent": 12.3,
+      "report": "1-default.json"
+    },
+    {
+      "arm": "candidate",
+      "configuration": {
+        "chunk_hard_max": 512,
+        "chunk_output_path": "data\\processed\\chunks\\chunks.jsonl",
+        "chunk_overlap": 0,
+        "chunk_size": 320,
+        "chunk_write_mode": "overwrite",
+        "dense_top_k": 10,
+        "docs_dir": ".",
+        "embedding_batch_size": 32,
+        "embedding_max_chars": 4096,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "embedding_model_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "k": 5,
+        "keyword_top_k": 5,
+        "log_level": "INFO",
+        "modes": [
+          "dense",
+          "keyword",
+          "hybrid",
+          "hybrid_rerank"
+        ],
+        "profile": "dev",
+        "rerank_candidate_count": 15,
+        "reranker_batch_size": 16,
+        "reranker_fallback_on_unavailable": false,
+        "reranker_max_sequence_length": 512,
+        "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+        "reranker_model_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+        "reranker_query_aliases": {
+          "pays for": "is responsible for the cost of"
+        },
+        "split": "dev",
+        "vector_collection_name": "fmla-v2",
+        "vector_index_path": "data\\eval\\fmla-v2\\retrieval.sqlite"
+      },
+      "failures": 0,
+      "first_ms": 336.58809999906225,
+      "metrics": {
+        "mrr": 0.9117647058823529,
+        "ndcg_at_k": 0.8672907975677882,
+        "precision_at_k": 0.2705882352941177,
+        "recall_at_k": 0.9117647058823529
+      },
+      "p95_ms": 501.23824999900535,
+      "pre_start_cpu_percent": 14.9,
+      "report": "2-candidate.json"
+    },
+    {
+      "arm": "candidate",
+      "configuration": {
+        "chunk_hard_max": 512,
+        "chunk_output_path": "data\\processed\\chunks\\chunks.jsonl",
+        "chunk_overlap": 0,
+        "chunk_size": 320,
+        "chunk_write_mode": "overwrite",
+        "dense_top_k": 10,
+        "docs_dir": ".",
+        "embedding_batch_size": 32,
+        "embedding_max_chars": 4096,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "embedding_model_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "k": 5,
+        "keyword_top_k": 5,
+        "log_level": "INFO",
+        "modes": [
+          "dense",
+          "keyword",
+          "hybrid",
+          "hybrid_rerank"
+        ],
+        "profile": "dev",
+        "rerank_candidate_count": 15,
+        "reranker_batch_size": 16,
+        "reranker_fallback_on_unavailable": false,
+        "reranker_max_sequence_length": 512,
+        "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+        "reranker_model_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+        "reranker_query_aliases": {
+          "pays for": "is responsible for the cost of"
+        },
+        "split": "dev",
+        "vector_collection_name": "fmla-v2",
+        "vector_index_path": "data\\eval\\fmla-v2\\retrieval.sqlite"
+      },
+      "failures": 0,
+      "first_ms": 286.0537000015029,
+      "metrics": {
+        "mrr": 0.9117647058823529,
+        "ndcg_at_k": 0.8672907975677882,
+        "precision_at_k": 0.2705882352941177,
+        "recall_at_k": 0.9117647058823529
+      },
+      "p95_ms": 194.16684999923723,
+      "pre_start_cpu_percent": 12.1,
+      "report": "3-candidate.json"
+    },
+    {
+      "arm": "default",
+      "configuration": {
+        "chunk_hard_max": 512,
+        "chunk_output_path": "data\\processed\\chunks\\chunks.jsonl",
+        "chunk_overlap": 0,
+        "chunk_size": 320,
+        "chunk_write_mode": "overwrite",
+        "dense_top_k": 20,
+        "docs_dir": ".",
+        "embedding_batch_size": 32,
+        "embedding_max_chars": 4096,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "embedding_model_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "k": 5,
+        "keyword_top_k": 20,
+        "log_level": "INFO",
+        "modes": [
+          "dense",
+          "keyword",
+          "hybrid",
+          "hybrid_rerank"
+        ],
+        "profile": "dev",
+        "rerank_candidate_count": 20,
+        "reranker_batch_size": 16,
+        "reranker_fallback_on_unavailable": false,
+        "reranker_max_sequence_length": 512,
+        "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+        "reranker_model_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+        "reranker_query_aliases": {},
+        "split": "dev",
+        "vector_collection_name": "fmla-v2",
+        "vector_index_path": "data\\eval\\fmla-v2\\retrieval.sqlite"
+      },
+      "failures": 0,
+      "first_ms": 413.8378999996348,
+      "metrics": {
+        "mrr": 0.8725490196078431,
+        "ndcg_at_k": 0.8312233156404083,
+        "precision_at_k": 0.25882352941176473,
+        "recall_at_k": 0.8823529411764706
+      },
+      "p95_ms": 343.930039999759,
+      "pre_start_cpu_percent": 14.5,
+      "report": "4-default.json"
+    }
+  ]
+}

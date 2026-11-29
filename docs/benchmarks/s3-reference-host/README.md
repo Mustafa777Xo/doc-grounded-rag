@@ -2,6 +2,19 @@
 
 Windows laptop `sprint3-windows-i7` is the designated sign-off host for the next validation. Its [hardware declaration](windows-plan.json) retains the 400 ms mixed p95 budget derived from the original 262.9 ms default run. The [415.8 ms held-out result](../fmla-keyword-slot/validation.md#result) stands. Development and CI can run on other machines.
 
+## Windows development results
+
+| Trial in execution order | Pre-start CPU | First reranked query | Reranked p95 |
+| --- | ---: | ---: | ---: |
+| 1. Application default | 12.3% | 650.8 ms | 446.0 ms |
+| 2. FMLA full-union | 14.9% | 336.6 ms | 501.2 ms |
+| 3. FMLA full-union | 12.1% | 286.1 ms | 194.2 ms |
+| 4. Application default | 14.5% | 413.8 ms | 343.9 ms |
+
+All 304 timed query/mode evaluations succeeded. On the 17 answerable questions, the candidate improved final recall@5 from 0.882 to 0.912, MRR from 0.873 to 0.912 and nDCG@5 from 0.831 to 0.867. Both arms reproduced their own rankings across repeats. The candidate's fused pool retained 0.971 mean recall and its reranker improved MRR over hybrid alone (0.750 to 0.912). [Recorded measurements and fingerprints](results.json)
+
+Latency failed the development gate because only one candidate trial met 400 ms. The slower candidate trial's first request took 336.6 ms, so investigating subsequent requests matters too. Before using another held-out set, profile slow development requests on this laptop and check whether a frozen change meets the budget in both runs. The measurements reflect the working tree recorded by `environment.rag_source_sha256` in the results.
+
 ## Compare profiles on the same host
 
 Use the unchanged cross-encoder, the 19 frozen development questions, the 82-chunk FMLA index and a final cutoff of five. The control uses application retrieval defaults (20 dense, 20 keyword, RRF 60, 20 fused, no query aliases). The candidate uses the existing [FMLA profile](../../../configs/retrieval/fmla-full-union.env) (10 dense, 5 keyword, RRF 60, 15 fused and its payment alias). This measures the profile as a whole. Both use strict local models. Hold out the keyword-slot rule and the optional reader-context experiment for this comparison.
@@ -16,7 +29,7 @@ uv run --locked --extra dev python scripts/compare_host_profiles.py compare --pl
 
 ## Using another Mac, Linux or Windows PC
 
-Declare the intended machine before measuring the candidate. For a new host with no existing budget:
+On a fresh checkout, run `uv sync --locked --extra dev`, populate the pinned model cache and place the matching `chunks.jsonl` and `retrieval.sqlite` in `data/eval/fmla-v2/`. Those local data files can be copied from the reference checkout. The runner verifies their contents against the manifest and frozen index fingerprint. Declare the intended machine before measuring the candidate. For a new host with no existing budget, use these commands.
 
 ```sh
 uv run --locked --extra dev python scripts/compare_host_profiles.py declare --name my-development-laptop --output data/benchmarks/host-plan.json

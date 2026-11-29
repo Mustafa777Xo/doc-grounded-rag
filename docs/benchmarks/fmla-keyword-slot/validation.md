@@ -34,3 +34,5 @@ The rule changed six fifth-place results (01, 02, 03, 05, 07 and 09). All six sw
 Mixed reranked p95 was **415.8 ms**, above the 400 ms budget. The first reranked request took 526.7 ms and the following nine took 182.5–280.2 ms. The run measured the full query path with evidence assembly. These timings cannot attribute the overrun to the slot operation.
 
 Candidate retention, ranking gain over hybrid, and zero failures passed. Latency failed. The rule stays experimental, the ten questions are exposed for diagnosis, and #43 remains open. [Per-query scores, candidate ranks, swaps and timing](validation-results.json)
+
+The [reference-host protocol](../s3-reference-host/README.md) records which machine will decide the next latency gate and how to compare profiles on another developer machine.
