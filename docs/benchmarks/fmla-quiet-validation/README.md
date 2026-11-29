@@ -24,3 +24,16 @@ The [query records](review-queries.jsonl) include the existing seven development
 The [reviewed manifest](review-manifest.json) pins the corpus and query fingerprints. Use the settings and logical index in the [full-union freeze](../fmla-union-validation/freeze.json) at commit `01fffc8`. The local SQLite file SHA-256 before scoring was `9b5e43ea7f96b21bbc70dff51e332d05d18d8d58b4e06581e4af39fde748574e`. Use the same Windows host, cached models and default inference threads as the [development control](../fmla-union-validation/dev-quiet-start.json). Start on the first five-second host CPU sample at or below 15% with other project checks paused. Record that sample and include first model use per mode in the measured latency.
 
 Use all ten questions once for the four-mode final comparison. Preserve failures, no-answer cases and per-query timings. Compute candidate recall at the channel and fusion budgets separately from the final top five. Keep the existing gates: hybrid candidate recall at least as high as the better single channel, a strict reranking gain over hybrid in MRR or nDCG, zero query failures and hybrid-rerank p95 at or below 400 ms. A failed run remains part of the record.
+
+## Scored result
+
+The one-time test used labels frozen at `b37e6a4`. CPU use was 11.5% in the five seconds before launch, and PyTorch used the host default of 10 inference threads. All ten questions completed in all four final modes and all three candidate comparisons. Ranking averages cover the eight answerable questions. The two questions with missing details completed and carry no ranking score.
+
+| Check | Observation | Result |
+| --- | --- | --- |
+| Candidate recall | Dense 0.8750, keyword 0.7500, hybrid 0.9375. Hybrid retained the complete union on all ten questions. | Pass |
+| Reranking quality at five | MRR fell from 0.8750 to 0.8542 and nDCG fell from 0.8862 to 0.8486. | Fail |
+| Query failures | Zero across both comparisons. | Pass |
+| Reranked p95 | 402.1 ms against the 400 ms budget. The first request took 584.1 ms and the remaining nine took 156.0–179.6 ms. | Fail |
+
+The pregnancy passage moved from first to third on question 03. The passage listing the four leave-year methods moved from first to second on 05. Reranking improved the first relevant rank on 04 and 06. Issue #43 remains open. These questions are now exposed and may be used for diagnosis. [Per-query rankings, timings and fingerprints](results.json)
