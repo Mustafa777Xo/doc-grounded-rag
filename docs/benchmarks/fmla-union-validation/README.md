@@ -79,3 +79,26 @@ uv run --offline --locked --extra dev --env-file configs/retrieval/fmla-full-uni
 For the four-thread comparison, set both `OMP_NUM_THREADS` and `MKL_NUM_THREADS`
 to 4 in that process environment. The report records the actual PyTorch thread
 counts, per-query timing, measured loader time, and full comparison output.
+
+### Quiet-start control
+
+Three new processes ran the same offline development comparison with the default
+10 inference threads. Each started on the first available five-second Windows
+CPU sample at or below 15%. The evaluator included the first model load per
+mode. All 28 query/mode combinations in each trial reproduced the earlier
+passage order and metrics. The configuration, dataset, index and software
+environment matched the previous control.
+
+| Trial | CPU before start | First reranked request | Median of next six | Seven-query p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 12.13% | 399.24 ms | 153.84 ms | 332.35 ms |
+| 2 | 11.24% | 284.77 ms | 173.58 ms | 252.86 ms |
+| 3 | 11.76% | 319.12 ms | 174.42 ms | 297.36 ms |
+
+All three development trials met the 400 ms budget. CPU sampling covered the
+lead-up to each trial, so these measurements establish performance after a
+quiet start. The interactive lab already reuses loaded models across requests.
+The existing settings and first-load timing policy carry forward to the next
+validation. Issue #43 still needs a one-time pass on fresh, independently
+reviewed held-out questions under documented host conditions. The previous
+held-out p95 remains 465.5 ms. [Per-query timings and CPU samples](dev-quiet-start.json)

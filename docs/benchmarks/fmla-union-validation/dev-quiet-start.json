@@ -1,0 +1,85 @@
+{
+  "reference": "dev-latency.json",
+  "configuration_sha256": "b2a5c6c2ed761ec07a620fbee75c638070f12e97d4481952c20e3b1f5b16cb2e",
+  "split": "dev",
+  "query_count": 7,
+  "torch_intraop_threads": 10,
+  "quiet_start_threshold_percent": 15,
+  "cpu_sample_seconds": 5,
+  "cpu_sample_scope": "Windows GetSystemTimes, before each trial only",
+  "all_rankings_and_metrics_equal_reference": true,
+  "cpu_samples": [
+    19.28,
+    19.63,
+    12.13,
+    22.26,
+    22.37,
+    23.23,
+    20.5,
+    15.12,
+    16.83,
+    17.97,
+    30.93,
+    11.24,
+    11.76
+  ],
+  "trials": [
+    {
+      "cpu_before_percent": 12.13,
+      "first_reranked_ms": 399.24,
+      "later_median_ms": 153.84,
+      "reranked_p95_ms": 332.35,
+      "first_reranked_model_load_ms": {
+        "dense": 43.28,
+        "reranking": 205.86
+      },
+      "reranked_latency_ms_by_query": {
+        "fmla-dev-01": 399.24,
+        "fmla-dev-02": 176.28,
+        "fmla-dev-03": 143.99,
+        "fmla-dev-04": 153.68,
+        "fmla-dev-05": 161.52,
+        "fmla-dev-06": 138.2,
+        "fmla-dev-07": 154
+      }
+    },
+    {
+      "cpu_before_percent": 11.24,
+      "first_reranked_ms": 284.77,
+      "later_median_ms": 173.58,
+      "reranked_p95_ms": 252.86,
+      "first_reranked_model_load_ms": {
+        "dense": 49.62,
+        "reranking": 72.36
+      },
+      "reranked_latency_ms_by_query": {
+        "fmla-dev-01": 284.77,
+        "fmla-dev-02": 176.52,
+        "fmla-dev-03": 148.46,
+        "fmla-dev-04": 128.22,
+        "fmla-dev-05": 170.65,
+        "fmla-dev-06": 178.4,
+        "fmla-dev-07": 177.32
+      }
+    },
+    {
+      "cpu_before_percent": 11.76,
+      "first_reranked_ms": 319.12,
+      "later_median_ms": 174.42,
+      "reranked_p95_ms": 297.36,
+      "first_reranked_model_load_ms": {
+        "dense": 43.74,
+        "reranking": 70.65
+      },
+      "reranked_latency_ms_by_query": {
+        "fmla-dev-01": 319.12,
+        "fmla-dev-02": 181.98,
+        "fmla-dev-03": 246.59,
+        "fmla-dev-04": 156.32,
+        "fmla-dev-05": 187.72,
+        "fmla-dev-06": 155.59,
+        "fmla-dev-07": 166.85
+      }
+    }
+  ]
+}
