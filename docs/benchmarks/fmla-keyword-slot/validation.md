@@ -18,3 +18,19 @@ Codex wrote ten new questions and checked the reference answers against the enti
 Use the keyword rule fixed at `efe35a7`, the frozen full-union profile, and the same FMLA index (logical SHA-256 `010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5`). Start once at the first five-second Windows CPU sample at or below 15%, offline with default CPU inference threads and first use included. Run the four modes serially, with five final passages. Retain the full cross-encoder pool from the same inference pass so the displaced results, original ordering and candidate recall can be checked without rescoring the test.
 
 Apply the recorded Sprint 3 gates: hybrid candidate recall at least as high as either individual channel, a strict MRR or nDCG improvement over hybrid, no query failures and mixed reranked p95 at most 400 ms. Also compare the slot rule against the original cross-encoder on exactly these candidates, report precision/recall and both ranking metrics, and review any lost evidence before considering promotion. All ten questions count for failures and latency; ranking means cover eight answerable ones.
+
+## Result
+
+The single held-out pass used the reviewed labels frozen in `b928f9b` and started at 8.7% CPU. All 40 query/mode combinations completed. All ten fused pools retained the union of the dense and keyword candidates. On eight answerable questions, mean candidate recall was 0.8125 in each individual channel and 1.0000 in the fused pool.
+
+| Final ordering | Precision@5 | Recall@5 | MRR | nDCG@5 |
+| --- | ---: | ---: | ---: | ---: |
+| Hybrid | 0.2250 | 0.8125 | 0.7750 | 0.7549 |
+| Current cross-encoder, from the same scores | 0.2250 | 0.8125 | 0.8750 | 0.8647 |
+| Cross-encoder with keyword slot five | 0.2250 | 0.8125 | 0.8750 | 0.8647 |
+
+The rule changed six fifth-place results (01, 02, 03, 05, 07 and 09). All six swaps exchanged passages without a relevance label, including one no-answer case. The ranking gain over hybrid was already present in the original cross-encoder order.
+
+Mixed reranked p95 was **415.8 ms**, above the 400 ms budget. The first reranked request took 526.7 ms and the following nine took 182.5–280.2 ms. The run measured the full query path with evidence assembly. These timings cannot attribute the overrun to the slot operation.
+
+Candidate retention, ranking gain over hybrid, and zero failures passed. Latency failed. The rule stays experimental, the ten questions are exposed for diagnosis, and #43 remains open. [Per-query scores, candidate ranks, swaps and timing](validation-results.json)
