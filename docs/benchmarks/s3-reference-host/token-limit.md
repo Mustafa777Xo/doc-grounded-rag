@@ -11,3 +11,19 @@ Use the existing Windows host declaration, 400 ms mixed p95 budget, five-second 
 ```sh
 uv run --offline --locked --extra dev python scripts/compare_host_profiles.py compare --plan docs/benchmarks/s3-reference-host/windows-plan.json --control-profile configs/retrieval/fmla-full-union.env --candidate-profile configs/retrieval/fmla-full-union-96.env --output-dir data/eval/fmla-v2/reference-host-96
 ```
+
+## Development results
+
+The 512-token control measured 497.7 and 198.0 ms p95. The 96-token candidate measured 200.4 and 163.3 ms p95. The separate control trace measured 529.0 ms p95, with reranking taking a median 90.3% of request time after the first query. Host timing varied substantially even within the same profile.
+
+Both profiles returned the same labeled passages in their top five on all 19 questions. Recall@5 and MRR were both 0.912 for each profile. Mean nDCG@5 moved from 0.867 to 0.870 because the second relevant passage for question 01 rose from fourth to third. Shortening the scoring input truncated 26 of the candidate's 95 returned pairs. All development gates passed. [Stage traces, evidence ranks and repeat results](token-limit-results.json)
+
+## Frozen held-out validation
+
+Use the candidate fixed at `9d972d3`, the same laptop, 400 ms budget and first-use-inclusive timing. The [manifest](holdout-manifest.json) pins eight new answerable questions and two questions whose requested details are absent. Codex checked the labels and excerpts against the March 2022 PDF before scoring. The questions cover new facts in a familiar document. This is agent-reviewed validation.
+
+Run the four retrieval modes once, with five results. Record the actual input pool to the production reranker on that pass. Compute mean recall of the dense, keyword and fused pools on the eight answerable queries using each passage's channel ranks. Require fused recall at least as high as either channel, strict improvement in MRR or nDCG over hybrid, zero failures and mixed reranked p95 of at most 400 ms across all ten. Inspect lost evidence before promotion. Record the result even if any gate fails.
+
+```sh
+uv run --offline --locked --extra dev python scripts/validate_host_profile.py --development data/eval/fmla-v2/reference-host-96/summary.json --manifest docs/benchmarks/s3-reference-host/holdout-manifest.json --output-dir data/eval/fmla-v2/reference-host-96-test
+```

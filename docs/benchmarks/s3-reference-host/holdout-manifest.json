@@ -1,0 +1,20 @@
+{
+  "schema_version": "evaluation_dataset.v1",
+  "dataset_id": "fmla-token-limit-test.v1",
+  "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+  "description": "Expanded development labels and ten fresh questions for the frozen 96-token profile.",
+  "label_provenance": "Codex authored and checked each held-out label against the March 2022 guide and its indexed passages before scoring. Prior topics overlap. Agent-reviewed.",
+  "chunks_file": "chunks.jsonl",
+  "queries_file": "holdout-queries.jsonl",
+  "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+  "queries_sha256": "4b09b55791eb56f2ab022157c057570b2cc936956ad914618c949e244a126bd7",
+  "chunking": {
+    "target_size": 320,
+    "overlap": 0,
+    "hard_max_size": 512
+  },
+  "split_counts": {
+    "dev": 19,
+    "test": 10
+  }
+}
