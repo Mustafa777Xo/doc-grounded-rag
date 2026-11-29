@@ -39,3 +39,43 @@ With the FMLA v2 index and built lab in place, run this from the repository root
 ```sh
 uv run --locked --extra dev --env-file configs/retrieval/fmla-full-union.env python -m rag.lab.server --port 8769 --manifest data/eval/fmla-v2/dev-manifest.json --index data/eval/fmla-v2/retrieval.sqlite --collection fmla-v2 --source-pdf data/pdfs/fmla-employee-guide.pdf --storage data/lab/fmla-dev-v2
 ```
+
+## First-request latency on development questions
+
+Six serial trials used the seven development questions, cached models, the
+frozen full-union settings and a fresh Python process each time. Each trial
+ran the evaluator’s normal dense, keyword, hybrid and hybrid-rerank sequence.
+The profiler timed the real local model loaders inside the existing stage timers.
+Tests and builds ran after the trials. All four modes reproduced the reference
+rankings and metrics in every trial.
+
+| CPU inference threads | First hybrid-rerank request per trial (ms) | Median of the following six per trial (ms) | Seven-query p95 per trial (ms) |
+| --- | --- | --- | --- |
+| Host default (10) | 505, 461, 526 | 224, 250, 262 | 432, 406, 455 |
+| Four | 457, 566, 790 | 318, 329, 419 | 423, 522, 688 |
+
+At the default thread count, loading the embedding model and cross-encoder
+accounted for 250–277 ms of the first reranked request. Initialization occurs
+once per mode. The first **dense** query in a newly started Python process
+took 15.4–19.9 seconds in the control trials, including first-time dependency
+imports. The reranked timings above occur later in that same process.
+
+The trials ran on a busy Windows host. During a separate one-minute quiet-window
+check, every five-second CPU sample exceeded 61%, above the predeclared 15%
+threshold for starting an idle-host control. The four-thread trial series ran
+after the default series, with varying background load. It offered no measured
+benefit here. The application and lab keep their existing settings. The prior
+held-out result and 400 ms budget still stand. A quieter host window is needed
+to distinguish scheduling delays from intrinsic startup cost.
+[Per-query stage times, CPU samples, and fingerprints](dev-latency.json)
+
+To reproduce one development trial from the repository root, use a new output
+path for each process:
+
+```sh
+uv run --offline --locked --extra dev --env-file configs/retrieval/fmla-full-union.env python scripts/profile_retrieval_latency.py --manifest data/eval/fmla-v2/dev-manifest.json --index data/eval/fmla-v2/retrieval.sqlite --collection fmla-v2 --output data/eval/fmla-v2/latency-local-1.json
+```
+
+For the four-thread comparison, set both `OMP_NUM_THREADS` and `MKL_NUM_THREADS`
+to 4 in that process environment. The report records the actual PyTorch thread
+counts, per-query timing, measured loader time, and full comparison output.
