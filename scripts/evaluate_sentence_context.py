@@ -9,7 +9,7 @@ import os
 import re
 import time
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from importlib import import_module
 from pathlib import Path
 
@@ -71,16 +71,39 @@ def preceding_fragments(chunks: Sequence[Chunk]) -> dict[str, SourceSpan]:
     return fragments
 
 
+def keyword_slot_five(
+    scored: tuple[RetrievalCandidate, ...],
+) -> tuple[RetrievalCandidate, ...]:
+    selected = scored[:5]
+    best_rank = 3
+    replacement = None
+    for candidate in scored[5:]:
+        fusion = candidate.fusion_diagnostics
+        if (
+            fusion
+            and fusion.keyword_rank is not None
+            and fusion.keyword_rank < best_rank
+        ):
+            best_rank = fusion.keyword_rank
+            replacement = candidate
+    if replacement is None:
+        return selected
+    return (*selected[:4], replace(replacement, rank=5))
+
+
 class CitedContextReranker:
     def __init__(
         self,
         scorer: CrossEncoderReranker,
         fragments: dict[str, SourceSpan],
         contexts: dict[str, list[list[SourceSpan]]],
+        *,
+        keyword_slot: bool = False,
     ) -> None:
         self.scorer = scorer
         self.fragments = fragments
         self.contexts = contexts
+        self.keyword_slot = keyword_slot
 
     def rerank(
         self,
@@ -88,7 +111,12 @@ class CitedContextReranker:
         candidates: Sequence[RetrievalCandidate],
         limit: int | None = None,
     ) -> tuple[RetrievalCandidate, ...]:
-        ranked = self.scorer.rerank(query, candidates, limit=limit)
+        if self.keyword_slot:
+            if limit != 5:
+                raise ValueError("The keyword slot experiment requires five results")
+            ranked = keyword_slot_five(self.scorer.rerank(query, candidates))
+        else:
+            ranked = self.scorer.rerank(query, candidates, limit=limit)
         evidence = []
         for candidate in ranked:
             anchor = SourceSpan.from_offset(candidate.chunk)
@@ -104,6 +132,7 @@ def main() -> None:
     parser.add_argument("--index", required=True, type=Path)
     parser.add_argument("--collection", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--keyword-slot", action="store_true")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose an unused output path")
@@ -126,12 +155,16 @@ def main() -> None:
         split="dev",
         k=settings.final_result_count,
         reranker_factory=lambda cfg: CitedContextReranker(
-            CrossEncoderReranker(cfg, logger=logger), fragments, contexts
+            CrossEncoderReranker(cfg, logger=logger),
+            fragments,
+            contexts,
+            keyword_slot=args.keyword_slot,
         ),
         logger=logger,
     )
     torch = import_module("torch")
     report.update(
+        keyword_slot=args.keyword_slot,
         fragment_lookup_setup_ms=setup_ms,
         eligible_boundaries=len(fragments),
         torch_intraop_threads=torch.get_num_threads(),
