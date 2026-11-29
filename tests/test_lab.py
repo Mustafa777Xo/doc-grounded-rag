@@ -51,6 +51,21 @@ def lab(tmp_path: Path) -> LabService:
     )
 
 
+def test_partial_request_keeps_configured_channel_and_rerank_budgets(
+    lab: LabService,
+) -> None:
+    lab.settings = lab.settings.model_copy(
+        update={"dense_top_k": 10, "keyword_top_k": 5, "rerank_candidate_count": 15}
+    )
+    report = lab.run(
+        RunRequest(query="benefits", modes=[RetrievalMode.HYBRID], final_result_count=3)
+    )
+    settings = report["settings"]
+    assert (settings["dense_top_k"], settings["keyword_top_k"]) == (10, 5)
+    assert settings["rerank_candidate_count"] == 15
+    assert len(report["rows"][0]["result"]["candidates"]) == 3
+
+
 def test_compare_preserves_sources_versions_and_index(lab: LabService) -> None:
     before = lab.settings.vector_index_path.read_bytes()
     report = lab.run(

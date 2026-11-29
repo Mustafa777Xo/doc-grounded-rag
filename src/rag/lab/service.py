@@ -161,7 +161,7 @@ class LabService:
         }
 
     def run(self, request: RunRequest) -> dict[str, Any]:
-        overrides = request.model_dump(exclude={"query", "modes"})
+        overrides = request.model_dump(exclude={"query", "modes"}, exclude_unset=True)
         settings = Settings.model_validate(
             {
                 **self.settings.model_dump(),
