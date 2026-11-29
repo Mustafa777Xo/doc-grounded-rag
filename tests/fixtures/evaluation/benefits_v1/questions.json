@@ -1,0 +1,462 @@
+[
+  {
+    "query_id": "benefits-01",
+    "query": "What is the minimum weekly schedule for employee medical eligibility?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "eligibility",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 0,
+        "grade": 3,
+        "quote": "at least 30 hours per week"
+      }
+    ],
+    "expected_answer": "At least 30 scheduled hours per week for regular employees."
+  },
+  {
+    "query_id": "benefits-02",
+    "query": "I just started as a regular employee. How long until I can get medical coverage?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "eligibility",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 0,
+        "grade": 3,
+        "quote": "after 60 consecutive days of employment"
+      }
+    ],
+    "expected_answer": "After 60 consecutive days, provided the regular employee works at least 30 hours per week."
+  },
+  {
+    "query_id": "benefits-03",
+    "query": "What does QLE mean, and how long does it let me enroll?",
+    "category": "acronym",
+    "split": "dev",
+    "group_id": "enrollment",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 1,
+        "grade": 3,
+        "quote": "A qualifying life event (QLE), such as marriage or birth, opens a separate 30-day enrollment window from the event date."
+      }
+    ],
+    "expected_answer": "Qualifying life event; enrollment is open for 30 days from the event date."
+  },
+  {
+    "query_id": "benefits-04",
+    "query": "When must a newly eligible employee sign up for coverage?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "enrollment",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 1,
+        "grade": 3,
+        "quote": "within 30 calendar days of becoming eligible"
+      }
+    ],
+    "expected_answer": "Within 30 calendar days of becoming eligible."
+  },
+  {
+    "query_id": "benefits-05",
+    "query": "Which documents accompany a medical claim, including the EOB?",
+    "category": "acronym",
+    "split": "dev",
+    "group_id": "claims",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 2,
+        "grade": 3,
+        "quote": "Attach an itemized receipt and an explanation of benefits (EOB) to each claim."
+      }
+    ],
+    "expected_answer": "An itemized receipt and an explanation of benefits (EOB)."
+  },
+  {
+    "query_id": "benefits-06",
+    "query": "How many days after treatment can I submit a reimbursement claim?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "claims",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 2,
+        "grade": 3,
+        "quote": "within 45 calendar days of the service date"
+      }
+    ],
+    "expected_answer": "Within 45 calendar days of the service date."
+  },
+  {
+    "query_id": "benefits-07",
+    "query": "What is the deadline to appeal a denied medical claim?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "appeals",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 3,
+        "grade": 3,
+        "quote": "within 20 calendar days of the denial notice"
+      }
+    ],
+    "expected_answer": "Within 20 calendar days of the denial notice."
+  },
+  {
+    "query_id": "benefits-08",
+    "query": "My medical reimbursement was rejected. Who can reconsider it and what should I send?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "appeals",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 3,
+        "grade": 3,
+        "quote": "Send the denial notice and supporting records to the Benefits Review Team through the appeals form."
+      }
+    ],
+    "expected_answer": "Send the denial notice and supporting records to the Benefits Review Team using the appeals form."
+  },
+  {
+    "query_id": "benefits-09",
+    "query": "How much PTO does a full-time employee earn annually?",
+    "category": "acronym",
+    "split": "dev",
+    "group_id": "leave_balances",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 5,
+        "grade": 3,
+        "quote": "Paid time off (PTO) provides 18 days per calendar year"
+      }
+    ],
+    "expected_answer": "18 days per calendar year, prorated in the first year."
+  },
+  {
+    "query_id": "benefits-10",
+    "query": "How many PTO days roll over, and when do they expire?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "leave_balances",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 5,
+        "grade": 3,
+        "quote": "Up to five unused PTO days may carry into the next year and must be used by March 31."
+      }
+    ],
+    "expected_answer": "Up to five days; they must be used by March 31."
+  },
+  {
+    "query_id": "benefits-11",
+    "query": "How many paid sick days are provided each year?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "leave_balances",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "eight paid sick days each calendar year"
+      }
+    ],
+    "expected_answer": "Eight paid sick days per calendar year for full-time employees."
+  },
+  {
+    "query_id": "benefits-12",
+    "query": "How often can I get a routine teeth cleaning through the plan?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "dental",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "two routine cleanings per calendar year"
+      }
+    ],
+    "expected_answer": "Two routine cleanings per calendar year with an in-network provider."
+  },
+  {
+    "query_id": "benefits-13",
+    "query": "What is the deadline?",
+    "category": "ambiguous",
+    "split": "dev",
+    "group_id": "deadlines",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 1,
+        "grade": 2,
+        "quote": "Newly eligible employees must enroll within 30 calendar days of becoming eligible. A qualifying life event (QLE), such as marriage or birth, opens a separate 30-day enrollment window from the event date."
+      },
+      {
+        "page": 2,
+        "grade": 2,
+        "quote": "within 45 calendar days of the service date"
+      },
+      {
+        "page": 3,
+        "grade": 2,
+        "quote": "within 20 calendar days of the denial notice"
+      },
+      {
+        "page": 5,
+        "grade": 2,
+        "quote": "must be used by March 31"
+      }
+    ],
+    "expected_answer": "Clarify which deadline: enrollment, medical claim, appeal, or carried-over PTO. The reference dates and durations differ."
+  },
+  {
+    "query_id": "benefits-14",
+    "query": "Can I carry unused leave into next year?",
+    "category": "ambiguous",
+    "split": "dev",
+    "group_id": "leave_balances",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 5,
+        "grade": 2,
+        "quote": "Up to five unused PTO days may carry into the next year and must be used by March 31."
+      },
+      {
+        "page": 6,
+        "grade": 2,
+        "quote": "Unused sick days do not carry over into the following year."
+      }
+    ],
+    "expected_answer": "Clarify the leave type: up to five PTO days carry to March 31, but sick days do not carry over."
+  },
+  {
+    "query_id": "benefits-15",
+    "query": "What is the annual dental spending cap?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "dental",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The provided policy does not specify an annual dental spending cap."
+  },
+  {
+    "query_id": "benefits-16",
+    "query": "Which gym offers an employee discount?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "gym",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The provided policy contains no gym discount information."
+  },
+  {
+    "query_id": "benefits-17",
+    "query": "Can I put my 27-year-old child on the employee plan?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "dependents",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 8,
+        "grade": 3,
+        "quote": "children younger than 26"
+      }
+    ],
+    "expected_answer": "No; eligible children must be younger than 26."
+  },
+  {
+    "query_id": "benefits-18",
+    "query": "What proof do I need to enroll my spouse?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "dependents",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 8,
+        "grade": 3,
+        "quote": "Enrollment of a spouse requires a marriage certificate"
+      }
+    ],
+    "expected_answer": "A marriage certificate."
+  },
+  {
+    "query_id": "benefits-19",
+    "query": "What does EAP stand for and how many sessions does it offer?",
+    "category": "acronym",
+    "split": "test",
+    "group_id": "eap",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "The Employee Assistance Program (EAP) offers six confidential counseling sessions per employee each calendar year"
+      }
+    ],
+    "expected_answer": "Employee Assistance Program; six confidential counseling sessions per employee each calendar year."
+  },
+  {
+    "query_id": "benefits-20",
+    "query": "Do employees pay for the counseling sessions offered by the assistance program?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "eap",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "at no cost to the employee"
+      }
+    ],
+    "expected_answer": "No; the EAP sessions are provided at no cost to the employee."
+  },
+  {
+    "query_id": "benefits-21",
+    "query": "What is the annual tuition reimbursement limit?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "tuition",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "1500 currency units per employee per calendar year"
+      }
+    ],
+    "expected_answer": "1500 currency units per employee per calendar year."
+  },
+  {
+    "query_id": "benefits-22",
+    "query": "Can I seek approval for a reimbursed course after it has started?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "tuition",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "Manager approval is required before the course starts."
+      }
+    ],
+    "expected_answer": "Approval is required before the course starts."
+  },
+  {
+    "query_id": "benefits-23",
+    "query": "How long is paid parental leave?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "parental",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 11,
+        "grade": 3,
+        "quote": "eight weeks of paid parental leave"
+      }
+    ],
+    "expected_answer": "Eight weeks for employees with at least 12 consecutive months of employment following birth or adoption."
+  },
+  {
+    "query_id": "benefits-24",
+    "query": "How much tenure do I need before taking paid leave for an adoption?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "parental",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 11,
+        "grade": 3,
+        "quote": "at least 12 consecutive months of employment"
+      }
+    ],
+    "expected_answer": "At least 12 consecutive months of employment."
+  },
+  {
+    "query_id": "benefits-25",
+    "query": "What is the monthly public transit reimbursement limit?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "transit",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 12,
+        "grade": 3,
+        "quote": "up to 80 currency units per month"
+      }
+    ],
+    "expected_answer": "80 currency units per month."
+  },
+  {
+    "query_id": "benefits-26",
+    "query": "How much does the employer match in the retirement plan?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "retirement",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 13,
+        "grade": 3,
+        "quote": "matches 100 percent of employee contributions up to four percent of salary"
+      }
+    ],
+    "expected_answer": "100 percent of employee contributions up to four percent of salary."
+  },
+  {
+    "query_id": "benefits-27",
+    "query": "Does the plan cover surgery for my pet?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "pet",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The provided policy does not specify pet coverage."
+  },
+  {
+    "query_id": "benefits-28",
+    "query": "How much will the company contribute?",
+    "category": "ambiguous",
+    "split": "test",
+    "group_id": "contributions",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 2,
+        "quote": "1500 currency units per employee per calendar year"
+      },
+      {
+        "page": 12,
+        "grade": 2,
+        "quote": "up to 80 currency units per month"
+      },
+      {
+        "page": 13,
+        "grade": 2,
+        "quote": "matches 100 percent of employee contributions up to four percent of salary"
+      }
+    ],
+    "expected_answer": "Clarify the benefit: tuition has an annual cap, transit has a monthly cap, and retirement matches a percentage of salary."
+  }
+]

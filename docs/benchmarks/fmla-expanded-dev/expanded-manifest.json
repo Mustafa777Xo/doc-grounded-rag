@@ -1,0 +1,20 @@
+{
+  "schema_version": "evaluation_dataset.v1",
+  "dataset_id": "fmla-expanded-dev.v1",
+  "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+  "description": "Original seven development queries and twelve source-labeled probes for lists, exceptions and adjacent passages.",
+  "label_provenance": "Original seven labels retained. Codex authored and source-checked twelve additions against the March 2022 PDF before retrieval. No independent human review of the additions.",
+  "chunks_file": "chunks.jsonl",
+  "queries_file": "expanded-queries.jsonl",
+  "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+  "queries_sha256": "8b3e323ee7aded8d54dcb8abb5ea8a3fcbd357d940addb269316c70e83df854a",
+  "chunking": {
+    "target_size": 320,
+    "overlap": 0,
+    "hard_max_size": 512
+  },
+  "split_counts": {
+    "dev": 19,
+    "test": 0
+  }
+}

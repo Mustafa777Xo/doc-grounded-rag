@@ -1,0 +1,337 @@
+{
+  "grid": [
+    {
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": false,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.625,
+        "hybrid_ndcg": 0.6640267508225755,
+        "keyword_candidate_recall": 0.8333333333333334,
+        "mrr": 1.0,
+        "ndcg": 0.9412135016701653,
+        "p95_ms": 425.43043000059686,
+        "recall": 1.0
+      },
+      "name": "baseline",
+      "parameters": {
+        "dense_top_k": 20,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 20,
+        "rerank_candidate_count": 20
+      }
+    },
+    {
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.6583333333333333,
+        "hybrid_ndcg": 0.7035597029507915,
+        "keyword_candidate_recall": 0.5833333333333334,
+        "mrr": 1.0,
+        "ndcg": 0.9412135016701653,
+        "p95_ms": 269.6670400002403,
+        "recall": 1.0
+      },
+      "name": "compact",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      }
+    },
+    {
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": false,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": false,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 0.9166666666666666,
+        "failures": 0,
+        "hybrid_candidate_recall": 0.9166666666666666,
+        "hybrid_mrr": 0.7222222222222222,
+        "hybrid_ndcg": 0.7484978828027078,
+        "keyword_candidate_recall": 0.5833333333333334,
+        "mrr": 1.0,
+        "ndcg": 0.9016805495419492,
+        "p95_ms": 250.0123899999379,
+        "recall": 0.9166666666666666
+      },
+      "name": "narrow",
+      "parameters": {
+        "dense_top_k": 5,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 5,
+        "rerank_candidate_count": 5
+      }
+    },
+    {
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.6944444444444445,
+        "hybrid_ndcg": 0.7266762572074649,
+        "keyword_candidate_recall": 0.5833333333333334,
+        "mrr": 1.0,
+        "ndcg": 0.9412135016701653,
+        "p95_ms": 327.1367999992434,
+        "recall": 1.0
+      },
+      "name": "dense_heavy",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 5,
+        "rerank_candidate_count": 10
+      }
+    },
+    {
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 0.9166666666666666,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.6805555555555555,
+        "hybrid_ndcg": 0.7195920115724418,
+        "keyword_candidate_recall": 0.5833333333333334,
+        "mrr": 1.0,
+        "ndcg": 0.9412135016701653,
+        "p95_ms": 265.54226999960514,
+        "recall": 1.0
+      },
+      "name": "keyword_heavy",
+      "parameters": {
+        "dense_top_k": 5,
+        "final_result_count": 5,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      }
+    },
+    {
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.6583333333333333,
+        "hybrid_ndcg": 0.7035597029507915,
+        "keyword_candidate_recall": 0.5833333333333334,
+        "mrr": 1.0,
+        "ndcg": 0.9412135016701653,
+        "p95_ms": 296.7255499997917,
+        "recall": 1.0
+      },
+      "name": "rrf20",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 5,
+        "fusion_rrf_k": 20,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      }
+    },
+    {
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": true,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": true,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.6583333333333333,
+        "hybrid_ndcg": 0.7035597029507915,
+        "keyword_candidate_recall": 0.5833333333333334,
+        "mrr": 1.0,
+        "ndcg": 0.9412135016701653,
+        "p95_ms": 275.3306700002212,
+        "recall": 1.0
+      },
+      "name": "rrf100",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 5,
+        "fusion_rrf_k": 100,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      }
+    },
+    {
+      "gates": {
+        "candidate_recall_nonregression": true,
+        "final_recall_nonregression": false,
+        "latency_within_budget": true,
+        "mrr_nonregression": true,
+        "ndcg_nonregression": false,
+        "no_failures": true,
+        "reranking_improves": true
+      },
+      "measurement": {
+        "dense_candidate_recall": 1.0,
+        "failures": 0,
+        "hybrid_candidate_recall": 1.0,
+        "hybrid_mrr": 0.5833333333333334,
+        "hybrid_ndcg": 0.5482359707149115,
+        "keyword_candidate_recall": 0.5833333333333334,
+        "mrr": 1.0,
+        "ndcg": 0.8576691957798507,
+        "p95_ms": 257.8547900007833,
+        "recall": 0.8333333333333334
+      },
+      "name": "top3",
+      "parameters": {
+        "dense_top_k": 10,
+        "final_result_count": 3,
+        "fusion_rrf_k": 60,
+        "keyword_top_k": 10,
+        "rerank_candidate_count": 10
+      }
+    }
+  ],
+  "index": {
+    "schema": {
+      "chunk_schema_version": "chunk.v1",
+      "collection_name": "fmla-v2",
+      "dim": 384,
+      "embedding_schema_version": "embedding.v1",
+      "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+      "model_version": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+      "vector_index_schema_version": "vector_index.v1"
+    },
+    "sha256": "010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5"
+  },
+  "latency_budget_ms": 400,
+  "selected": {
+    "gates": {
+      "candidate_recall_nonregression": true,
+      "final_recall_nonregression": true,
+      "latency_within_budget": true,
+      "mrr_nonregression": true,
+      "ndcg_nonregression": true,
+      "no_failures": true,
+      "reranking_improves": true
+    },
+    "measurement": {
+      "dense_candidate_recall": 1.0,
+      "failures": 0,
+      "hybrid_candidate_recall": 1.0,
+      "hybrid_mrr": 0.6944444444444445,
+      "hybrid_ndcg": 0.7266762572074649,
+      "keyword_candidate_recall": 0.5833333333333334,
+      "mrr": 1.0,
+      "ndcg": 0.9412135016701653,
+      "p95_ms": 327.1367999992434,
+      "recall": 1.0
+    },
+    "name": "dense_heavy",
+    "parameters": {
+      "dense_top_k": 10,
+      "final_result_count": 5,
+      "fusion_rrf_k": 60,
+      "keyword_top_k": 5,
+      "rerank_candidate_count": 10
+    }
+  },
+  "queries_sha256": "f9febcd5d078774ae4df52925a83f713e80e95fec053539377407176e14b67cb",
+  "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+  "settings": {
+    "chunk_hard_max": 512,
+    "chunk_output_path": "data\\processed\\chunks\\chunks.jsonl",
+    "chunk_overlap": 0,
+    "chunk_size": 320,
+    "chunk_write_mode": "overwrite",
+    "dense_top_k": 10,
+    "docs_dir": ".",
+    "embedding_batch_size": 32,
+    "embedding_max_chars": 4096,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_model_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+    "final_result_count": 5,
+    "fusion_rrf_k": 60,
+    "k": 5,
+    "keyword_top_k": 5,
+    "log_level": "INFO",
+    "modes": [
+      "dense",
+      "keyword",
+      "hybrid",
+      "hybrid_rerank"
+    ],
+    "profile": "dev",
+    "rerank_candidate_count": 10,
+    "reranker_batch_size": 16,
+    "reranker_fallback_on_unavailable": false,
+    "reranker_max_sequence_length": 512,
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "reranker_model_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+    "reranker_query_aliases": {
+      "pays for": "is responsible for the cost of"
+    },
+    "split": "dev",
+    "vector_collection_name": "fmla-v2",
+    "vector_index_path": "data\\eval\\fmla-v2\\retrieval.sqlite"
+  },
+  "question_source": "https://www.dol.gov/agencies/whd/fmla/faq/",
+  "policy": "Fixed eight-row dev grid. Strict rerank gain, no failures, candidate recall nonregression, host p95 <=400 ms. No test-based reselection."
+}

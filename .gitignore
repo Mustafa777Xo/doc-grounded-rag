@@ -14,8 +14,37 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 .coverage
+htmlcov/
+
+# Local corpora, indexes, and smoke artifacts
+data/
 
 # Build artifacts
 build/
 dist/
 *.egg-info/
+
+# Local playground build and browser test artifacts
+node_modules/
+playwright-report/
+test-results/
+
+# Impeccable runtime output; product/design context and surface briefs are shared.
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/*.png
+.impeccable/review/
+.impeccable/questions/
+.impeccable/reference/
+.impeccable/mocks/
+.impeccable/live/server.json
+.impeccable/live/sessions/
+.impeccable/live/previews/
+.impeccable/live/annotations/
+.impeccable/live/cache/
+.impeccable/live/*.png
+.agents/skills/impeccable/scripts/bin/
+
+# This upstream font catalog is skill source, not a local document corpus.
+!.agents/skills/impeccable/scripts/data/

@@ -9,8 +9,13 @@ description = "Document-grounded RAG system"
 requires-python = ">=3.11,<3.13"
 dependencies = [
 # core ML/RAG dependencies
+ "bm25s==0.3.10",
+ "numpy==2.2.6",
  "pydantic-settings>=2.0",
  "pypdf>=5.0",
+ "sentence-transformers==5.6.0",
+ "torch==2.7.1",
+ "transformers==4.57.6",
 ]
 
 [project.optional-dependencies]
@@ -19,7 +24,8 @@ dev = [
     "pytest>=7.0",
     "pytest-cov>=4.1",
     "ruff>=0.1.0",
-    "mypy>=1.0.0"
+    "mypy>=1.0.0",
+    "psutil>=7.2.2",
 ]
 
 # tell hatchling we are using modern '/src' dir layout
@@ -34,6 +40,8 @@ packages = ["src/rag"]
 [tool.ruff]
 line-length = 88
 target-version = "py311"
+# Bundled upstream skills keep their own coding conventions.
+extend-exclude = [".agents/skills"]
 
 [tool.ruff.lint]
 # E: pycodestyle errors, F: pyflakes, I: isort (auto-sort imports)
@@ -48,6 +56,9 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "integration: requires cached local models and opt-in environment flags",
+]
 
 [tool.coverage.run]
 branch = true

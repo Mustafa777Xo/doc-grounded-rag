@@ -24,6 +24,9 @@ details are documented here:
 - [Architecture](docs/architecture.md)
 - [Ingestion and chunking](docs/ingestion-and-chunking.md)
 - [Embeddings and indexing](docs/embeddings-and-indexing.md)
+- [Retrieval, fusion, and cross-encoder reranking](docs/retrieval-and-reranking.md)
+- [Retrieval evaluation dataset](docs/retrieval-evaluation.md)
+- [Sprint 3 reproduction, measurements, and remaining quality gate](docs/sprint3-validation.md)
 - [Sprint 0 execution board](docs/sprints/SPRINT_0_EXECUTION_BOARD.md)
 - [ADR 0001: System boundaries](docs/decisions/0001-system-boundaries.md)
 
@@ -45,29 +48,103 @@ writes, and a smoke-tested semantic read path for local development.
 
 ## Quick Start
 
-Prerequisites:
+### Local Sprint 3 playground
 
-- Python 3.11 or 3.12
-- `pip`
-- `make`
-
-From a fresh clone:
+The local [Headless UI](https://headlessui.com/react/tabs) playground supports
+single-query retrieval, four-mode comparisons, evidence inspection, the
+28-question label review, and saved manual assessments. It uses the existing
+Python pipeline and cached models. Node.js 24.21.0 (see `.node-version`) is
+required to build the UI, in addition to the Python setup below.
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
-make install
-make run-noop
-make check
+uv run --locked --extra dev python scripts/dev.py lab-build
+uv run --locked --extra dev python scripts/dev.py lab-index
+uv run --locked --extra dev python scripts/dev.py lab
 ```
 
-Expected result:
+Open http://127.0.0.1:8765. If weights are missing, first run
+`uv run --locked --extra dev python scripts/benchmark_retrieval_stack.py prefetch`.
+Label review also works without an index or model weights. Local runs and
+reviews are stored in ignored `data/lab/`; use the UI export buttons to share.
+See [setup, manual testing, and the recurring sprint checkpoint](docs/lab.md).
 
-- `make run-noop` emits JSON stage logs and prints a mock cited answer.
-- `make check` runs linting, formatting checks, strict type checking, tests, and
-  coverage.
+### Windows, Linux, and macOS
 
-This should take less than 15 minutes on a normal connection.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git.
+Clone this repository into any directory, then run these commands from its root
+in PowerShell, bash, or zsh:
+
+```sh
+uv sync --locked --extra dev
+uv run --locked --extra dev python scripts/dev.py setup
+uv run --locked --extra dev python scripts/dev.py check
+uv run --locked --extra dev python scripts/dev.py noop
+uv run --locked --extra dev python scripts/dev.py smoke
+```
+
+uv downloads Python 3.12.13 when needed and recreates .venv using uv.lock.
+Setup creates .env from .env.example only when missing. No activation, make, or
+PowerShell is required. After moving a checkout or changing OS, recreate .venv
+instead of copying it. The setup describes the same Python/dependency versions;
+native binaries and system tooling still depend on the host OS and architecture.
+
+The smoke command parses the sample PDF and indexes it twice, enforcing zero
+writes on the second pass. It explicitly injects hash embeddings to validate
+pipeline wiring without model downloads. Outputs live under ignored data/smoke/.
+It also queries that index through normalization, dense retrieval, BM25, fusion,
+and a no-op reranker, checking that the CLI returns evidence successfully.
+Normal indexing uses the real SentenceTransformer provider and requires cached
+weights; see [the local retrieval stack](docs/decisions/0002-local-retrieval-stack.md)
+for the pinned model revisions and [indexing setup](docs/embeddings-and-indexing.md)
+for the prefetch workflow. Model-dependent integration tests are opt-in.
+
+After prefetching, `uv run --locked --extra dev python scripts/dev.py models`
+runs the real-model integration tests offline on any supported development OS.
+
+[Development checks](.github/workflows/check.yml) run this same setup and
+validation on Windows, Linux, and macOS after push/PR or manual workflow dispatch.
+
+### Agent skills and MCPs
+
+[AGENTS.md](AGENTS.md) is the agent entry point. All seven skills are bundled under
+[.agents/skills](.agents/skills), including their helpers, templates, and licenses.
+Open the repository itself in Codex so it discovers the project skills.
+[Skill provenance](.agents/skills/SOURCES.md) describes the bundled copies.
+The lab dashboard uses the pinned [Impeccable](.agents/skills/impeccable/SKILL.md)
+design skill; `PRODUCT.md` and `DESIGN.md` carry its project context.
+
+[.codex/config.toml](.codex/config.toml) defines Context7 and Hugging Face.
+Codex loads project MCP configuration for trusted projects; open/trust the folder
+in the client and inspect its MCP settings. On each new machine, authorize the
+accounts if needed through the UI or with the standalone Codex CLI:
+
+```sh
+codex mcp list
+codex mcp login context7
+codex mcp login huggingface
+```
+
+If the IDE provides Codex but the terminal cannot find codex, use the IDE's MCP
+settings or [install the standalone CLI](https://developers.openai.com/codex/cli/).
+A Context7 OAuth redirect mismatch can be retried with
+`codex mcp login context7 --oauth-client-registration dcr`.
+GitHub uses the user's connected plugin; reconnect it in the new client if
+needed. GitHub CLI workflows additionally need gh and gh auth login.
+
+Credentials, private documents, model caches, .env, and .venv are machine-local.
+The repository carries their configuration, not their contents. Commit the
+setup files, uv.lock, .python-version, AGENTS.md, .agents/, and .codex/config.toml
+to make this setup available in future clones.
+
+Repository discovery and MCP scope follow the official
+[skills](https://learn.chatgpt.com/docs/build-skills) and
+[MCP](https://learn.chatgpt.com/docs/extend/mcp) documentation. Dependency locking
+uses [uv's cross-platform lockfile](https://docs.astral.sh/uv/guides/projects/).
+
+### Existing make workflow (POSIX shell)
+
+The original Makefile is also available with Python 3.11/3.12, pip, and make.
+Use the uv commands above for the pinned environment and portable setup.
 
 ## Configuration
 
@@ -84,13 +161,36 @@ DOCS_DIR=data/pdfs
 PROFILE=dev
 CHUNK_SIZE=512
 CHUNK_OVERLAP=64
-EMBEDDING_MODEL=all-MiniLM-L6-v2
+EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L6-v2
+RERANKER_MODEL_REVISION=c5ee24cb16019beea0893ab7796b1df96625c6b8
+RERANKER_MAX_SEQUENCE_LENGTH=512
+RERANKER_FALLBACK_ON_UNAVAILABLE=true
+DENSE_TOP_K=20
+KEYWORD_TOP_K=20
+FUSION_RRF_K=60
+RERANK_CANDIDATE_COUNT=20
+FINAL_RESULT_COUNT=5
+RERANKER_BATCH_SIZE=16
 LOG_LEVEL=INFO
 ```
 
 The no-op pipeline does not require real PDFs or a populated `.env` file.
 
 ## Commands
+
+Query an existing index with cached semantic model weights:
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.retrieve_rerank_pipeline --query "Who is eligible for benefits?" --index data/index/vector_store.sqlite --collection default
+```
+
+The command returns one JSON evidence response on stdout and stage logs on
+stderr. An empty result is successful. Missing reranker weights produce an
+explicit fallback status; use `--strict-rerank` to fail instead. The dense model
+must match the index. See [query options and model setup](docs/retrieval-and-reranking.md)
+for filters, budgets, error stages, and prefetch instructions. The POSIX make
+equivalent is `make query QUERY='Who is eligible for benefits?'`.
 
 ```sh
 make install
@@ -197,7 +297,29 @@ Before merging, confirm:
 
 ## Evaluation
 
-The planned evaluation pipeline will measure retrieval quality, answer
-correctness, faithfulness, and citation accuracy against a fixed domain-specific
-question set. Sprint 0 only establishes the interfaces and local gates needed to
-support that work later.
+The versioned retrieval fixture contains 28 source-labeled questions over 14
+synthetic employee-benefits pages, with fixed development/test splits. Labels
+include exact evidence excerpts and explicit no-answer cases. All 28 decisions
+are recorded in the [review worksheet](docs/benchmarks/s3-label-review.csv).
+Validate the schema, chunk references, and fingerprints without models:
+
+```sh
+uv run --locked --extra dev python -m rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
+```
+
+Compare dense, keyword, hybrid, and hybrid-plus-rerank retrieval against a matching
+index with cached model weights:
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.evaluate_retrieval --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --index data/eval/benefits.sqlite --collection benefits-v1 --output data/eval/benefits-dev-v1.json
+```
+
+The report includes Precision@k, Recall@k, MRR, nDCG@k, latency percentiles, raw
+results, failures, and model/configuration fingerprints. It defaults to the
+development split and refuses to overwrite reports. See [dataset setup, metric
+conventions, and reproducibility](docs/retrieval-evaluation.md). The Sprint 3
+FMLA profile passed held-out ranking, candidate recall, latency and failure gates.
+Use `configs/retrieval/fmla-shared-first-96.env` to reproduce it.
+See [Sprint 3 results and sign-off](docs/sprint3-validation.md).
+Answer correctness, faithfulness, and citation evaluation remain planned; the
+no-op evaluator does not measure quality.

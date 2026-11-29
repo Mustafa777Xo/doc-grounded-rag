@@ -1,0 +1,20 @@
+{
+  "schema_version": "evaluation_dataset.v1",
+  "dataset_id": "fmla-shared-first-test.v1",
+  "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+  "description": "Expanded development labels and ten new questions for validation of shared first-place promotion.",
+  "label_provenance": "Codex authored and checked held-out excerpts against the indexed source and the March 2022 PDF before scoring. Agent-reviewed. Topics and source passages overlap earlier validation.",
+  "chunks_file": "chunks.jsonl",
+  "queries_file": "agreement-holdout-queries.jsonl",
+  "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+  "queries_sha256": "1b74f71f357ea0ae566afe55b9fae53fc310a0f3a66e775b2f8ab94ddc015038",
+  "chunking": {
+    "target_size": 320,
+    "overlap": 0,
+    "hard_max_size": 512
+  },
+  "split_counts": {
+    "dev": 19,
+    "test": 10
+  }
+}

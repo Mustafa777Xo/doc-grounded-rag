@@ -1,0 +1,64 @@
+{
+  "corpus_id": "fictional-employee-benefits.v1",
+  "doc_id": "fictional-benefits-v1",
+  "source_file": "fictional-benefits.pdf",
+  "description": "Authored synthetic extracted pages. The PDF filename is simulated provenance; no actual policy PDF is represented.",
+  "pages": [
+    {
+      "topic": "eligibility",
+      "text": "Regular employees scheduled for at least 30 hours per week qualify for medical coverage after 60 consecutive days of employment. Contractors are not eligible for this employee plan."
+    },
+    {
+      "topic": "enrollment",
+      "text": "Newly eligible employees must enroll within 30 calendar days of becoming eligible. A qualifying life event (QLE), such as marriage or birth, opens a separate 30-day enrollment window from the event date."
+    },
+    {
+      "topic": "claims",
+      "text": "Medical reimbursement claims must be submitted within 45 calendar days of the service date. Attach an itemized receipt and an explanation of benefits (EOB) to each claim. Submit claims through the benefits portal."
+    },
+    {
+      "topic": "appeals",
+      "text": "Employees may appeal a denied medical claim within 20 calendar days of the denial notice. Send the denial notice and supporting records to the Benefits Review Team through the appeals form."
+    },
+    {
+      "topic": "remote_work",
+      "text": "Domestic remote work is permitted for up to two days per week with manager approval. Remote work outside the country is not permitted under this policy."
+    },
+    {
+      "topic": "pto",
+      "text": "Paid time off (PTO) provides 18 days per calendar year for full-time employees, prorated in the first year. Up to five unused PTO days may carry into the next year and must be used by March 31."
+    },
+    {
+      "topic": "sick_leave",
+      "text": "Full-time employees receive eight paid sick days each calendar year. Unused sick days do not carry over into the following year."
+    },
+    {
+      "topic": "dental",
+      "text": "The dental plan covers two routine cleanings per calendar year. Schedule covered cleanings with an in-network dental provider."
+    },
+    {
+      "topic": "dependents",
+      "text": "Eligible dependents are a spouse and children younger than 26. Enrollment of a spouse requires a marriage certificate; enrollment of a child requires a birth certificate."
+    },
+    {
+      "topic": "eap",
+      "text": "The Employee Assistance Program (EAP) offers six confidential counseling sessions per employee each calendar year at no cost to the employee. Contact the EAP directly to schedule sessions."
+    },
+    {
+      "topic": "tuition",
+      "text": "Tuition reimbursement is limited to 1500 currency units per employee per calendar year. Manager approval is required before the course starts. Reimbursement requires a passing grade and proof of payment."
+    },
+    {
+      "topic": "parental_leave",
+      "text": "Employees with at least 12 consecutive months of employment qualify for eight weeks of paid parental leave following a birth or adoption. Notify Human Resources before the planned leave begins."
+    },
+    {
+      "topic": "transit",
+      "text": "The commuter benefit reimburses public transit costs up to 80 currency units per month. Submit the monthly transit receipt through the commuter form."
+    },
+    {
+      "topic": "retirement",
+      "text": "Employees can join the retirement savings plan after 90 days of employment. The company matches 100 percent of employee contributions up to four percent of salary."
+    }
+  ]
+}

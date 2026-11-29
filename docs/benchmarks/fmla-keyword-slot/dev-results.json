@@ -1,0 +1,284 @@
+{
+  "protocol_commit": "efe35a7",
+  "baseline": {
+    "precision_at_k": 0.2705882352941177,
+    "recall_at_k": 0.9117647058823529,
+    "mrr": 0.9117647058823529,
+    "ndcg_at_k": 0.8672907975677882
+  },
+  "keyword_slot": {
+    "precision_at_k": 0.2705882352941177,
+    "recall_at_k": 0.9411764705882353,
+    "mrr": 0.9235294117647058,
+    "ndcg_at_k": 0.8760940384186849
+  },
+  "gates": {
+    "recall_improved": true,
+    "mrr_preserved": true,
+    "ndcg_preserved": true,
+    "no_failures": true,
+    "latency_within_budget": true
+  },
+  "trials": [
+    {
+      "cpu_samples_percent": [
+        14.867
+      ],
+      "raw_path": "data/eval/fmla-v2/keyword-slot/trial-1.json",
+      "sha256": "c9b3f2db8a502ca0aac1f7d4de04296b4411b1847ed8d10907e515af24f73e76",
+      "p95_ms": 214.71124000017858
+    },
+    {
+      "cpu_samples_percent": [
+        18.059,
+        9.012
+      ],
+      "raw_path": "data/eval/fmla-v2/keyword-slot/trial-2.json",
+      "sha256": "a725857402d63feff6c94d6ee70eacc7bd6aa8e53a325e6b19303f3bddee7782",
+      "p95_ms": 236.82270000062985
+    }
+  ],
+  "environment": {
+    "python": "3.12.13",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "doc-grounded-rag": "0.1.0",
+      "sentence-transformers": "5.6.0",
+      "transformers": "4.57.6",
+      "torch": "2.7.1",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "bm25s": "0.3.10",
+      "pydantic": "2.14.1"
+    },
+    "rag_source_sha256": "9ebd7dbd7b6158784ce6057be05dd831c829a735aa4f6b7185339c3a7efb98a5"
+  },
+  "configuration_sha256": "b2a5c6c2ed761ec07a620fbee75c638070f12e97d4481952c20e3b1f5b16cb2e",
+  "query_sha256": "8b3e323ee7aded8d54dcb8abb5ea8a3fcbd357d940addb269316c70e83df854a",
+  "index_sha256": "010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5",
+  "swaps": [
+    {
+      "query": "fmla-dev-02",
+      "answerable": true,
+      "keyword_rank": 2,
+      "old_rank": 8,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+        "page": 5,
+        "text": "YESNO\nYES\nYES\nYES\nand\nNO\nNO\nNO\nThe Employee\u2019s Guide to the Family and Medical Leave Act \u20033 I work for an employer with 50 or more employees\nOR\nI work for a public agency, elementary, or secondary school Am I Eligible for FMLA Leave?",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+        "page": 5,
+        "text": "Your employer is not covered by the FMLA and does not have to offer FMLA leave Your employer is covered by the FMLA I have worked for my employer for at least 12 months I have worked for my employer for at least 1250 hours in the last 12 months You are eligible for FMLA leave My employer has 50 or more employees within 75 miles of my worksite You are not eligible for FMLA leave You are not eligible for FMLA leave You are not eligible for FMLA leave",
+        "grade": 0
+      }
+    },
+    {
+      "query": "fmla-dev-05",
+      "answerable": true,
+      "keyword_rank": 1,
+      "old_rank": 6,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+        "page": 5,
+        "text": "Your employer is not covered by the FMLA and does not have to offer FMLA leave Your employer is covered by the FMLA I have worked for my employer for at least 12 months I have worked for my employer for at least 1250 hours in the last 12 months You are eligible for FMLA leave My employer has 50 or more employees within 75 miles of my worksite You are not eligible for FMLA leave You are not eligible for FMLA leave You are not eligible for FMLA leave",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e",
+        "page": 15,
+        "text": "The Employee\u2019s Guide to the Family and Medical Leave Act \u200313\nSTEP 1\nYour employer must notify you if a certification is required\nSTEP 2\nYou must provide a completed certification to your employer within 15 days\nSTEP 3\nYour employer must designate your leave if it is FMLA-protected\nYOUR EMPLOYER MAY REQUIRE YOU TO:\n\u25cf Obtain a 2nd medical opinion if your employer doubts the validity of your certification \u25cf Correct any deficiencies in your certification identified by your employer within seven days \u25cf Obtain a",
+        "grade": 3
+      }
+    },
+    {
+      "query": "fmla-dev-07",
+      "answerable": false,
+      "keyword_rank": 1,
+      "old_rank": 7,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+        "page": 14,
+        "text": "(If you need to take leave a little bit at a time, the certification should include an estimate of how much time you will need for each absence, how often you will be absent, and information establishing the medical necessity for taking such intermittent leave.) If your employer finds that necessary information is missing from your certification, it must notify you in writing of what additional information is needed to make the certification complete.",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p13-s453-e961-5dcd0512f13c",
+        "page": 14,
+        "text": "The medical certification must include some specific information,\nincluding:\n\u25a0 contact information for the health care provider; \u25a0 when the serious health condition began; \u25a0 how long the condition is expected to last; \u25a0 appropriate medical facts about the condition (which may include information on symptoms, hospitalization, doctors visits, and referrals for treatment); \u25a0 whether you are unable to work or your family member is in need of care; and \u25a0 whether you need leave continuously or intermittently.",
+        "grade": 0
+      }
+    },
+    {
+      "query": "fmla-dev-09",
+      "answerable": true,
+      "keyword_rank": 2,
+      "old_rank": 14,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p6-s546-e763-ea13b33a2110",
+        "page": 7,
+        "text": "Parent Parent means a biological, adoptive, step or foster father or mother, or any other individual who stood in loco parentis to the employee when the employee was a child. This term does not include parents-in-law.",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+        "page": 4,
+        "text": "You meet the hours of work requirement if, during the 12 months prior to your need for leave, you have worked or been paid for at least 60% of your applicable monthly guarantee, and have worked or been paid for at least 504 hours, not including personal commute time, or time spent on vacation, medical or sick leave.",
+        "grade": 0
+      }
+    },
+    {
+      "query": "fmla-dev-10",
+      "answerable": true,
+      "keyword_rank": 1,
+      "old_rank": 9,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+        "page": 5,
+        "text": "YESNO\nYES\nYES\nYES\nand\nNO\nNO\nNO\nThe Employee\u2019s Guide to the Family and Medical Leave Act \u20033 I work for an employer with 50 or more employees\nOR\nI work for a public agency, elementary, or secondary school Am I Eligible for FMLA Leave?",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+        "page": 14,
+        "text": "(If you need to take leave a little bit at a time, the certification should include an estimate of how much time you will need for each absence, how often you will be absent, and information establishing the medical necessity for taking such intermittent leave.) If your employer finds that necessary information is missing from your certification, it must notify you in writing of what additional information is needed to make the certification complete.",
+        "grade": 0
+      }
+    },
+    {
+      "query": "fmla-dev-11",
+      "answerable": true,
+      "keyword_rank": 1,
+      "old_rank": 9,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+        "page": 5,
+        "text": "YESNO\nYES\nYES\nYES\nand\nNO\nNO\nNO\nThe Employee\u2019s Guide to the Family and Medical Leave Act \u20033 I work for an employer with 50 or more employees\nOR\nI work for a public agency, elementary, or secondary school Am I Eligible for FMLA Leave?",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p14-s512-e726-8179cd46a3ca",
+        "page": 15,
+        "text": "3rd medical opinion if the 1st and 2nd opinions differ\nYOUR RESPONSIBILITY\nYOUR EMPLOYER\u2019S RESPONSIBILITY\nCertification at a Glance\nYOUR EMPLOYER MAY DENY FMLA LEAVE\nIF YOU FAIL TO PROVIDE A REQUESTED CERTIFICATION",
+        "grade": 0
+      }
+    },
+    {
+      "query": "fmla-dev-12",
+      "answerable": true,
+      "keyword_rank": 2,
+      "old_rank": 7,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p7-s763-e878-2856dc296bac",
+        "page": 8,
+        "text": "Time off under the FMLA may not be held against you in employment actions such as hiring, promotions or discipline.",
+        "grade": 3
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p9-s1791-e1889-3dc97ecdd4a5",
+        "page": 10,
+        "text": "leave. 8\u2003The Employee\u2019s Guide to the Family and Medical Leave Act Communicating with Your Employer",
+        "grade": 0
+      }
+    },
+    {
+      "query": "fmla-dev-14",
+      "answerable": true,
+      "keyword_rank": 2,
+      "old_rank": 14,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+        "page": 5,
+        "text": "Your employer is not covered by the FMLA and does not have to offer FMLA leave Your employer is covered by the FMLA I have worked for my employer for at least 12 months I have worked for my employer for at least 1250 hours in the last 12 months You are eligible for FMLA leave My employer has 50 or more employees within 75 miles of my worksite You are not eligible for FMLA leave You are not eligible for FMLA leave You are not eligible for FMLA leave",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+        "page": 4,
+        "text": "You meet the hours of work requirement if, during the 12 months prior to your need for leave, you have worked or been paid for at least 60% of your applicable monthly guarantee, and have worked or been paid for at least 504 hours, not including personal commute time, or time spent on vacation, medical or sick leave.",
+        "grade": 0
+      }
+    },
+    {
+      "query": "fmla-dev-15",
+      "answerable": true,
+      "keyword_rank": 2,
+      "old_rank": 11,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+        "page": 8,
+        "text": "When you use paid leave for an FMLA-covered reason (whether at your request or your employer\u2019s), your leave time is still protected by the FMLA. 6\u2003The Employee\u2019s Guide to the Family and Medical Leave Act What the FMLA Does",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p9-s1791-e1889-3dc97ecdd4a5",
+        "page": 10,
+        "text": "leave. 8\u2003The Employee\u2019s Guide to the Family and Medical Leave Act Communicating with Your Employer",
+        "grade": 0
+      }
+    },
+    {
+      "query": "fmla-dev-18",
+      "answerable": true,
+      "keyword_rank": 2,
+      "old_rank": 12,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+        "page": 8,
+        "text": "For example, if you are out for one week recovering from surgery, and you have two weeks of paid vacation saved up, your employer can require you to use one week of your vacation time for your FMLA leave.",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p14-s512-e726-8179cd46a3ca",
+        "page": 15,
+        "text": "3rd medical opinion if the 1st and 2nd opinions differ\nYOUR RESPONSIBILITY\nYOUR EMPLOYER\u2019S RESPONSIBILITY\nCertification at a Glance\nYOUR EMPLOYER MAY DENY FMLA LEAVE\nIF YOU FAIL TO PROVIDE A REQUESTED CERTIFICATION",
+        "grade": 0
+      }
+    },
+    {
+      "query": "fmla-dev-19",
+      "answerable": false,
+      "keyword_rank": 1,
+      "old_rank": 13,
+      "added": {
+        "chunk_id": "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+        "page": 5,
+        "text": "Your employer is not covered by the FMLA and does not have to offer FMLA leave Your employer is covered by the FMLA I have worked for my employer for at least 12 months I have worked for my employer for at least 1250 hours in the last 12 months You are eligible for FMLA leave My employer has 50 or more employees within 75 miles of my worksite You are not eligible for FMLA leave You are not eligible for FMLA leave You are not eligible for FMLA leave",
+        "grade": 0
+      },
+      "displaced": {
+        "chunk_id": "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+        "page": 14,
+        "text": "12\u2003The Employee\u2019s Guide to the Family and Medical Leave Act Medical Certification If your employer requests medical certification, you only have 15 calendar days to provide it in most circumstances.",
+        "grade": 0
+      }
+    }
+  ],
+  "context_coverage": 0.9705882352941176,
+  "complete_context": 16,
+  "q15_spans": [
+    {
+      "chunk_id": "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49",
+      "chunk_index": 69,
+      "doc_id": "911c8c2635a739e2",
+      "source_file": "fmla-employee-guide.pdf",
+      "page": 15,
+      "char_start": 698,
+      "char_end": 725,
+      "text": "offer the same general work"
+    },
+    {
+      "chunk_id": "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+      "chunk_index": 70,
+      "doc_id": "911c8c2635a739e2",
+      "source_file": "fmla-employee-guide.pdf",
+      "page": 15,
+      "char_start": 726,
+      "char_end": 942,
+      "text": "schedule and be at the same (or a nearby) location. Please keep in mind that if you exhaust your FMLA leave entitlement and are unable to return to work, your employer is not required to restore you to your position."
+    }
+  ]
+}

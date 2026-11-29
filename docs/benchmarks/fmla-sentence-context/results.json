@@ -1,0 +1,407 @@
+{
+  "protocol_commit": "3134022",
+  "baseline_commit": "835745b",
+  "index_sha256": "010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5",
+  "queries_sha256": "8b3e323ee7aded8d54dcb8abb5ea8a3fcbd357d940addb269316c70e83df854a",
+  "env": {
+    "python": "3.12.13",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "doc-grounded-rag": "0.1.0",
+      "sentence-transformers": "5.6.0",
+      "transformers": "4.57.6",
+      "torch": "2.7.1",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "bm25s": "0.3.10",
+      "pydantic": "2.14.1"
+    },
+    "rag_source_sha256": "9ebd7dbd7b6158784ce6057be05dd831c829a735aa4f6b7185339c3a7efb98a5"
+  },
+  "rankings_and_metrics_match_all_modes": true,
+  "official_reranked_metrics": {
+    "precision_at_k": 0.2705882352941177,
+    "recall_at_k": 0.9117647058823529,
+    "mrr": 0.9117647058823529,
+    "ndcg_at_k": 0.8672907975677882
+  },
+  "budget_ms": 400,
+  "trials": [
+    {
+      "samples_cpu_percent": [
+        13.925
+      ],
+      "raw_file": "data/eval/fmla-v2/sentence-context/trial-1.json",
+      "raw_sha256": "414988bf668fccfc7b39e756f4e474adbb508a0a87815eec86b51fdbe673e530",
+      "lookup_ms": 0.16309999773511663,
+      "eligible_boundaries": 5,
+      "first_ms": 294.5273000004818,
+      "later_median_ms": 158.96685000006983,
+      "later_p95_ms": 187.61466500018287,
+      "mixed_p95_ms": 202.4408300007051,
+      "per_query_ms": [
+        294.5273000004818,
+        158.7186999968253,
+        147.0071999974607,
+        116.23930000132532,
+        153.2987000027788,
+        157.0992999986629,
+        159.21500000331434,
+        152.343200003088,
+        172.43080000116606,
+        172.41289999947185,
+        144.10209999914514,
+        184.88000000070315,
+        137.72679999965476,
+        173.78239999743528,
+        172.83690000112983,
+        158.39930000220193,
+        175.95959999744082,
+        192.20900000073016,
+        186.8039000000863
+      ]
+    },
+    {
+      "samples_cpu_percent": [
+        20.306,
+        8.181
+      ],
+      "raw_file": "data/eval/fmla-v2/sentence-context/trial-2.json",
+      "raw_sha256": "6c1c1c813f1787871740fc3c991608b7aaa4d134c34fd6a6bab71215eb2d4ea2",
+      "lookup_ms": 0.14350000128615648,
+      "eligible_boundaries": 5,
+      "first_ms": 266.91500000015367,
+      "later_median_ms": 163.35200000139594,
+      "later_p95_ms": 178.30906500021229,
+      "mixed_p95_ms": 188.96519000190875,
+      "per_query_ms": [
+        266.91500000015367,
+        159.12320000279578,
+        149.299599997903,
+        127.18990000212216,
+        180.30410000210395,
+        149.05709999948158,
+        176.44320000181324,
+        144.81890000024578,
+        168.25800000151503,
+        164.95170000052894,
+        174.22950000036508,
+        168.99180000109482,
+        140.5917000010959,
+        177.95699999987846,
+        155.0810000007914,
+        149.61020000191638,
+        161.75230000226293,
+        170.56109999975888,
+        167.30810000080965
+      ]
+    }
+  ],
+  "bare_coverage": {
+    "mean": 0.9117647058823529,
+    "complete": 15,
+    "answerable": 17
+  },
+  "expanded_coverage": {
+    "mean": 0.9411764705882353,
+    "complete": 16,
+    "answerable": 17
+  },
+  "attachments": 4,
+  "queries_with_attachments": 3,
+  "extra_chars_total": 168,
+  "extra_chars_max": 83,
+  "q15_sentence": "offer the same general work schedule and be at the same (or a nearby) location.",
+  "q15_spans": [
+    {
+      "chunk_id": "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49",
+      "chunk_index": 69,
+      "doc_id": "911c8c2635a739e2",
+      "source_file": "fmla-employee-guide.pdf",
+      "page": 15,
+      "char_start": 698,
+      "char_end": 725,
+      "text": "offer the same general work"
+    },
+    {
+      "chunk_id": "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+      "chunk_index": 70,
+      "doc_id": "911c8c2635a739e2",
+      "source_file": "fmla-employee-guide.pdf",
+      "page": 15,
+      "char_start": 726,
+      "char_end": 942,
+      "text": "schedule and be at the same (or a nearby) location. Please keep in mind that if you exhaust your FMLA leave entitlement and are unable to return to work, your employer is not required to restore you to your position."
+    }
+  ],
+  "queries": {
+    "fmla-dev-01": {
+      "gold": 2,
+      "bare_hits": [
+        "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+        "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+        "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-02": {
+      "gold": 1,
+      "bare_hits": [
+        "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-03": {
+      "gold": 1,
+      "bare_hits": [
+        "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-04": {
+      "gold": 2,
+      "bare_hits": [
+        "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+        "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+        "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-05": {
+      "gold": 2,
+      "bare_hits": [
+        "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+        "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+        "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-06": {
+      "gold": 2,
+      "bare_hits": [
+        "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+        "911c8c2635a739e2-p13-s199-e452-83137c36fb86"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+        "911c8c2635a739e2-p13-s199-e452-83137c36fb86"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-07": {
+      "gold": 0,
+      "bare_hits": [],
+      "context_hits": [],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-08": {
+      "gold": 2,
+      "bare_hits": [
+        "911c8c2635a739e2-p5-s483-e994-ed7dbea8322b",
+        "911c8c2635a739e2-p5-s995-e1262-829dce9f7e4d"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p5-s483-e994-ed7dbea8322b",
+        "911c8c2635a739e2-p5-s995-e1262-829dce9f7e4d"
+      ],
+      "attachments": [
+        {
+          "anchor_id": "911c8c2635a739e2-p5-s995-e1262-829dce9f7e4d",
+          "prefix": {
+            "chunk_id": "911c8c2635a739e2-p5-s483-e994-ed7dbea8322b",
+            "chunk_index": 16,
+            "doc_id": "911c8c2635a739e2",
+            "source_file": "fmla-employee-guide.pdf",
+            "page": 5,
+            "char_start": 965,
+            "char_end": 994,
+            "text": "chronic conditions that cause"
+          }
+        }
+      ],
+      "extra_chars": 29
+    },
+    "fmla-dev-09": {
+      "gold": 1,
+      "bare_hits": [
+        "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-10": {
+      "gold": 2,
+      "bare_hits": [
+        "911c8c2635a739e2-p8-s760-e945-e118f0469caf",
+        "911c8c2635a739e2-p8-s946-e1182-4794a3f191fb"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p8-s760-e945-e118f0469caf",
+        "911c8c2635a739e2-p8-s946-e1182-4794a3f191fb"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-11": {
+      "gold": 1,
+      "bare_hits": [
+        "911c8c2635a739e2-p9-s494-e800-8f64792c203a"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p9-s494-e800-8f64792c203a"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-12": {
+      "gold": 1,
+      "bare_hits": [],
+      "context_hits": [],
+      "attachments": [
+        {
+          "anchor_id": "911c8c2635a739e2-p9-s1791-e1889-3dc97ecdd4a5",
+          "prefix": {
+            "chunk_id": "911c8c2635a739e2-p9-s1283-e1790-c21315dc055c",
+            "chunk_index": 51,
+            "doc_id": "911c8c2635a739e2",
+            "source_file": "fmla-employee-guide.pdf",
+            "page": 9,
+            "char_start": 1734,
+            "char_end": 1790,
+            "text": "Your right to return to your job at the end of your FMLA"
+          }
+        }
+      ],
+      "extra_chars": 56
+    },
+    "fmla-dev-13": {
+      "gold": 1,
+      "bare_hits": [
+        "911c8c2635a739e2-p13-s453-e961-5dcd0512f13c"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p13-s453-e961-5dcd0512f13c"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-14": {
+      "gold": 1,
+      "bare_hits": [
+        "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-15": {
+      "gold": 2,
+      "bare_hits": [
+        "911c8c2635a739e2-p15-s726-e942-fc351e613231"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49",
+        "911c8c2635a739e2-p15-s726-e942-fc351e613231"
+      ],
+      "attachments": [
+        {
+          "anchor_id": "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+          "prefix": {
+            "chunk_id": "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49",
+            "chunk_index": 69,
+            "doc_id": "911c8c2635a739e2",
+            "source_file": "fmla-employee-guide.pdf",
+            "page": 15,
+            "char_start": 698,
+            "char_end": 725,
+            "text": "offer the same general work"
+          }
+        },
+        {
+          "anchor_id": "911c8c2635a739e2-p9-s1791-e1889-3dc97ecdd4a5",
+          "prefix": {
+            "chunk_id": "911c8c2635a739e2-p9-s1283-e1790-c21315dc055c",
+            "chunk_index": 51,
+            "doc_id": "911c8c2635a739e2",
+            "source_file": "fmla-employee-guide.pdf",
+            "page": 9,
+            "char_start": 1734,
+            "char_end": 1790,
+            "text": "Your right to return to your job at the end of your FMLA"
+          }
+        }
+      ],
+      "extra_chars": 83
+    },
+    "fmla-dev-16": {
+      "gold": 2,
+      "bare_hits": [
+        "911c8c2635a739e2-p15-s1079-e1344-e32805d4d9eb",
+        "911c8c2635a739e2-p15-s943-e1078-c908adb71d2d"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p15-s1079-e1344-e32805d4d9eb",
+        "911c8c2635a739e2-p15-s943-e1078-c908adb71d2d"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-17": {
+      "gold": 1,
+      "bare_hits": [
+        "911c8c2635a739e2-p3-s235-e537-d50eee442a1d"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p3-s235-e537-d50eee442a1d"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-18": {
+      "gold": 1,
+      "bare_hits": [
+        "911c8c2635a739e2-p13-s1730-e1893-32665624a109"
+      ],
+      "context_hits": [
+        "911c8c2635a739e2-p13-s1730-e1893-32665624a109"
+      ],
+      "attachments": [],
+      "extra_chars": 0
+    },
+    "fmla-dev-19": {
+      "gold": 0,
+      "bare_hits": [],
+      "context_hits": [],
+      "attachments": [],
+      "extra_chars": 0
+    }
+  }
+}

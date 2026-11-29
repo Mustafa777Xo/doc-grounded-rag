@@ -1,0 +1,11 @@
+{
+  "hardware": {
+    "architecture": "AMD64",
+    "logical_cpus": 12,
+    "processor": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "ram_gib_rounded": 16,
+    "system": "Windows"
+  },
+  "latency_budget_ms": 400.0,
+  "name": "sprint3-windows-i7"
+}

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from rag.chunking.ids import ChunkIdFactory, ChunkIdGenerator, ensure_unique_chunk_ids
@@ -46,8 +47,11 @@ class ChunkSplitter:
         self,
         policy: ChunkingPolicy | None = None,
         id_generator: ChunkIdFactory | None = None,
+        *,
+        sentence_boundaries: bool = False,
     ) -> None:
         self._policy = policy if policy is not None else ChunkingPolicy()
+        self._sentence_boundaries = sentence_boundaries
         self._id_generator = (
             id_generator if id_generator is not None else ChunkIdGenerator()
         )
@@ -124,13 +128,19 @@ class ChunkSplitter:
     def _paragraph_blocks(self, text: str) -> list[TextSpan]:
         spans: list[TextSpan] = []
         cursor = 0
-        for part in text.split("\n\n"):
+        separator = (
+            r"(?<=[.!?])\s+(?=[A-Z])|\n\n+" if self._sentence_boundaries else r"\n\n"
+        )
+        for match in re.finditer(separator, text):
             start = cursor
-            end = start + len(part)
+            end = match.start()
             stripped_start, stripped_end = self._trim_span(text, start, end)
             if stripped_start < stripped_end:
                 spans.append(TextSpan(start=stripped_start, end=stripped_end))
-            cursor = end + 2
+            cursor = match.end()
+        start, end = self._trim_span(text, cursor, len(text))
+        if start < end:
+            spans.append(TextSpan(start, end))
         return spans
 
     def _split_block_if_needed(self, span: TextSpan, text: str) -> list[TextSpan]:
@@ -174,6 +184,11 @@ class ChunkSplitter:
                 previous.end - self._policy.overlap,
                 span.end - self._policy.hard_max_size,
             )
+            if self._sentence_boundaries and start < span.start:
+                while (
+                    start < span.start and start > 0 and not text[start - 1].isspace()
+                ):
+                    start += 1
             start = self._next_non_whitespace(text, start, span.end)
             overlapped_span = TextSpan(start=start, end=span.end)
             overlapped.append(overlapped_span)

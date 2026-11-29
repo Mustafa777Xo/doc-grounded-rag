@@ -1,0 +1,449 @@
+{
+  "freeze_commit": "9d972d3",
+  "split": "dev",
+  "host": {
+    "hardware": {
+      "architecture": "AMD64",
+      "logical_cpus": 12,
+      "processor": "13th Gen Intel(R) Core(TM) i7-1355U",
+      "ram_gib_rounded": 16,
+      "system": "Windows"
+    },
+    "latency_budget_ms": 400.0,
+    "name": "sprint3-windows-i7",
+    "profiles": {
+      "candidate": "configs/retrieval/fmla-full-union-96.env",
+      "default": "configs/retrieval/fmla-full-union.env"
+    }
+  },
+  "environment": {
+    "machine": "AMD64",
+    "packages": {
+      "bm25s": "0.3.10",
+      "doc-grounded-rag": "0.1.0",
+      "numpy": "2.2.6",
+      "pydantic": "2.14.1",
+      "scipy": "1.18.1",
+      "sentence-transformers": "5.6.0",
+      "torch": "2.7.1",
+      "transformers": "4.57.6"
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.13",
+    "rag_source_sha256": "9ebd7dbd7b6158784ce6057be05dd831c829a735aa4f6b7185339c3a7efb98a5"
+  },
+  "dataset": {
+    "chunking": {
+      "hard_max_size": 512,
+      "overlap": 0,
+      "target_size": 320
+    },
+    "chunks_file": "chunks.jsonl",
+    "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+    "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+    "dataset_id": "fmla-expanded-dev.v1",
+    "description": "Original seven development queries and twelve source-labeled probes for lists, exceptions and adjacent passages.",
+    "label_provenance": "Original seven labels retained. Codex authored and source-checked twelve additions against the March 2022 PDF before retrieval. No independent human review of the additions.",
+    "queries_file": "expanded-queries.jsonl",
+    "queries_sha256": "8b3e323ee7aded8d54dcb8abb5ea8a3fcbd357d940addb269316c70e83df854a",
+    "schema_version": "evaluation_dataset.v1",
+    "split_counts": {
+      "dev": 19,
+      "test": 0
+    }
+  },
+  "index": {
+    "schema": {
+      "chunk_schema_version": "chunk.v1",
+      "collection_name": "fmla-v2",
+      "dim": 384,
+      "embedding_schema_version": "embedding.v1",
+      "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+      "model_version": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+      "vector_index_schema_version": "vector_index.v1"
+    },
+    "sha256": "010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5"
+  },
+  "torch_threads": [
+    10,
+    10
+  ],
+  "trials": [
+    {
+      "arm": "default",
+      "failures": 0,
+      "first_ms": 713.5499999967578,
+      "metrics": {
+        "mrr": 0.9117647058823529,
+        "ndcg_at_k": 0.8672907975677882,
+        "precision_at_k": 0.2705882352941177,
+        "recall_at_k": 0.9117647058823529
+      },
+      "p95_ms": 497.6671799970058,
+      "pre_start_cpu_percent": 12.0,
+      "report": "1-default.json"
+    },
+    {
+      "arm": "candidate",
+      "failures": 0,
+      "first_ms": 552.6097000001755,
+      "metrics": {
+        "mrr": 0.9117647058823529,
+        "ndcg_at_k": 0.8697911195566198,
+        "precision_at_k": 0.2705882352941177,
+        "recall_at_k": 0.9117647058823529
+      },
+      "p95_ms": 200.42538999987218,
+      "pre_start_cpu_percent": 14.2,
+      "report": "2-candidate.json"
+    },
+    {
+      "arm": "candidate",
+      "failures": 0,
+      "first_ms": 281.84029999829363,
+      "metrics": {
+        "mrr": 0.9117647058823529,
+        "ndcg_at_k": 0.8697911195566198,
+        "precision_at_k": 0.2705882352941177,
+        "recall_at_k": 0.9117647058823529
+      },
+      "p95_ms": 163.2938299990198,
+      "pre_start_cpu_percent": 14.1,
+      "report": "3-candidate.json"
+    },
+    {
+      "arm": "default",
+      "failures": 0,
+      "first_ms": 262.73570000194013,
+      "metrics": {
+        "mrr": 0.9117647058823529,
+        "ndcg_at_k": 0.8672907975677882,
+        "precision_at_k": 0.2705882352941177,
+        "recall_at_k": 0.9117647058823529
+      },
+      "p95_ms": 198.04909999766082,
+      "pre_start_cpu_percent": 11.6,
+      "report": "4-default.json"
+    }
+  ],
+  "arm_config_sha256": {
+    "default": "b2a5c6c2ed761ec07a620fbee75c638070f12e97d4481952c20e3b1f5b16cb2e",
+    "candidate": "8d0684932ca0cde65a925f11dd1a67b50ebd0140aa1988bed6c0ff373b4c1c6d"
+  },
+  "gates": {
+    "candidate_recall_nonregression": true,
+    "final_recall_nonregression": true,
+    "latency_within_budget": true,
+    "mrr_nonregression": true,
+    "ndcg_nonregression": true,
+    "no_failures": true,
+    "reranking_improves": true
+  },
+  "measurement": {
+    "candidate": {
+      "dense_candidate_recall": 0.9117647058823529,
+      "failures": 0,
+      "hybrid_candidate_recall": 0.9705882352941176,
+      "hybrid_mrr": 0.75,
+      "hybrid_ndcg": 0.7422053902907142,
+      "keyword_candidate_recall": 0.7941176470588235,
+      "mrr": 0.9117647058823529,
+      "ndcg": 0.8697911195566198,
+      "p95_ms": 200.42538999987218,
+      "recall": 0.9117647058823529
+    },
+    "default": {
+      "dense_candidate_recall": 0.9117647058823529,
+      "failures": 0,
+      "hybrid_candidate_recall": 0.9705882352941176,
+      "hybrid_mrr": 0.75,
+      "hybrid_ndcg": 0.7422053902907142,
+      "keyword_candidate_recall": 0.7941176470588235,
+      "mrr": 0.9117647058823529,
+      "ndcg": 0.8672907975677882,
+      "p95_ms": 497.6671799970058,
+      "recall": 0.9117647058823529
+    }
+  },
+  "ranking_fingerprints": {
+    "candidate": "963fb0cbdc7ceec8c6a44384b7b05125e576d22024f38df2da2dac66b44bfac6",
+    "default": "2a4cfffc9f936f8248a45c40e963c5a0bd3cf03038ac7d9d820601ad0b2b07ea"
+  },
+  "candidate_truncated_at_5": 26,
+  "candidate_returned": 95,
+  "relevant_rank_changes": [
+    {
+      "query_id": "fmla-dev-01",
+      "question": "Under the usual work-hours rule, how many hours must I have worked, and over what period?",
+      "expected": "1,250 hours in the 12 months before leave.",
+      "control_relevant_ranks": {
+        "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87": 1,
+        "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0": 4
+      },
+      "candidate_relevant_ranks": {
+        "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87": 1,
+        "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0": 3
+      },
+      "control_metrics": {
+        "ndcg_at_k": 0.8772153153380492,
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "candidate_metrics": {
+        "ndcg_at_k": 0.9197207891481876,
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "reciprocal_rank": 1.0
+      },
+      "evidence_lost": [],
+      "evidence_gained": []
+    }
+  ],
+  "control_trace": {
+    "start_cpu_percent": 11.9,
+    "mixed_p95_ms": 529.0264299990662,
+    "queries": [
+      {
+        "query_id": "fmla-dev-01",
+        "total_ms": 746.337,
+        "stage_ms": {
+          "normalization": 0.058,
+          "index": 0.284,
+          "dense": 151.554,
+          "keyword": 6.604,
+          "fusion": 0.229,
+          "reranking": 587.211
+        }
+      },
+      {
+        "query_id": "fmla-dev-02",
+        "total_ms": 496.068,
+        "stage_ms": {
+          "normalization": 0.05,
+          "index": 0.026,
+          "dense": 36.899,
+          "keyword": 11.161,
+          "fusion": 0.354,
+          "reranking": 447.146
+        }
+      },
+      {
+        "query_id": "fmla-dev-03",
+        "total_ms": 417.245,
+        "stage_ms": {
+          "normalization": 0.049,
+          "index": 0.024,
+          "dense": 31.601,
+          "keyword": 9.157,
+          "fusion": 0.518,
+          "reranking": 375.432
+        }
+      },
+      {
+        "query_id": "fmla-dev-04",
+        "total_ms": 389.097,
+        "stage_ms": {
+          "normalization": 0.047,
+          "index": 0.024,
+          "dense": 28.626,
+          "keyword": 7.609,
+          "fusion": 0.237,
+          "reranking": 352.186
+        }
+      },
+      {
+        "query_id": "fmla-dev-05",
+        "total_ms": 504.881,
+        "stage_ms": {
+          "normalization": 0.047,
+          "index": 0.023,
+          "dense": 46.666,
+          "keyword": 17.381,
+          "fusion": 0.812,
+          "reranking": 439.347
+        }
+      },
+      {
+        "query_id": "fmla-dev-06",
+        "total_ms": 337.484,
+        "stage_ms": {
+          "normalization": 0.047,
+          "index": 0.024,
+          "dense": 29.203,
+          "keyword": 8.516,
+          "fusion": 0.283,
+          "reranking": 298.977
+        }
+      },
+      {
+        "query_id": "fmla-dev-07",
+        "total_ms": 371.324,
+        "stage_ms": {
+          "normalization": 0.047,
+          "index": 0.023,
+          "dense": 23.359,
+          "keyword": 9.373,
+          "fusion": 0.286,
+          "reranking": 337.878
+        }
+      },
+      {
+        "query_id": "fmla-dev-08",
+        "total_ms": 417.467,
+        "stage_ms": {
+          "normalization": 0.045,
+          "index": 0.023,
+          "dense": 35.341,
+          "keyword": 14.432,
+          "fusion": 0.402,
+          "reranking": 366.811
+        }
+      },
+      {
+        "query_id": "fmla-dev-09",
+        "total_ms": 414.701,
+        "stage_ms": {
+          "normalization": 0.046,
+          "index": 0.023,
+          "dense": 23.262,
+          "keyword": 6.764,
+          "fusion": 0.266,
+          "reranking": 384.01
+        }
+      },
+      {
+        "query_id": "fmla-dev-10",
+        "total_ms": 410.821,
+        "stage_ms": {
+          "normalization": 0.046,
+          "index": 0.022,
+          "dense": 25.077,
+          "keyword": 7.32,
+          "fusion": 0.254,
+          "reranking": 377.735
+        }
+      },
+      {
+        "query_id": "fmla-dev-11",
+        "total_ms": 408.49,
+        "stage_ms": {
+          "normalization": 0.047,
+          "index": 0.023,
+          "dense": 22.328,
+          "keyword": 7.87,
+          "fusion": 0.492,
+          "reranking": 377.246
+        }
+      },
+      {
+        "query_id": "fmla-dev-12",
+        "total_ms": 493.161,
+        "stage_ms": {
+          "normalization": 0.046,
+          "index": 0.023,
+          "dense": 30.713,
+          "keyword": 8.361,
+          "fusion": 0.278,
+          "reranking": 453.37
+        }
+      },
+      {
+        "query_id": "fmla-dev-13",
+        "total_ms": 349.924,
+        "stage_ms": {
+          "normalization": 0.045,
+          "index": 0.023,
+          "dense": 24.25,
+          "keyword": 8.62,
+          "fusion": 0.26,
+          "reranking": 316.374
+        }
+      },
+      {
+        "query_id": "fmla-dev-14",
+        "total_ms": 334.194,
+        "stage_ms": {
+          "normalization": 0.045,
+          "index": 0.023,
+          "dense": 21.902,
+          "keyword": 9.645,
+          "fusion": 0.475,
+          "reranking": 301.634
+        }
+      },
+      {
+        "query_id": "fmla-dev-15",
+        "total_ms": 250.861,
+        "stage_ms": {
+          "normalization": 0.052,
+          "index": 0.024,
+          "dense": 24.593,
+          "keyword": 8.174,
+          "fusion": 0.288,
+          "reranking": 217.304
+        }
+      },
+      {
+        "query_id": "fmla-dev-16",
+        "total_ms": 317.935,
+        "stage_ms": {
+          "normalization": 0.053,
+          "index": 0.023,
+          "dense": 23.909,
+          "keyword": 7.659,
+          "fusion": 0.272,
+          "reranking": 285.599
+        }
+      },
+      {
+        "query_id": "fmla-dev-17",
+        "total_ms": 352.224,
+        "stage_ms": {
+          "normalization": 0.046,
+          "index": 0.023,
+          "dense": 26.841,
+          "keyword": 7.037,
+          "fusion": 0.256,
+          "reranking": 317.612
+        }
+      },
+      {
+        "query_id": "fmla-dev-18",
+        "total_ms": 349.503,
+        "stage_ms": {
+          "normalization": 0.048,
+          "index": 0.024,
+          "dense": 24.254,
+          "keyword": 7.032,
+          "fusion": 0.282,
+          "reranking": 317.488
+        }
+      },
+      {
+        "query_id": "fmla-dev-19",
+        "total_ms": 350.96,
+        "stage_ms": {
+          "normalization": 0.047,
+          "index": 0.025,
+          "dense": 21.85,
+          "keyword": 7.839,
+          "fusion": 0.275,
+          "reranking": 320.579
+        }
+      }
+    ]
+  },
+  "raw_file_sha256": {
+    "reference-host-trace.json": "bff4093b5de9d4f28450d6de644f65d91b112f0ca512531d7c0339be4af5d5f0",
+    "1-default.candidates.json": "11e6179db02d6112490d5a181b3c5478fb5cf091d30eb4b4f0b8ce8ccbf90ea1",
+    "1-default.json": "7d5fd7c9af6c5bfb4f783e61e49634e7c615cce4433fade90f36a06717f2bf2c",
+    "2-candidate.candidates.json": "cabf93ab31e0994a5ad6ca9862e4010c4a86526f7636a23c061e312082a3817a",
+    "2-candidate.json": "915e38f72efc1c024b6ac0021ca5b4d5427cc9774b6173dea2b12d76770dda13",
+    "3-candidate.json": "43be8244086572a2a62e2d3670b18ea4d2589fc6709b7ff511774eabf79af59a",
+    "4-default.json": "2391f13f908c122e92aad95fabd0dfe1653ed6ba137336da84266396e31845e0",
+    "declaration.json": "d07417df498cb8ded87bbbc24dfd7669d214615893c6be761ad82cdd53c04e55",
+    "effective-plan.json": "d07417df498cb8ded87bbbc24dfd7669d214615893c6be761ad82cdd53c04e55",
+    "summary.json": "236e1db8e9d5950c5994701531b7097bbc049f13974f6ae1fb0dfeefdf24658d"
+  }
+}

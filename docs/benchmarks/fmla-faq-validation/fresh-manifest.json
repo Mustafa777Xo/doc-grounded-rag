@@ -1,0 +1,20 @@
+{
+  "schema_version": "evaluation_dataset.v1",
+  "dataset_id": "fmla-faq-validation.v1",
+  "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+  "description": "Development v2 plus ten FAQ-derived source-only validation questions.",
+  "label_provenance": "Development questions from FMLA v2. Test wording adapted by Codex from US DOL FMLA FAQ before scoring. Evidence and relevance grades checked by Codex against the March 2022 guide. No independent human label sign-off.",
+  "chunks_file": "chunks.jsonl",
+  "queries_file": "fresh-queries.jsonl",
+  "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+  "queries_sha256": "f9febcd5d078774ae4df52925a83f713e80e95fec053539377407176e14b67cb",
+  "chunking": {
+    "target_size": 320,
+    "overlap": 0,
+    "hard_max_size": 512
+  },
+  "split_counts": {
+    "dev": 7,
+    "test": 10
+  }
+}

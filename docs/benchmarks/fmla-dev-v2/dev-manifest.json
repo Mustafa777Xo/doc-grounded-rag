@@ -1,0 +1,20 @@
+{
+  "schema_version": "evaluation_dataset.v1",
+  "dataset_id": "fmla-employee-guide.dev-review.v2",
+  "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+  "description": "Development replay with sentence boundaries, target 320, no overlap and hard maximum 512.",
+  "label_provenance": "Proposed v1 source excerpts mapped to the same PDF pages after rechunking. New passage boundaries await human review.",
+  "chunks_file": "chunks.jsonl",
+  "queries_file": "dev-queries.jsonl",
+  "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+  "queries_sha256": "e2e26256fa6d7d8c99d8e7ca85ec5ed99e92570cd73f5f33bb8989c6d9148961",
+  "chunking": {
+    "target_size": 320,
+    "overlap": 0,
+    "hard_max_size": 512
+  },
+  "split_counts": {
+    "dev": 7,
+    "test": 0
+  }
+}

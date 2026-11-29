@@ -15,6 +15,7 @@ from rag.ingest.interfaces import Ingestor, NoOpIngestor
 from rag.logging import get_logger, new_correlation_id, stage_transition
 from rag.rerank.interfaces import NoOpReranker, Reranker
 from rag.retrieve.interfaces import NoOpRetriever, Retriever
+from rag.retrieve.normalization import QueryNormalizer
 
 T = TypeVar("T")
 
@@ -32,6 +33,7 @@ class NoOpPipeline:
     retriever_factory: RetrieverFactory
     reranker: Reranker
     generator: Generator
+    query_normalizer: QueryNormalizer = field(default_factory=QueryNormalizer)
     retrieve_limit: int = 5
     rerank_limit: int | None = None
     correlation_id_factory: Callable[[], str] = new_correlation_id
@@ -46,6 +48,10 @@ class NoOpPipeline:
         sources: Sequence[Path],
     ) -> AnswerWithCitations:
         correlation_id = self.correlation_id_factory()
+        query = self.query_normalizer.normalize(
+            query_id=correlation_id,
+            original_text=question,
+        )
 
         documents = self._run_stage(
             stage="ingest",
@@ -66,17 +72,21 @@ class NoOpPipeline:
         retrieved = self._run_stage(
             stage="retrieve",
             correlation_id=correlation_id,
-            action=lambda: retriever.retrieve(question, limit=self.retrieve_limit),
+            action=lambda: retriever.retrieve(query, limit=self.retrieve_limit),
         )
         reranked = self._run_stage(
             stage="rerank",
             correlation_id=correlation_id,
-            action=lambda: self.reranker.rerank(retrieved, limit=self.rerank_limit),
+            action=lambda: self.reranker.rerank(
+                query,
+                retrieved,
+                limit=self.rerank_limit,
+            ),
         )
         return self._run_stage(
             stage="generate",
             correlation_id=correlation_id,
-            action=lambda: self.generator.generate(question, reranked),
+            action=lambda: self.generator.generate(query, reranked),
         )
 
     def _run_stage(

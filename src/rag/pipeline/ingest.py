@@ -232,6 +232,7 @@ def build_ingestion_pipeline(
     *,
     output_path: Path,
     write_mode: WriteMode,
+    sentence_boundaries: bool = False,
     logger: logging.Logger | None = None,
 ) -> IngestionPipeline:
     settings = Settings(
@@ -240,7 +241,10 @@ def build_ingestion_pipeline(
         chunk_write_mode=write_mode,
     )
     return IngestionPipeline(
-        splitter=ChunkSplitter(policy=ChunkingPolicy.from_settings(settings)),
+        splitter=ChunkSplitter(
+            policy=ChunkingPolicy.from_settings(settings),
+            sentence_boundaries=sentence_boundaries,
+        ),
         writer=JsonlChunkWriter.from_settings(settings),
         logger=logger,
     )
@@ -270,6 +274,11 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         default=Settings(docs_dir=Path(".")).chunk_write_mode,
         help="Chunk artifact write mode",
     )
+    parser.add_argument(
+        "--sentence-boundaries",
+        action="store_true",
+        help="Pack complete sentences into passages where possible.",
+    )
     return parser.parse_args(argv)
 
 
@@ -281,6 +290,7 @@ def main(argv: Sequence[str] | None = None, stdout: TextIO | None = None) -> int
         pipeline = build_ingestion_pipeline(
             output_path=args.output,
             write_mode=args.mode,
+            sentence_boundaries=args.sentence_boundaries,
             logger=logger,
         )
         summary = pipeline.run(args.input)

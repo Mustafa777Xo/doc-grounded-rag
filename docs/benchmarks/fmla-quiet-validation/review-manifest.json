@@ -1,0 +1,20 @@
+{
+  "schema_version": "evaluation_dataset.v1",
+  "dataset_id": "fmla-quiet-validation.v1",
+  "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+  "description": "Seven existing development questions and ten held-out questions for the quiet-start test.",
+  "label_provenance": "Codex authored the ten test questions and reviewed them against the entire source guide before scoring. The owner authorized agent-reviewed evaluation. No independent human review.",
+  "chunks_file": "chunks.jsonl",
+  "queries_file": "review-queries.jsonl",
+  "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+  "queries_sha256": "54c3a48854424c9be713c5f2026c88bb41edbc8f44d7f2700c39f74b9cdf1719",
+  "chunking": {
+    "target_size": 320,
+    "overlap": 0,
+    "hard_max_size": 512
+  },
+  "split_counts": {
+    "dev": 7,
+    "test": 10
+  }
+}

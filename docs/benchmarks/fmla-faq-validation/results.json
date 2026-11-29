@@ -1,0 +1,1474 @@
+{
+  "freeze_commit": "d2675ba",
+  "split_counts": {
+    "dev": 7,
+    "test": 10
+  },
+  "index_sha256": "010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5",
+  "queries_sha256": "f9febcd5d078774ae4df52925a83f713e80e95fec053539377407176e14b67cb",
+  "environment": {
+    "machine": "AMD64",
+    "packages": {
+      "bm25s": "0.3.10",
+      "doc-grounded-rag": "0.1.0",
+      "numpy": "2.2.6",
+      "pydantic": "2.14.1",
+      "scipy": "1.18.1",
+      "sentence-transformers": "5.6.0",
+      "torch": "2.7.1",
+      "transformers": "4.57.6"
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.13",
+    "rag_source_sha256": "2abfaf2d9f1171051eac48ac7c95caca244e73cab196b5692eb5b2ca37745e9c"
+  },
+  "development_repeat_identical": true,
+  "aggregates": {
+    "dense": {
+      "answerable_queries": 8,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 21.047899999757647,
+        "p95": 3834.537985000581,
+        "p99": 6254.491357000535
+      },
+      "metrics": {
+        "mrr": 0.71875,
+        "ndcg_at_k": 0.5807503620501729,
+        "precision_at_k": 0.35000000000000003,
+        "recall_at_k": 0.5708333333333333
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 10,
+      "succeeded": 10,
+      "zero_results": 0
+    },
+    "hybrid": {
+      "answerable_queries": 8,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 19.536599999810278,
+        "p95": 63.13591500065736,
+        "p99": 78.59694300013871
+      },
+      "metrics": {
+        "mrr": 0.7291666666666666,
+        "ndcg_at_k": 0.5723839474499561,
+        "precision_at_k": 0.35000000000000003,
+        "recall_at_k": 0.6229166666666667
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 10,
+      "succeeded": 10,
+      "zero_results": 0
+    },
+    "hybrid_rerank": {
+      "answerable_queries": 8,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 142.71834999908606,
+        "p95": 237.1180699997238,
+        "p99": 290.4568939994533
+      },
+      "metrics": {
+        "mrr": 0.8125,
+        "ndcg_at_k": 0.7104977184825292,
+        "precision_at_k": 0.42500000000000004,
+        "recall_at_k": 0.6958333333333333
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 10,
+      "succeeded": 10,
+      "zero_results": 0
+    },
+    "keyword": {
+      "answerable_queries": 8,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 5.535550000786316,
+        "p95": 25.790750001124213,
+        "p99": 38.51999000095021
+      },
+      "metrics": {
+        "mrr": 0.3125,
+        "ndcg_at_k": 0.25523239155542327,
+        "precision_at_k": 0.15000000000000002,
+        "recall_at_k": 0.275
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 10,
+      "succeeded": 10,
+      "zero_results": 0
+    }
+  },
+  "candidate_aggregates": {
+    "dense": {
+      "answerable_queries": 8,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 14.49045000026672,
+        "p95": 52.61257499987544,
+        "p99": 74.25019499998598
+      },
+      "metrics": {
+        "mrr": 0.7395833333333334,
+        "ndcg_at_k": 0.6432948632239107,
+        "precision_at_k": 0.225,
+        "recall_at_k": 0.7166666666666667
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 10,
+      "succeeded": 10,
+      "zero_results": 0
+    },
+    "hybrid": {
+      "answerable_queries": 8,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 17.126400000051945,
+        "p95": 64.74252500047433,
+        "p99": 93.11034500016832
+      },
+      "metrics": {
+        "mrr": 0.7291666666666666,
+        "ndcg_at_k": 0.610726397762664,
+        "precision_at_k": 0.21250000000000002,
+        "recall_at_k": 0.6958333333333333
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 10,
+      "succeeded": 10,
+      "zero_results": 0
+    },
+    "keyword": {
+      "answerable_queries": 8,
+      "answerable_zero_results": 0,
+      "failed": 0,
+      "latency_ms": {
+        "p50": 3.525749999425898,
+        "p95": 3.8943499998822517,
+        "p99": 3.8990299995020905
+      },
+      "metrics": {
+        "mrr": 0.3125,
+        "ndcg_at_k": 0.25523239155542327,
+        "precision_at_k": 0.07500000000000001,
+        "recall_at_k": 0.275
+      },
+      "no_answer_failures": 0,
+      "no_answer_queries": 2,
+      "no_answer_zero_results": 0,
+      "queries": 10,
+      "succeeded": 10,
+      "zero_results": 0
+    }
+  },
+  "gates": {
+    "candidate_recall_nonregression": false,
+    "latency_within_budget": true,
+    "no_failures": true,
+    "reranking_improves": true
+  },
+  "measurement": {
+    "dense_candidate_recall": 0.7166666666666667,
+    "failures": 0,
+    "hybrid_candidate_recall": 0.6958333333333333,
+    "hybrid_mrr": 0.7291666666666666,
+    "hybrid_ndcg": 0.5723839474499561,
+    "keyword_candidate_recall": 0.275,
+    "mrr": 0.8125,
+    "ndcg": 0.7104977184825292,
+    "p95_ms": 237.1180699997238,
+    "recall": 0.6958333333333333
+  },
+  "per_query": [
+    {
+      "query_id": "fmla-faq-01",
+      "answerable": true,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p6-s256-e545-4d41c155b0fc",
+            "911c8c2635a739e2-p6-s0-e255-94b8de56f556",
+            "911c8c2635a739e2-p15-s1345-e1516-2018a7f06fbe",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755"
+          ],
+          "metrics": {
+            "ndcg_at_k": 1.0,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p5-s0-e482-178e3f1f6241",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p6-s256-e545-4d41c155b0fc",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p6-s0-e255-94b8de56f556",
+            "911c8c2635a739e2-p15-s1345-e1516-2018a7f06fbe"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.6352023920551748,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5
+          },
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p6-s256-e545-4d41c155b0fc",
+            "911c8c2635a739e2-p6-s0-e255-94b8de56f556",
+            "911c8c2635a739e2-p15-s1345-e1516-2018a7f06fbe",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea",
+            "911c8c2635a739e2-p5-s0-e482-178e3f1f6241"
+          ],
+          "metrics": {
+            "ndcg_at_k": 1.0,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p6-s256-e545-4d41c155b0fc",
+            "911c8c2635a739e2-p6-s0-e255-94b8de56f556",
+            "911c8c2635a739e2-p15-s1345-e1516-2018a7f06fbe",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p5-s1263-e1438-2c7698ef016f",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231"
+          ],
+          "metrics": {
+            "ndcg_at_k": 1.0,
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p5-s0-e482-178e3f1f6241",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p6-s256-e545-4d41c155b0fc",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p6-s0-e255-94b8de56f556",
+            "911c8c2635a739e2-p15-s1345-e1516-2018a7f06fbe",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p5-s0-e482-178e3f1f6241",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.6352023920551748,
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5
+          },
+          "error": null
+        }
+      },
+      "paired_deltas": {
+        "candidate_hybrid_minus_dense_recall": 0.0,
+        "reranked_minus_hybrid_rr": 0.5,
+        "reranked_minus_hybrid_ndcg": 0.3647976079448252
+      }
+    },
+    {
+      "query_id": "fmla-faq-02",
+      "answerable": true,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1307-e1538-eae1e08afb55",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p7-s0-e274-527d7f717fa6",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.5219754700663726,
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1307-e1538-eae1e08afb55",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.2961578218449057,
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.3333333333333333
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1307-e1538-eae1e08afb55",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.7125629647347017,
+            "precision_at_k": 0.6,
+            "recall_at_k": 0.75,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1307-e1538-eae1e08afb55",
+            "911c8c2635a739e2-p7-s0-e274-527d7f717fa6",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p2-s622-e938-899e54f97e5e",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.7389922427196742,
+            "precision_at_k": 0.8,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1307-e1538-eae1e08afb55",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p7-s0-e274-527d7f717fa6",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5",
+            "911c8c2635a739e2-p2-s622-e938-899e54f97e5e",
+            "911c8c2635a739e2-p2-s509-e621-1ba2a4357935",
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p7-s454-e762-1b0febd6a5e4"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.7678452648504193,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1307-e1538-eae1e08afb55",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.2961578218449057,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.3333333333333333
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1307-e1538-eae1e08afb55",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p7-s0-e274-527d7f717fa6",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p2-s622-e938-899e54f97e5e"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.7735963013139411,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "paired_deltas": {
+        "candidate_hybrid_minus_dense_recall": 0.0,
+        "reranked_minus_hybrid_rr": 0.0,
+        "reranked_minus_hybrid_ndcg": 0.02642927798497252
+      }
+    },
+    {
+      "query_id": "fmla-faq-03",
+      "answerable": true,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p0-s0-e113-3cd97fc2b2dc",
+            "911c8c2635a739e2-p2-s509-e621-1ba2a4357935",
+            "911c8c2635a739e2-p9-s1791-e1889-3dc97ecdd4a5",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p15-s0-e214-9709d429d511"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p5-s995-e1262-829dce9f7e4d"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p0-s0-e113-3cd97fc2b2dc",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p2-s509-e621-1ba2a4357935",
+            "911c8c2635a739e2-p3-s235-e537-d50eee442a1d"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p0-s0-e113-3cd97fc2b2dc",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p15-s0-e214-9709d429d511",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p0-s0-e113-3cd97fc2b2dc",
+            "911c8c2635a739e2-p2-s509-e621-1ba2a4357935",
+            "911c8c2635a739e2-p9-s1791-e1889-3dc97ecdd4a5",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p15-s0-e214-9709d429d511",
+            "911c8c2635a739e2-p2-s622-e938-899e54f97e5e",
+            "911c8c2635a739e2-p10-s245-e414-b0bf68ac22bc",
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p12-s0-e378-16856721115d",
+            "911c8c2635a739e2-p7-s275-e453-b85b1275ddbb"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.26631384170373146,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.6666666666666666,
+            "reciprocal_rank": 0.16666666666666666
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p5-s995-e1262-829dce9f7e4d"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p0-s0-e113-3cd97fc2b2dc",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p2-s509-e621-1ba2a4357935",
+            "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+            "911c8c2635a739e2-p9-s1791-e1889-3dc97ecdd4a5",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p15-s0-e214-9709d429d511",
+            "911c8c2635a739e2-p5-s995-e1262-829dce9f7e4d"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        }
+      },
+      "paired_deltas": {
+        "candidate_hybrid_minus_dense_recall": -0.6666666666666666,
+        "reranked_minus_hybrid_rr": 0.0,
+        "reranked_minus_hybrid_ndcg": 0.0
+      }
+    },
+    {
+      "query_id": "fmla-faq-04",
+      "answerable": true,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+            "911c8c2635a739e2-p15-s0-e214-9709d429d511",
+            "911c8c2635a739e2-p7-s454-e762-1b0febd6a5e4"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.5885571326708986,
+            "precision_at_k": 0.8,
+            "recall_at_k": 0.6666666666666666,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p16-s626-e1135-8574e789d5de",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p8-s262-e452-89061d8a302b"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109",
+            "911c8c2635a739e2-p16-s626-e1135-8574e789d5de",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.23953798936071483,
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.3333333333333333,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p15-s0-e214-9709d429d511",
+            "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49",
+            "911c8c2635a739e2-p7-s454-e762-1b0febd6a5e4",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+            "911c8c2635a739e2-p8-s262-e452-89061d8a302b"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.7878831830217166,
+            "precision_at_k": 0.8,
+            "recall_at_k": 0.6666666666666666,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+            "911c8c2635a739e2-p15-s0-e214-9709d429d511",
+            "911c8c2635a739e2-p7-s454-e762-1b0febd6a5e4",
+            "911c8c2635a739e2-p2-s509-e621-1ba2a4357935",
+            "911c8c2635a739e2-p9-s197-e493-30e17e73ca96",
+            "911c8c2635a739e2-p12-s379-e616-afa8ccf94353",
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p7-s275-e453-b85b1275ddbb"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.5767295055730222,
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6666666666666666,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p16-s626-e1135-8574e789d5de",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p8-s262-e452-89061d8a302b"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.0,
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p15-s215-e725-8e2bd7cd4f49",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109",
+            "911c8c2635a739e2-p16-s626-e1135-8574e789d5de",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p15-s0-e214-9709d429d511",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p7-s454-e762-1b0febd6a5e4",
+            "911c8c2635a739e2-p8-s262-e452-89061d8a302b"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.48524425528313914,
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6666666666666666,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "paired_deltas": {
+        "candidate_hybrid_minus_dense_recall": 0.0,
+        "reranked_minus_hybrid_rr": 0.0,
+        "reranked_minus_hybrid_ndcg": 0.5483451936610018
+      }
+    },
+    {
+      "query_id": "fmla-faq-05",
+      "answerable": true,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5",
+            "911c8c2635a739e2-p7-s0-e274-527d7f717fa6",
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p7-s763-e878-2856dc296bac"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.3950679673211227,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.25
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1726-e1976-da34a325fa18",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.9173194127129571,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.9173194127129571,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p7-s0-e274-527d7f717fa6",
+            "911c8c2635a739e2-p7-s763-e878-2856dc296bac",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p7-s1726-e1976-da34a325fa18"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.9173194127129571,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5",
+            "911c8c2635a739e2-p7-s0-e274-527d7f717fa6",
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p7-s763-e878-2856dc296bac",
+            "911c8c2635a739e2-p7-s1307-e1538-eae1e08afb55",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p11-s0-e348-59067b3faa85",
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p9-s197-e493-30e17e73ca96"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.3950679673211227,
+            "precision_at_k": 0.1,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.25
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1726-e1976-da34a325fa18",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.9173194127129571,
+            "precision_at_k": 0.1,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p7-s879-e1110-b934e918f5f5",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s0-e274-527d7f717fa6",
+            "911c8c2635a739e2-p7-s1726-e1976-da34a325fa18",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p7-s763-e878-2856dc296bac",
+            "911c8c2635a739e2-p7-s1307-e1538-eae1e08afb55"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.9173194127129571,
+            "precision_at_k": 0.1,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "paired_deltas": {
+        "candidate_hybrid_minus_dense_recall": 0.0,
+        "reranked_minus_hybrid_rr": 0.0,
+        "reranked_minus_hybrid_ndcg": 0.0
+      }
+    },
+    {
+      "query_id": "fmla-faq-06",
+      "answerable": true,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p8-s262-e452-89061d8a302b",
+            "911c8c2635a739e2-p11-s0-e348-59067b3faa85",
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.95583058934618,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p9-s1283-e1790-c21315dc055c"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.3935773014954859,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.3333333333333333
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p8-s262-e452-89061d8a302b"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.9176601606601069,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p8-s262-e452-89061d8a302b",
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p11-s0-e348-59067b3faa85",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf"
+          ],
+          "metrics": {
+            "ndcg_at_k": 1.0,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p8-s262-e452-89061d8a302b",
+            "911c8c2635a739e2-p11-s0-e348-59067b3faa85",
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p9-s1791-e1889-3dc97ecdd4a5",
+            "911c8c2635a739e2-p9-s197-e493-30e17e73ca96",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.95583058934618,
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p9-s1283-e1790-c21315dc055c"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.3935773014954859,
+            "precision_at_k": 0.1,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.3333333333333333
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p8-s262-e452-89061d8a302b",
+            "911c8c2635a739e2-p11-s0-e348-59067b3faa85",
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p9-s1283-e1790-c21315dc055c",
+            "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.9176601606601069,
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "paired_deltas": {
+        "candidate_hybrid_minus_dense_recall": 0.0,
+        "reranked_minus_hybrid_rr": 0.0,
+        "reranked_minus_hybrid_ndcg": 0.08233983933989308
+      }
+    },
+    {
+      "query_id": "fmla-faq-07",
+      "answerable": true,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a",
+            "911c8c2635a739e2-p12-s379-e616-afa8ccf94353",
+            "911c8c2635a739e2-p9-s197-e493-30e17e73ca96",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.4966392596877323,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.5
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p10-s0-e244-03f01ebd6016",
+            "911c8c2635a739e2-p8-s946-e1182-4794a3f191fb",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.16867598635520825,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.3333333333333333
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a",
+            "911c8c2635a739e2-p12-s379-e616-afa8ccf94353",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p10-s0-e244-03f01ebd6016"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.5240828591646209,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.3333333333333333
+          },
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a",
+            "911c8c2635a739e2-p10-s0-e244-03f01ebd6016",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p12-s379-e616-afa8ccf94353",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.5518544320968081,
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5
+          },
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a",
+            "911c8c2635a739e2-p12-s379-e616-afa8ccf94353",
+            "911c8c2635a739e2-p9-s197-e493-30e17e73ca96",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p10-s245-e414-b0bf68ac22bc",
+            "911c8c2635a739e2-p8-s453-e759-72e53bd93b7a",
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p11-s0-e348-59067b3faa85"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.4966392596877323,
+            "precision_at_k": 0.1,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.5
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p10-s0-e244-03f01ebd6016",
+            "911c8c2635a739e2-p8-s946-e1182-4794a3f191fb",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.16867598635520825,
+            "precision_at_k": 0.1,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.3333333333333333
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a",
+            "911c8c2635a739e2-p12-s379-e616-afa8ccf94353",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p10-s0-e244-03f01ebd6016",
+            "911c8c2635a739e2-p9-s197-e493-30e17e73ca96",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p8-s946-e1182-4794a3f191fb",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.5240828591646209,
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.3333333333333333
+          },
+          "error": null
+        }
+      },
+      "paired_deltas": {
+        "candidate_hybrid_minus_dense_recall": 0.5,
+        "reranked_minus_hybrid_rr": 0.16666666666666669,
+        "reranked_minus_hybrid_ndcg": 0.027771572932187127
+      }
+    },
+    {
+      "query_id": "fmla-faq-08",
+      "answerable": true,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a",
+            "911c8c2635a739e2-p9-s801-e1084-f8431fd109b5",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.6879324773090777,
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.4,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.2661286100348293,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.2,
+            "reciprocal_rank": 0.5
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.6327058009113725,
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.4,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.6879324773090777,
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.4,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a",
+            "911c8c2635a739e2-p9-s801-e1084-f8431fd109b5",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p12-s379-e616-afa8ccf94353",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p5-s1439-e1592-535c4d65c906",
+            "911c8c2635a739e2-p8-s0-e261-72970c56b295",
+            "911c8c2635a739e2-p15-s726-e942-fc351e613231"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.6879324773090777,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.4,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.2661286100348293,
+            "precision_at_k": 0.1,
+            "recall_at_k": 0.2,
+            "reciprocal_rank": 0.5
+          },
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p7-s1977-e2181-aab6fb738abf",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1539-e1725-5e40315e1a44",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p9-s494-e800-8f64792c203a",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p9-s801-e1084-f8431fd109b5",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea",
+            "911c8c2635a739e2-p12-s379-e616-afa8ccf94353"
+          ],
+          "metrics": {
+            "ndcg_at_k": 0.6327058009113725,
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.4,
+            "reciprocal_rank": 1.0
+          },
+          "error": null
+        }
+      },
+      "paired_deltas": {
+        "candidate_hybrid_minus_dense_recall": 0.0,
+        "reranked_minus_hybrid_rr": 0.0,
+        "reranked_minus_hybrid_ndcg": 0.05522667639770518
+      }
+    },
+    {
+      "query_id": "fmla-faq-09",
+      "answerable": false,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p3-s1317-e1503-be819fffa919",
+            "911c8c2635a739e2-p11-s349-e850-7723b25d1788",
+            "911c8c2635a739e2-p2-s622-e938-899e54f97e5e",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p2-s939-e1009-4fe32935225d",
+            "911c8c2635a739e2-p6-s546-e763-ea13b33a2110",
+            "911c8c2635a739e2-p11-s851-e1154-79d26a1cdc4a",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p2-s939-e1009-4fe32935225d",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p3-s1317-e1503-be819fffa919"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p2-s939-e1009-4fe32935225d",
+            "911c8c2635a739e2-p11-s851-e1154-79d26a1cdc4a",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p2-s622-e938-899e54f97e5e",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": null,
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p3-s1317-e1503-be819fffa919",
+            "911c8c2635a739e2-p11-s349-e850-7723b25d1788",
+            "911c8c2635a739e2-p2-s622-e938-899e54f97e5e",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p2-s939-e1009-4fe32935225d",
+            "911c8c2635a739e2-p6-s1392-e1702-5196e77b9931",
+            "911c8c2635a739e2-p8-s1183-e1318-4ee40f154b84",
+            "911c8c2635a739e2-p12-s379-e616-afa8ccf94353",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p2-s939-e1009-4fe32935225d",
+            "911c8c2635a739e2-p6-s546-e763-ea13b33a2110",
+            "911c8c2635a739e2-p11-s851-e1154-79d26a1cdc4a",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p2-s939-e1009-4fe32935225d",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p2-s0-e508-8b0ddd673217",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p3-s1317-e1503-be819fffa919",
+            "911c8c2635a739e2-p11-s349-e850-7723b25d1788",
+            "911c8c2635a739e2-p6-s546-e763-ea13b33a2110",
+            "911c8c2635a739e2-p11-s851-e1154-79d26a1cdc4a",
+            "911c8c2635a739e2-p2-s622-e938-899e54f97e5e",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "query_id": "fmla-faq-10",
+      "answerable": false,
+      "final": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p12-s0-e378-16856721115d",
+            "911c8c2635a739e2-p6-s0-e255-94b8de56f556",
+            "911c8c2635a739e2-p10-s245-e414-b0bf68ac22bc",
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p6-s1703-e1926-92c6ddaf5c2b",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109",
+            "911c8c2635a739e2-p6-s1392-e1702-5196e77b9931",
+            "911c8c2635a739e2-p5-s483-e994-ed7dbea8322b"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p6-s1703-e1926-92c6ddaf5c2b",
+            "911c8c2635a739e2-p12-s0-e378-16856721115d",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "hybrid_rerank": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p6-s1392-e1702-5196e77b9931",
+            "911c8c2635a739e2-p5-s483-e994-ed7dbea8322b",
+            "911c8c2635a739e2-p6-s1703-e1926-92c6ddaf5c2b",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p10-s245-e414-b0bf68ac22bc"
+          ],
+          "metrics": null,
+          "error": null
+        }
+      },
+      "candidates": {
+        "dense": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p12-s0-e378-16856721115d",
+            "911c8c2635a739e2-p6-s0-e255-94b8de56f556",
+            "911c8c2635a739e2-p10-s245-e414-b0bf68ac22bc",
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p15-s0-e214-9709d429d511",
+            "911c8c2635a739e2-p5-s1263-e1438-2c7698ef016f",
+            "911c8c2635a739e2-p9-s1791-e1889-3dc97ecdd4a5",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p14-s512-e726-8179cd46a3ca"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "keyword": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p6-s1703-e1926-92c6ddaf5c2b",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109",
+            "911c8c2635a739e2-p6-s1392-e1702-5196e77b9931",
+            "911c8c2635a739e2-p5-s483-e994-ed7dbea8322b"
+          ],
+          "metrics": null,
+          "error": null
+        },
+        "hybrid": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p6-s1703-e1926-92c6ddaf5c2b",
+            "911c8c2635a739e2-p12-s0-e378-16856721115d",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109",
+            "911c8c2635a739e2-p6-s0-e255-94b8de56f556",
+            "911c8c2635a739e2-p10-s245-e414-b0bf68ac22bc",
+            "911c8c2635a739e2-p6-s1392-e1702-5196e77b9931",
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p5-s483-e994-ed7dbea8322b"
+          ],
+          "metrics": null,
+          "error": null
+        }
+      }
+    }
+  ]
+}

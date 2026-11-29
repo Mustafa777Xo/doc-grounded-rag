@@ -1,0 +1,704 @@
+{
+  "split": "dev",
+  "query_count": 7,
+  "index_sha256": "010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5",
+  "dataset_queries_sha256": "e2e26256fa6d7d8c99d8e7ca85ec5ed99e92570cd73f5f33bb8989c6d9148961",
+  "configuration_sha256": "b2a5c6c2ed761ec07a620fbee75c638070f12e97d4481952c20e3b1f5b16cb2e",
+  "ranking_and_metrics_sha256": "c87a57b1afde9f95a25bc20bb3e8938503f969f5deb749d57946a48a2fe8a359",
+  "all_rankings_and_metrics_equal_reference": true,
+  "budget_ms": 400,
+  "environment": {
+    "python": "3.12.13",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "doc-grounded-rag": "0.1.0",
+      "sentence-transformers": "5.6.0",
+      "transformers": "4.57.6",
+      "torch": "2.7.1",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "bm25s": "0.3.10",
+      "pydantic": "2.14.1"
+    },
+    "rag_source_sha256": "9ebd7dbd7b6158784ce6057be05dd831c829a735aa4f6b7185339c3a7efb98a5"
+  },
+  "raw_directory": "data/eval/fmla-v2/isolated-latency",
+  "quiet_start_threshold_percent": 15,
+  "quiet_start_five_second_samples": [
+    71.7,
+    72.8,
+    70.7,
+    67.8,
+    67.9,
+    79.6,
+    82.8,
+    77.5,
+    69.6,
+    73.8,
+    67.9,
+    61.4
+  ],
+  "trials": [
+    {
+      "name": "baseline-1",
+      "threads": 10,
+      "interop_threads": 10,
+      "cpu_percent_before_start": [
+        81.4,
+        82.3,
+        76.1
+      ],
+      "first_dense_in_fresh_process_ms": 19923.21,
+      "first_reranked_ms": 505.24,
+      "later_reranked_median_ms": 223.7,
+      "reranked_p95_ms": 431.91,
+      "queries": [
+        {
+          "query_id": "fmla-dev-01",
+          "latency_ms": 505.24,
+          "stage_ms": {
+            "normalization": 0.09,
+            "index": 0.02,
+            "dense": 119.22,
+            "keyword": 5.52,
+            "fusion": 0.2,
+            "reranking": 379.78
+          },
+          "load_ms": {
+            "dense": 85.56,
+            "reranking": 191.41
+          }
+        },
+        {
+          "query_id": "fmla-dev-02",
+          "latency_ms": 260.8,
+          "stage_ms": {
+            "normalization": 0.06,
+            "index": 0.02,
+            "dense": 30.86,
+            "keyword": 6.63,
+            "fusion": 0.17,
+            "reranking": 222.69
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-03",
+          "latency_ms": 205.61,
+          "stage_ms": {
+            "normalization": 0.04,
+            "index": 0.01,
+            "dense": 24.02,
+            "keyword": 4.73,
+            "fusion": 0.35,
+            "reranking": 176.08
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-04",
+          "latency_ms": 165.19,
+          "stage_ms": {
+            "normalization": 0.03,
+            "index": 0.01,
+            "dense": 19.85,
+            "keyword": 5.95,
+            "fusion": 0.17,
+            "reranking": 138.92
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-05",
+          "latency_ms": 242.2,
+          "stage_ms": {
+            "normalization": 0.03,
+            "index": 0.01,
+            "dense": 20.73,
+            "keyword": 8.12,
+            "fusion": 0.21,
+            "reranking": 212.78
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-06",
+          "latency_ms": 207.45,
+          "stage_ms": {
+            "normalization": 0.04,
+            "index": 0.01,
+            "dense": 23.48,
+            "keyword": 5.17,
+            "fusion": 0.19,
+            "reranking": 178.24
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-07",
+          "latency_ms": 239.95,
+          "stage_ms": {
+            "normalization": 0.05,
+            "index": 0.02,
+            "dense": 25.59,
+            "keyword": 9.1,
+            "fusion": 0.28,
+            "reranking": 204.54
+          },
+          "load_ms": {}
+        }
+      ]
+    },
+    {
+      "name": "baseline-2",
+      "threads": 10,
+      "interop_threads": 10,
+      "cpu_percent_before_start": [
+        81.4,
+        73.4,
+        73.5
+      ],
+      "first_dense_in_fresh_process_ms": 15393.98,
+      "first_reranked_ms": 460.71,
+      "later_reranked_median_ms": 249.89,
+      "reranked_p95_ms": 406.0,
+      "queries": [
+        {
+          "query_id": "fmla-dev-01",
+          "latency_ms": 460.71,
+          "stage_ms": {
+            "normalization": 0.07,
+            "index": 0.03,
+            "dense": 125.88,
+            "keyword": 5.48,
+            "fusion": 0.19,
+            "reranking": 328.68
+          },
+          "load_ms": {
+            "dense": 95.23,
+            "reranking": 154.72
+          }
+        },
+        {
+          "query_id": "fmla-dev-02",
+          "latency_ms": 236.12,
+          "stage_ms": {
+            "normalization": 0.04,
+            "index": 0.01,
+            "dense": 19.87,
+            "keyword": 4.66,
+            "fusion": 0.21,
+            "reranking": 210.98
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-03",
+          "latency_ms": 235.86,
+          "stage_ms": {
+            "normalization": 0.06,
+            "index": 0.02,
+            "dense": 34.13,
+            "keyword": 6.84,
+            "fusion": 0.19,
+            "reranking": 194.19
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-04",
+          "latency_ms": 214.7,
+          "stage_ms": {
+            "normalization": 0.07,
+            "index": 0.03,
+            "dense": 34.38,
+            "keyword": 5.44,
+            "fusion": 0.17,
+            "reranking": 174.18
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-05",
+          "latency_ms": 271.06,
+          "stage_ms": {
+            "normalization": 0.06,
+            "index": 0.03,
+            "dense": 33.95,
+            "keyword": 5.56,
+            "fusion": 0.29,
+            "reranking": 230.6
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-06",
+          "latency_ms": 278.33,
+          "stage_ms": {
+            "normalization": 0.07,
+            "index": 0.03,
+            "dense": 42.14,
+            "keyword": 6.87,
+            "fusion": 0.18,
+            "reranking": 228.59
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-07",
+          "latency_ms": 263.66,
+          "stage_ms": {
+            "normalization": 0.07,
+            "index": 0.03,
+            "dense": 28.85,
+            "keyword": 8.46,
+            "fusion": 0.31,
+            "reranking": 225.39
+          },
+          "load_ms": {}
+        }
+      ]
+    },
+    {
+      "name": "baseline-3",
+      "threads": 10,
+      "interop_threads": 10,
+      "cpu_percent_before_start": [
+        82,
+        77.4,
+        69.3
+      ],
+      "first_dense_in_fresh_process_ms": 16249.08,
+      "first_reranked_ms": 525.7,
+      "later_reranked_median_ms": 261.5,
+      "reranked_p95_ms": 454.57,
+      "queries": [
+        {
+          "query_id": "fmla-dev-01",
+          "latency_ms": 525.7,
+          "stage_ms": {
+            "normalization": 0.14,
+            "index": 0.04,
+            "dense": 143.88,
+            "keyword": 10.3,
+            "fusion": 0.35,
+            "reranking": 370.23
+          },
+          "load_ms": {
+            "dense": 109.29,
+            "reranking": 160.24
+          }
+        },
+        {
+          "query_id": "fmla-dev-02",
+          "latency_ms": 271.28,
+          "stage_ms": {
+            "normalization": 0.08,
+            "index": 0.04,
+            "dense": 29.31,
+            "keyword": 5.95,
+            "fusion": 0.27,
+            "reranking": 235.2
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-03",
+          "latency_ms": 233.02,
+          "stage_ms": {
+            "normalization": 0.06,
+            "index": 0.02,
+            "dense": 26.89,
+            "keyword": 6.48,
+            "fusion": 0.24,
+            "reranking": 198.96
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-04",
+          "latency_ms": 197.38,
+          "stage_ms": {
+            "normalization": 0.05,
+            "index": 0.02,
+            "dense": 26.16,
+            "keyword": 5.58,
+            "fusion": 0.19,
+            "reranking": 165.05
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-05",
+          "latency_ms": 251.72,
+          "stage_ms": {
+            "normalization": 0.04,
+            "index": 0.01,
+            "dense": 22.5,
+            "keyword": 7.75,
+            "fusion": 0.23,
+            "reranking": 220.67
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-06",
+          "latency_ms": 272.64,
+          "stage_ms": {
+            "normalization": 0.04,
+            "index": 0.02,
+            "dense": 37.93,
+            "keyword": 10.97,
+            "fusion": 0.46,
+            "reranking": 222.58
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-07",
+          "latency_ms": 288.6,
+          "stage_ms": {
+            "normalization": 0.07,
+            "index": 0.02,
+            "dense": 23.62,
+            "keyword": 6.81,
+            "fusion": 0.23,
+            "reranking": 257.46
+          },
+          "load_ms": {}
+        }
+      ]
+    },
+    {
+      "name": "four-1",
+      "threads": 4,
+      "interop_threads": 10,
+      "cpu_percent_before_start": [
+        65.6,
+        61.2,
+        56
+      ],
+      "first_dense_in_fresh_process_ms": 17453.16,
+      "first_reranked_ms": 457.12,
+      "later_reranked_median_ms": 317.5,
+      "reranked_p95_ms": 423.0,
+      "queries": [
+        {
+          "query_id": "fmla-dev-01",
+          "latency_ms": 457.12,
+          "stage_ms": {
+            "normalization": 0.09,
+            "index": 0.02,
+            "dense": 101.93,
+            "keyword": 4.38,
+            "fusion": 0.17,
+            "reranking": 350.12
+          },
+          "load_ms": {
+            "dense": 73.27,
+            "reranking": 123.97
+          }
+        },
+        {
+          "query_id": "fmla-dev-02",
+          "latency_ms": 333.66,
+          "stage_ms": {
+            "normalization": 0.05,
+            "index": 0.02,
+            "dense": 27.86,
+            "keyword": 5.17,
+            "fusion": 0.25,
+            "reranking": 299.99
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-03",
+          "latency_ms": 294.19,
+          "stage_ms": {
+            "normalization": 0.03,
+            "index": 0.01,
+            "dense": 19.67,
+            "keyword": 6.55,
+            "fusion": 0.17,
+            "reranking": 267.21
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-04",
+          "latency_ms": 255.08,
+          "stage_ms": {
+            "normalization": 0.04,
+            "index": 0.01,
+            "dense": 20.73,
+            "keyword": 5.88,
+            "fusion": 0.57,
+            "reranking": 227.46
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-05",
+          "latency_ms": 336.49,
+          "stage_ms": {
+            "normalization": 0.03,
+            "index": 0.01,
+            "dense": 22.9,
+            "keyword": 4.93,
+            "fusion": 0.21,
+            "reranking": 308.12
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-06",
+          "latency_ms": 301.33,
+          "stage_ms": {
+            "normalization": 0.03,
+            "index": 0.01,
+            "dense": 20.52,
+            "keyword": 4.92,
+            "fusion": 0.17,
+            "reranking": 275.22
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-07",
+          "latency_ms": 343.38,
+          "stage_ms": {
+            "normalization": 0.07,
+            "index": 0.03,
+            "dense": 25.94,
+            "keyword": 5.19,
+            "fusion": 0.18,
+            "reranking": 311.59
+          },
+          "load_ms": {}
+        }
+      ]
+    },
+    {
+      "name": "four-2",
+      "threads": 4,
+      "interop_threads": 10,
+      "cpu_percent_before_start": [
+        85.5,
+        77.9,
+        69.2
+      ],
+      "first_dense_in_fresh_process_ms": 15547.62,
+      "first_reranked_ms": 566.12,
+      "later_reranked_median_ms": 328.73,
+      "reranked_p95_ms": 522.26,
+      "queries": [
+        {
+          "query_id": "fmla-dev-01",
+          "latency_ms": 566.12,
+          "stage_ms": {
+            "normalization": 0.11,
+            "index": 0.02,
+            "dense": 124.54,
+            "keyword": 9.97,
+            "fusion": 0.19,
+            "reranking": 430.81
+          },
+          "load_ms": {
+            "dense": 88.86,
+            "reranking": 182.96
+          }
+        },
+        {
+          "query_id": "fmla-dev-02",
+          "latency_ms": 282.44,
+          "stage_ms": {
+            "normalization": 0.13,
+            "index": 0.02,
+            "dense": 21.85,
+            "keyword": 5.33,
+            "fusion": 0.19,
+            "reranking": 254.6
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-03",
+          "latency_ms": 265.78,
+          "stage_ms": {
+            "normalization": 0.04,
+            "index": 0.01,
+            "dense": 18.63,
+            "keyword": 4.68,
+            "fusion": 0.18,
+            "reranking": 241.94
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-04",
+          "latency_ms": 235.42,
+          "stage_ms": {
+            "normalization": 0.04,
+            "index": 0.01,
+            "dense": 23.67,
+            "keyword": 4.76,
+            "fusion": 0.19,
+            "reranking": 206.36
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-05",
+          "latency_ms": 375.02,
+          "stage_ms": {
+            "normalization": 0.04,
+            "index": 0.01,
+            "dense": 23.67,
+            "keyword": 7.15,
+            "fusion": 0.31,
+            "reranking": 343.4
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-06",
+          "latency_ms": 388.36,
+          "stage_ms": {
+            "normalization": 0.08,
+            "index": 0.06,
+            "dense": 32.63,
+            "keyword": 14.24,
+            "fusion": 0.28,
+            "reranking": 340.41
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-07",
+          "latency_ms": 419.92,
+          "stage_ms": {
+            "normalization": 0.09,
+            "index": 0.04,
+            "dense": 32.29,
+            "keyword": 12.83,
+            "fusion": 0.49,
+            "reranking": 373.59
+          },
+          "load_ms": {}
+        }
+      ]
+    },
+    {
+      "name": "four-3",
+      "threads": 4,
+      "interop_threads": 10,
+      "cpu_percent_before_start": [
+        74.5,
+        84.9,
+        77.9
+      ],
+      "first_dense_in_fresh_process_ms": 16855.01,
+      "first_reranked_ms": 790.14,
+      "later_reranked_median_ms": 419.06,
+      "reranked_p95_ms": 688.36,
+      "queries": [
+        {
+          "query_id": "fmla-dev-01",
+          "latency_ms": 790.14,
+          "stage_ms": {
+            "normalization": 0.06,
+            "index": 0.02,
+            "dense": 169.55,
+            "keyword": 9.71,
+            "fusion": 0.37,
+            "reranking": 609.73
+          },
+          "load_ms": {
+            "dense": 123.85,
+            "reranking": 268.59
+          }
+        },
+        {
+          "query_id": "fmla-dev-02",
+          "latency_ms": 450.89,
+          "stage_ms": {
+            "normalization": 0.1,
+            "index": 0.02,
+            "dense": 36.08,
+            "keyword": 12.11,
+            "fusion": 0.4,
+            "reranking": 401.56
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-03",
+          "latency_ms": 401.99,
+          "stage_ms": {
+            "normalization": 0.08,
+            "index": 0.04,
+            "dense": 35.17,
+            "keyword": 12.67,
+            "fusion": 0.5,
+            "reranking": 352.95
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-04",
+          "latency_ms": 349.5,
+          "stage_ms": {
+            "normalization": 0.06,
+            "index": 0.02,
+            "dense": 33.79,
+            "keyword": 7.24,
+            "fusion": 0.31,
+            "reranking": 307.62
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-05",
+          "latency_ms": 450.66,
+          "stage_ms": {
+            "normalization": 0.07,
+            "index": 0.02,
+            "dense": 34.53,
+            "keyword": 10.74,
+            "fusion": 0.53,
+            "reranking": 404.1
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-06",
+          "latency_ms": 398.54,
+          "stage_ms": {
+            "normalization": 0.07,
+            "index": 0.02,
+            "dense": 33.35,
+            "keyword": 12.42,
+            "fusion": 0.33,
+            "reranking": 351.82
+          },
+          "load_ms": {}
+        },
+        {
+          "query_id": "fmla-dev-07",
+          "latency_ms": 436.12,
+          "stage_ms": {
+            "normalization": 0.08,
+            "index": 0.04,
+            "dense": 39.54,
+            "keyword": 15.05,
+            "fusion": 0.56,
+            "reranking": 380.38
+          },
+          "load_ms": {}
+        }
+      ]
+    }
+  ]
+}

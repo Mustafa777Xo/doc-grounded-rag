@@ -252,8 +252,20 @@ incremented.
 
 Build or re-sync the local vector index from Sprint 1 chunk artifacts:
 
+Prefetch the revision-pinned model once while network access is available:
+
 ```sh
-make embed-index CHUNKS=data/processed/chunks/chunks.jsonl INDEX=data/index/vector_store.sqlite COLLECTION=default
+python scripts/benchmark_retrieval_stack.py prefetch
+```
+
+Normal indexing loads `sentence-transformers/all-MiniLM-L6-v2` on CPU from the
+Hugging Face cache only. It never downloads weights at runtime and does not fall
+back to hash embeddings. The cache is read from `HF_HOME` when set, otherwise
+from the default Hugging Face user cache. Model files must not be committed.
+
+```sh
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+  make embed-index CHUNKS=data/processed/chunks/chunks.jsonl INDEX=data/index/vector_store.sqlite COLLECTION=default
 ```
 
 The command loads and validates the JSONL chunk artifact, embeds only new or
@@ -276,18 +288,24 @@ Pipeline stages are `load_chunks` and `sync_index`.
 ## Semantic Read Smoke
 
 The minimal semantic reader embeds a query with the same provider family used for
-indexing, queries the vector store, and returns existing `RetrievalResult`
-contracts for Sprint 3 consumers.
+indexing, queries the vector store, and returns `RetrievalCandidate` contracts
+for Sprint 3 consumers.
 
 Reader behavior:
 
-- returns `retrieval_method` as `semantic`
+- embeds deterministic normalized query text rather than the original display
+  text
+- applies document ID, source filename, and page filters before top-k scoring
+- records `dense` as the retriever source and preserves vector similarity as
+  `dense_score`
 - uses vector similarity scores from the store
+- orders equal scores by `chunk_id`
 - reconstructs `Chunk` metadata from stored vector row metadata
 - preserves citation fields: `source_file`, `page`, `chunk_id`, and
   `chunk_index`
 - fails clearly for invalid limits, query embedding failures, or unavailable
   indexes
+- returns no candidates for an empty collection or filters with no matching rows
 
 ## Vector Index Row Example
 
@@ -326,8 +344,10 @@ Reader behavior:
 Rebuild or reindex vectors when any of these values change:
 
 - embedding model name
-- embedding model version
+- embedding model revision (`EMBEDDING_MODEL_REVISION`)
+- Sentence Transformers, Transformers, or PyTorch version
 - embedding dimension
+- pooling, L2-normalization, or model truncation policy
 - embedding schema version
 - vector index schema version
 - chunk schema version
@@ -351,6 +371,11 @@ Schema mismatches fail clearly during index bootstrap. They should not be worked
 around by appending vectors with a different dimension or model version into the
 same collection.
 
+To rebuild in place, remove the SQLite index only after preserving anything you
+need from it, then rerun `make embed-index`. To retain an old index, use a new
+`INDEX` path or `COLLECTION` name. Never mix hash and MiniLM vectors in one
+collection.
+
 ## Operational Limits And Troubleshooting
 
 Default embedding preparation limits:
@@ -371,5 +396,7 @@ Common failures:
   rejected to prevent duplicate vectors.
 - Missing or incompatible index schema: rebuild the index or use a new
   `COLLECTION`.
+- Missing cached model: run the explicit prefetch command once with network
+  access, then retry with the offline environment flags.
 - Query smoke failure from a missing index: run `make embed-index` before the
   reader smoke test.

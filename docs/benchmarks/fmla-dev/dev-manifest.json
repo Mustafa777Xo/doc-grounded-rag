@@ -1,0 +1,20 @@
+{
+  "schema_version": "evaluation_dataset.v1",
+  "dataset_id": "fmla-employee-guide.dev-review.v1",
+  "corpus_id": "dol-wh1506-2022-03",
+  "description": "Seven development questions for source review of the DOL FMLA employee guide (March 2022).",
+  "label_provenance": "Proposed from the PDF and development worksheet. Human review pending at export.",
+  "chunks_file": "chunks.jsonl",
+  "queries_file": "dev-queries.jsonl",
+  "chunking": {
+    "target_size": 512,
+    "overlap": 64,
+    "hard_max_size": 768
+  },
+  "corpus_sha256": "905af78911e86afc286af68b054b1c9a4c46ace8588181641ca5180626c0f508",
+  "queries_sha256": "cac2cc66a7ab860c487c1c6e68287483b260b05f8052f6819ded21e53fcaf661",
+  "split_counts": {
+    "dev": 7,
+    "test": 0
+  }
+}

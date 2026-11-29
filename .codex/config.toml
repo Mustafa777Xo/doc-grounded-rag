@@ -1,0 +1,7 @@
+# Project-scoped MCP configuration. Authentication is per user/device.
+# Open/trust this repository in Codex to load these entries.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+[mcp_servers.huggingface]
+url = "https://huggingface.co/mcp"
