@@ -1,0 +1,984 @@
+{
+  "protocol_commit": "272cdc0",
+  "budget_ms": 400,
+  "gates": {
+    "strict_gain_over_hybrid": true,
+    "preserve_current_recall": false,
+    "no_failures": true,
+    "repeat_p95_within_budget": false
+  },
+  "configuration_sha256": "b2a5c6c2ed761ec07a620fbee75c638070f12e97d4481952c20e3b1f5b16cb2e",
+  "configuration": {
+    "docs_dir": ".",
+    "chunk_size": 320,
+    "chunk_overlap": 0,
+    "chunk_hard_max": 512,
+    "chunk_output_path": "data\\processed\\chunks\\chunks.jsonl",
+    "chunk_write_mode": "overwrite",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_model_revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+    "embedding_batch_size": 32,
+    "embedding_max_chars": 4096,
+    "vector_index_path": "data\\eval\\fmla-v2\\retrieval.sqlite",
+    "vector_collection_name": "fmla-v2",
+    "dense_top_k": 10,
+    "keyword_top_k": 5,
+    "fusion_rrf_k": 60,
+    "rerank_candidate_count": 15,
+    "final_result_count": 5,
+    "reranker_batch_size": 16,
+    "reranker_query_aliases": {
+      "pays for": "is responsible for the cost of"
+    },
+    "reranker_max_sequence_length": 512,
+    "reranker_fallback_on_unavailable": false,
+    "reranker_model_revision": "c5ee24cb16019beea0893ab7796b1df96625c6b8",
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "log_level": "INFO",
+    "profile": "dev",
+    "split": "dev",
+    "k": 5,
+    "modes": [
+      "dense",
+      "keyword",
+      "hybrid",
+      "hybrid_rerank"
+    ]
+  },
+  "index": {
+    "schema": {
+      "collection_name": "fmla-v2",
+      "vector_index_schema_version": "vector_index.v1",
+      "embedding_schema_version": "embedding.v1",
+      "chunk_schema_version": "chunk.v1",
+      "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+      "model_version": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+      "dim": 384
+    },
+    "sha256": "010225370ae38bfb623b3c7f7d49238f76aa7366fe04bace0ce5a9545333d6c5"
+  },
+  "environment": {
+    "python": "3.12.13",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "doc-grounded-rag": "0.1.0",
+      "sentence-transformers": "5.6.0",
+      "transformers": "4.57.6",
+      "torch": "2.7.1",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "bm25s": "0.3.10",
+      "pydantic": "2.14.1"
+    },
+    "rag_source_sha256": "9ebd7dbd7b6158784ce6057be05dd831c829a735aa4f6b7185339c3a7efb98a5"
+  },
+  "dataset": {
+    "schema_version": "evaluation_dataset.v1",
+    "dataset_id": "fmla-employee-guide.dev-review.v2",
+    "corpus_id": "dol-wh1506-2022-03.sentence-v2",
+    "description": "Development replay with sentence boundaries, target 320, no overlap and hard maximum 512.",
+    "label_provenance": "Proposed v1 source excerpts mapped to the same PDF pages after rechunking. New passage boundaries await human review.",
+    "chunks_file": "chunks.jsonl",
+    "queries_file": "dev-queries.jsonl",
+    "corpus_sha256": "f22c4dc3fa1defb0e10627943ca1318082e519ffa17273b94d800791d30422b3",
+    "queries_sha256": "e2e26256fa6d7d8c99d8e7ca85ec5ed99e92570cd73f5f33bb8989c6d9148961",
+    "chunking": {
+      "target_size": 320,
+      "overlap": 0,
+      "hard_max_size": 512
+    },
+    "split_counts": {
+      "dev": 7,
+      "test": 0
+    }
+  },
+  "methods": {
+    "dense": {
+      "metrics": {
+        "precision_at_k": 0.3,
+        "recall_at_k": 0.9166666666666666,
+        "mrr": 0.8333333333333334,
+        "ndcg_at_k": 0.8102080387955223
+      },
+      "per_query": {
+        "fmla-dev-01": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p15-s1345-e1516-2018a7f06fbe",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.6240505200038379
+          }
+        },
+        "fmla-dev-02": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p9-s801-e1084-f8431fd109b5",
+            "911c8c2635a739e2-p15-s1345-e1516-2018a7f06fbe",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p13-s1730-e1893-32665624a109"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        "fmla-dev-03": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p3-s1504-e1704-1d01074b4fa8",
+            "911c8c2635a739e2-p7-s0-e274-527d7f717fa6"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        "fmla-dev-04": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p3-s1317-e1503-be819fffa919",
+            "911c8c2635a739e2-p3-s0-e234-55f2ae5071eb",
+            "911c8c2635a739e2-p15-s1079-e1344-e32805d4d9eb"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        "fmla-dev-05": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.8503449055347546
+          }
+        },
+        "fmla-dev-06": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p14-s512-e726-8179cd46a3ca",
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p0-s0-e113-3cd97fc2b2dc",
+            "911c8c2635a739e2-p13-s453-e961-5dcd0512f13c",
+            "911c8c2635a739e2-p10-s245-e414-b0bf68ac22bc"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.3868528072345416
+          }
+        },
+        "fmla-dev-07": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p13-s453-e961-5dcd0512f13c",
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a"
+          ],
+          "metrics": null
+        }
+      }
+    },
+    "keyword": {
+      "metrics": {
+        "precision_at_k": 0.20000000000000004,
+        "recall_at_k": 0.5833333333333334,
+        "mrr": 0.5833333333333334,
+        "ndcg_at_k": 0.5244399938986405
+      },
+      "per_query": {
+        "fmla-dev-01": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.9197207891481876
+          }
+        },
+        "fmla-dev-02": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea"
+          ],
+          "metrics": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_k": 0.0
+          }
+        },
+        "fmla-dev-03": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1504-e1704-1d01074b4fa8",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.6309297535714575
+          }
+        },
+        "fmla-dev-04": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+            "911c8c2635a739e2-p3-s1317-e1503-be819fffa919",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p3-s0-e234-55f2ae5071eb",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.9828422279067397
+          }
+        },
+        "fmla-dev-05": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p8-s760-e945-e118f0469caf"
+          ],
+          "metrics": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_k": 0.0
+          }
+        },
+        "fmla-dev-06": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p14-s512-e726-8179cd46a3ca",
+            "911c8c2635a739e2-p3-s0-e234-55f2ae5071eb",
+            "911c8c2635a739e2-p6-s1392-e1702-5196e77b9931",
+            "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.6131471927654584
+          }
+        },
+        "fmla-dev-07": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p11-s349-e850-7723b25d1788",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p9-s1283-e1790-c21315dc055c",
+            "911c8c2635a739e2-p15-s1345-e1516-2018a7f06fbe"
+          ],
+          "metrics": null
+        }
+      }
+    },
+    "hybrid": {
+      "metrics": {
+        "precision_at_k": 0.3,
+        "recall_at_k": 0.9166666666666666,
+        "mrr": 0.6944444444444445,
+        "ndcg_at_k": 0.7266762572074649
+      },
+      "per_query": {
+        "fmla-dev-01": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.8772153153380492
+          }
+        },
+        "fmla-dev-02": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p9-s801-e1084-f8431fd109b5"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg_at_k": 0.5
+          }
+        },
+        "fmla-dev-03": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p3-s1504-e1704-1d01074b4fa8",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p7-s2182-e2404-768c60022e3f"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        "fmla-dev-04": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+            "911c8c2635a739e2-p3-s1317-e1503-be819fffa919",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p3-s0-e234-55f2ae5071eb",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.9828422279067397
+          }
+        },
+        "fmla-dev-05": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg_at_k": 0.3065735963827292
+          }
+        },
+        "fmla-dev-06": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p14-s512-e726-8179cd46a3ca",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p0-s0-e113-3cd97fc2b2dc",
+            "911c8c2635a739e2-p3-s0-e234-55f2ae5071eb"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.6934264036172708
+          }
+        },
+        "fmla-dev-07": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p11-s349-e850-7723b25d1788",
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755"
+          ],
+          "metrics": null
+        }
+      }
+    },
+    "original": {
+      "metrics": {
+        "precision_at_k": 0.3333333333333333,
+        "recall_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9412135016701653
+      },
+      "per_query": {
+        "fmla-dev-01": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.8772153153380492
+          }
+        },
+        "fmla-dev-02": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        "fmla-dev-03": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p3-s1504-e1704-1d01074b4fa8",
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        "fmla-dev-04": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p3-s1317-e1503-be819fffa919",
+            "911c8c2635a739e2-p3-s0-e234-55f2ae5071eb",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        "fmla-dev-05": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.8503449055347546
+          }
+        },
+        "fmla-dev-06": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p14-s512-e726-8179cd46a3ca",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e",
+            "911c8c2635a739e2-p0-s0-e113-3cd97fc2b2dc"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.9197207891481876
+          }
+        },
+        "fmla-dev-07": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p11-s349-e850-7723b25d1788",
+            "911c8c2635a739e2-p14-s0-e511-a83efcb34e2e",
+            "911c8c2635a739e2-p13-s453-e961-5dcd0512f13c"
+          ],
+          "metrics": null
+        }
+      }
+    },
+    "mean": {
+      "metrics": {
+        "precision_at_k": 0.3,
+        "recall_at_k": 0.9166666666666666,
+        "mrr": 0.8333333333333334,
+        "ndcg_at_k": 0.8233894590161003
+      },
+      "per_query": {
+        "fmla-dev-01": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.8772153153380492
+          }
+        },
+        "fmla-dev-02": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s775-e1008-2b4f61a1b4a3",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0",
+            "911c8c2635a739e2-p9-s1085-e1282-755f533565ea",
+            "911c8c2635a739e2-p3-s538-e774-28bc46ecafbc",
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        "fmla-dev-03": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s1705-e2022-7be5d820b1b3",
+            "911c8c2635a739e2-p3-s1504-e1704-1d01074b4fa8",
+            "911c8c2635a739e2-p3-s1009-e1316-1e2e57ba0b87",
+            "911c8c2635a739e2-p7-s1111-e1306-437f0552295b",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        "fmla-dev-04": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p3-s235-e537-d50eee442a1d",
+            "911c8c2635a739e2-p3-s1317-e1503-be819fffa919",
+            "911c8c2635a739e2-p4-s0-e232-7af8d7a62fde",
+            "911c8c2635a739e2-p3-s0-e234-55f2ae5071eb",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_k": 0.9828422279067397
+          }
+        },
+        "fmla-dev-05": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p8-s1319-e1601-3032950345bf",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755",
+            "911c8c2635a739e2-p4-s233-e685-ec748c0d69b0"
+          ],
+          "metrics": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.38685280723454163
+          }
+        },
+        "fmla-dev-06": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p14-s512-e726-8179cd46a3ca",
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p0-s0-e113-3cd97fc2b2dc",
+            "911c8c2635a739e2-p13-s453-e961-5dcd0512f13c"
+          ],
+          "metrics": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_k": 0.6934264036172708
+          }
+        },
+        "fmla-dev-07": {
+          "ranked_ids": [
+            "911c8c2635a739e2-p13-s199-e452-83137c36fb86",
+            "911c8c2635a739e2-p11-s349-e850-7723b25d1788",
+            "911c8c2635a739e2-p13-s1418-e1729-5a8d9509c2b3",
+            "911c8c2635a739e2-p13-s962-e1417-248d58e6fa7a",
+            "911c8c2635a739e2-p13-s0-e198-88a7bdcfa755"
+          ],
+          "metrics": null
+        }
+      }
+    }
+  },
+  "trials": [
+    {
+      "ordering": "original",
+      "cpu_before_percent": 10.758,
+      "cpu_samples_percent": [
+        10.758
+      ],
+      "torch_threads": [
+        10,
+        10
+      ],
+      "timings": {
+        "dense": {
+          "latency_ms": {
+            "p50": 17.491200000222307,
+            "p95": 58259.41320999876,
+            "p99": 78219.64136199825
+          },
+          "per_query_ms": [
+            83209.698,
+            42.081,
+            13.555,
+            12.877,
+            17.491,
+            13.038,
+            23.283
+          ],
+          "failures": 0
+        },
+        "keyword": {
+          "latency_ms": {
+            "p50": 8.46780000210856,
+            "p95": 152.71088000154108,
+            "p99": 201.7427360016153
+          },
+          "per_query_ms": [
+            214.001,
+            7.082,
+            9.701,
+            8.468,
+            8.802,
+            5.758,
+            4.076
+          ],
+          "failures": 0
+        },
+        "hybrid": {
+          "latency_ms": {
+            "p50": 17.982199999096338,
+            "p95": 72.46757999891992,
+            "p99": 90.430955998745
+          },
+          "per_query_ms": [
+            94.922,
+            16.369,
+            17.826,
+            20.074,
+            17.982,
+            19.511,
+            15.566
+          ],
+          "failures": 0
+        },
+        "original": {
+          "latency_ms": {
+            "p50": 153.13869999954477,
+            "p95": 497.6894100014757,
+            "p99": 612.2570820017424
+          },
+          "per_query_ms": [
+            640.899,
+            146.822,
+            156.965,
+            135.985,
+            163.534,
+            149.561,
+            153.139
+          ],
+          "failures": 0
+        }
+      },
+      "raw_path": "data/eval/fmla-v2/mean-rank-dev/1-original.json",
+      "raw_sha256": "b2112186337a8d0047f3510594014c55d5bab759e0ee626351930f88540b16e7"
+    },
+    {
+      "ordering": "mean",
+      "cpu_before_percent": 13.742,
+      "cpu_samples_percent": [
+        39.402,
+        19.234,
+        13.742
+      ],
+      "torch_threads": [
+        10,
+        10
+      ],
+      "timings": {
+        "dense": {
+          "latency_ms": {
+            "p50": 18.3446000010008,
+            "p95": 6915.973710001701,
+            "p99": 9280.844262001478
+          },
+          "per_query_ms": [
+            9872.062,
+            18.345,
+            15.853,
+            15.132,
+            18.435,
+            18.412,
+            16.523
+          ],
+          "failures": 0
+        },
+        "keyword": {
+          "latency_ms": {
+            "p50": 3.40160000268952,
+            "p95": 168.63332000139036,
+            "p99": 224.4416240013378
+          },
+          "per_query_ms": [
+            238.394,
+            5.859,
+            3.402,
+            3.373,
+            3.318,
+            4.195,
+            3.354
+          ],
+          "failures": 0
+        },
+        "hybrid": {
+          "latency_ms": {
+            "p50": 24.138299999322044,
+            "p95": 65.5114700010017,
+            "p99": 77.87317400121535
+          },
+          "per_query_ms": [
+            80.964,
+            29.457,
+            19.028,
+            24.031,
+            27.147,
+            23.68,
+            24.138
+          ],
+          "failures": 0
+        },
+        "mean": {
+          "latency_ms": {
+            "p50": 246.6802999988431,
+            "p95": 481.6802700006517,
+            "p99": 545.0575740003841
+          },
+          "per_query_ms": [
+            560.902,
+            296.83,
+            246.68,
+            256.382,
+            192.394,
+            234.043,
+            191.411
+          ],
+          "failures": 0
+        }
+      },
+      "raw_path": "data/eval/fmla-v2/mean-rank-dev/2-mean.json",
+      "raw_sha256": "20739079599d2769aac6c57a3ba8f405bb9b6fab592ec8a51f31126eaf9b53b6"
+    },
+    {
+      "ordering": "mean",
+      "cpu_before_percent": 10.224,
+      "cpu_samples_percent": [
+        10.224
+      ],
+      "torch_threads": [
+        10,
+        10
+      ],
+      "timings": {
+        "dense": {
+          "latency_ms": {
+            "p50": 14.651900000899332,
+            "p95": 8034.738269999426,
+            "p99": 10784.040533998845
+          },
+          "per_query_ms": [
+            11471.366,
+            14.134,
+            14.222,
+            15.94,
+            14.652,
+            14.603,
+            15.053
+          ],
+          "failures": 0
+        },
+        "keyword": {
+          "latency_ms": {
+            "p50": 8.559899997635512,
+            "p95": 145.97130999754867,
+            "p99": 191.86178199743145
+          },
+          "per_query_ms": [
+            203.334,
+            12.124,
+            11.826,
+            8.56,
+            5.873,
+            3.438,
+            3.69
+          ],
+          "failures": 0
+        },
+        "hybrid": {
+          "latency_ms": {
+            "p50": 46.28549999688403,
+            "p95": 158.86889999819675,
+            "p99": 193.71209999808335
+          },
+          "per_query_ms": [
+            202.423,
+            46.285,
+            42.903,
+            53.078,
+            57.243,
+            34.467,
+            37.116
+          ],
+          "failures": 0
+        },
+        "mean": {
+          "latency_ms": {
+            "p50": 276.1040999976103,
+            "p95": 430.565249997744,
+            "p99": 475.65872999708506
+          },
+          "per_query_ms": [
+            486.932,
+            276.104,
+            240.936,
+            299.043,
+            226.797,
+            179.452,
+            296.243
+          ],
+          "failures": 0
+        }
+      },
+      "raw_path": "data/eval/fmla-v2/mean-rank-dev/3-mean.json",
+      "raw_sha256": "f2592db3c01413d634389f3f161fd8277076e826efbd5c76b97b0ce62be5b255"
+    },
+    {
+      "ordering": "original",
+      "cpu_before_percent": 8.667,
+      "cpu_samples_percent": [
+        8.667
+      ],
+      "torch_threads": [
+        10,
+        10
+      ],
+      "timings": {
+        "dense": {
+          "latency_ms": {
+            "p50": 36.40140000061365,
+            "p95": 6555.973120000629,
+            "p99": 8789.876704001575
+          },
+          "per_query_ms": [
+            9348.353,
+            28.989,
+            24.063,
+            40.421,
+            36.401,
+            36.68,
+            35.876
+          ],
+          "failures": 0
+        },
+        "keyword": {
+          "latency_ms": {
+            "p50": 10.078100000100676,
+            "p95": 160.1883700001052,
+            "p99": 211.12431399989862
+          },
+          "per_query_ms": [
+            223.858,
+            11.625,
+            10.904,
+            8.595,
+            7.524,
+            8.478,
+            10.078
+          ],
+          "failures": 0
+        },
+        "hybrid": {
+          "latency_ms": {
+            "p50": 40.08339999927557,
+            "p95": 103.74458000042063,
+            "p99": 124.11515600055277
+          },
+          "per_query_ms": [
+            129.208,
+            35.41,
+            40.406,
+            28.818,
+            34.138,
+            40.083,
+            44.33
+          ],
+          "failures": 0
+        },
+        "original": {
+          "latency_ms": {
+            "p50": 213.5508999999729,
+            "p95": 440.54758000129345,
+            "p99": 509.63455600140134
+          },
+          "per_query_ms": [
+            526.906,
+            202.452,
+            213.551,
+            239.044,
+            229.957,
+            184.773,
+            182.292
+          ],
+          "failures": 0
+        }
+      },
+      "raw_path": "data/eval/fmla-v2/mean-rank-dev/4-original.json",
+      "raw_sha256": "f2869bcca6109e384943076841ebab730f985489cfcee73b18233c34055466a8"
+    }
+  ]
+}

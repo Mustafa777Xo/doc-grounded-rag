@@ -11,3 +11,15 @@ To reproduce an individual trial, run the following command with a fresh output 
 ```sh
 uv run --offline --locked --extra dev --env-file configs/retrieval/fmla-full-union.env python scripts/compare_rank_blend.py --manifest data/eval/fmla-v2/dev-manifest.json --index data/eval/fmla-v2/retrieval.sqlite --collection fmla-v2 --ordering mean --output data/eval/fmla-v2/mean-rank-local.json
 ```
+
+## Development result
+
+| Ordering | Precision@5 | Recall@5 | MRR | nDCG@5 | Seven-query p95 per trial (ms) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Hybrid alone | 0.3000 | 0.9167 | 0.6944 | 0.7267 | 72.5, 65.5, 158.9, 103.7 |
+| Current cross-encoder | 0.3333 | 1.0000 | 1.0000 | 0.9412 | 497.7, 440.5 |
+| Equal-weight mean | 0.3000 | 0.9167 | 0.8333 | 0.8234 | 481.7, 430.6 |
+
+All four trials completed. Each ordering reproduced its passage ranks and metrics on repeat. The quiet-start CPU samples were 10.8%, 13.7%, 10.2% and 8.7% in run order. These samples describe host load before launch. With seven requests per trial and two timings per reranker, the observed differences give little information about relative speed.
+
+The mean improved MRR and nDCG over hybrid alone. On the missing-paperwork question (05), the current reranker put both supporting passages in the top five, at ranks 1 and 5. The blend returned one, at rank 2. On the payment question (06), the first supporting passage moved from rank 1 to rank 2. Both blend trials exceeded the 400 ms budget. The recall and latency gates failed, so the experiment ends on development data and #43 remains open. [Per-query rankings, metrics and timings](results.json)
