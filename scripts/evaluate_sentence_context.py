@@ -1,0 +1,152 @@
+"""Evaluate cited sentence continuations on the final reranked development results."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import re
+import time
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from importlib import import_module
+from pathlib import Path
+
+from rag.config import Settings
+from rag.contracts import Chunk, RetrievalCandidate, RetrievalQuery
+from rag.eval.dataset import load_dataset
+from rag.pipeline.evaluate_retrieval import run_comparison
+from rag.rerank import CrossEncoderReranker
+
+
+@dataclass(frozen=True)
+class SourceSpan:
+    chunk_id: str
+    chunk_index: int
+    doc_id: str
+    source_file: str
+    page: int
+    char_start: int
+    char_end: int
+    text: str
+
+    @classmethod
+    def from_offset(cls, chunk: Chunk, offset: int = 0) -> SourceSpan:
+        return cls(
+            chunk.chunk_id,
+            chunk.chunk_index,
+            chunk.doc_id,
+            chunk.source_file,
+            chunk.page,
+            chunk.char_start + offset,
+            chunk.char_end,
+            chunk.text[offset:],
+        )
+
+
+# Use at most the previous unfinished sentence or list item.
+BOUNDARY = re.compile(r"(?<=[.!?])\s+|[■●•]\s*|(?:^|\n)\s*\d+\)\s*|\n\s*\n")
+
+
+def preceding_fragments(chunks: Sequence[Chunk]) -> dict[str, SourceSpan]:
+    by_index = {(c.doc_id, c.chunk_index): c for c in chunks}
+    fragments = {}
+    for chunk in chunks:
+        prior = by_index.get((chunk.doc_id, chunk.chunk_index - 1))
+        if (
+            prior is None
+            or prior.source_file != chunk.source_file
+            or prior.page != chunk.page
+            or chunk.char_start - prior.char_end != 1
+            or not chunk.text[0].islower()
+            or prior.text.rstrip().endswith((".", "?", "!", ":", ";"))
+        ):
+            continue
+        start = 0
+        for boundary in BOUNDARY.finditer(prior.text):
+            start = boundary.end()
+        if 0 < len(prior.text) - start <= 256:
+            fragments[chunk.chunk_id] = SourceSpan.from_offset(prior, start)
+    return fragments
+
+
+class CitedContextReranker:
+    def __init__(
+        self,
+        scorer: CrossEncoderReranker,
+        fragments: dict[str, SourceSpan],
+        contexts: dict[str, list[list[SourceSpan]]],
+    ) -> None:
+        self.scorer = scorer
+        self.fragments = fragments
+        self.contexts = contexts
+
+    def rerank(
+        self,
+        query: RetrievalQuery,
+        candidates: Sequence[RetrievalCandidate],
+        limit: int | None = None,
+    ) -> tuple[RetrievalCandidate, ...]:
+        ranked = self.scorer.rerank(query, candidates, limit=limit)
+        evidence = []
+        for candidate in ranked:
+            anchor = SourceSpan.from_offset(candidate.chunk)
+            prefix = self.fragments.get(anchor.chunk_id)
+            evidence.append([prefix, anchor] if prefix else [anchor])
+        self.contexts[query.query_id] = evidence
+        return ranked
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", required=True, type=Path)
+    parser.add_argument("--index", required=True, type=Path)
+    parser.add_argument("--collection", required=True)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("Choose an unused output path")
+    os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    dataset = load_dataset(args.manifest, allow_dev_only=True)
+    settings = Settings(
+        docs_dir=Path("."),
+        vector_index_path=args.index,
+        vector_collection_name=args.collection,
+        reranker_fallback_on_unavailable=False,
+    )
+    logger = logging.Logger("sentence-context", logging.ERROR)
+    started = time.perf_counter()
+    fragments = preceding_fragments(dataset.chunks)
+    setup_ms = 1000 * (time.perf_counter() - started)
+    contexts: dict[str, list[list[SourceSpan]]] = {}
+    report = run_comparison(
+        dataset,
+        settings,
+        split="dev",
+        k=settings.final_result_count,
+        reranker_factory=lambda cfg: CitedContextReranker(
+            CrossEncoderReranker(cfg, logger=logger), fragments, contexts
+        ),
+        logger=logger,
+    )
+    torch = import_module("torch")
+    report.update(
+        fragment_lookup_setup_ms=setup_ms,
+        eligible_boundaries=len(fragments),
+        torch_intraop_threads=torch.get_num_threads(),
+        torch_interop_threads=torch.get_num_interop_threads(),
+        cited_context={
+            qid: [[asdict(span) for span in group] for group in groups]
+            for qid, groups in contexts.items()
+        },
+    )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", encoding="utf-8") as handle:
+        json.dump(report, handle, allow_nan=False)
+    if not report["succeeded"]:
+        raise SystemExit("Query failures recorded in report")
+
+
+if __name__ == "__main__":
+    main()
