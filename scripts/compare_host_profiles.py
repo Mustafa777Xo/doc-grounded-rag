@@ -61,7 +61,7 @@ def hardware() -> dict[str, object]:
     }
 
 
-def trial(arm: str, dest: Path, diagnostic: bool) -> None:
+def trial(profile: Path | None, dest: Path, diagnostic: bool) -> None:
     os.chdir(ROOT)
     # Both arms use the same locked model defaults, irrespective of shell overrides.
     for name in (*Settings.model_fields, "omp_num_threads", "mkl_num_threads"):
@@ -73,7 +73,7 @@ def trial(arm: str, dest: Path, diagnostic: bool) -> None:
         MANIFEST, chunks_path=BASE / "chunks.jsonl", allow_dev_only=True
     )
     settings = Settings(  # type: ignore[call-arg]
-        _env_file=PROFILE if arm == "candidate" else None,
+        _env_file=profile,
         docs_dir=Path("."),
         vector_index_path=BASE / "retrieval.sqlite",
         vector_collection_name="fmla-v2",
@@ -104,12 +104,29 @@ def trial(arm: str, dest: Path, diagnostic: bool) -> None:
             raise RuntimeError("Candidate diagnostic failed or the index changed")
 
 
-def compare(plan: dict[str, Any], out: Path) -> None:
+def compare(
+    plan: dict[str, Any],
+    out: Path,
+    *,
+    control_profile: Path | None = None,
+    candidate_profile: Path = PROFILE,
+) -> None:
     if plan["hardware"] != hardware():
         raise ValueError("This host differs from the declared hardware")
     budget = plan["latency_budget_ms"]
     if budget is not None and (not math.isfinite(budget) or budget <= 0):
         raise ValueError("Recorded budget must be positive and finite")
+    profiles = {"default": control_profile, "candidate": candidate_profile}
+    for profile in profiles.values():
+        if profile is not None and not profile.is_file():
+            raise ValueError(f"Missing profile: {profile}")
+    plan = {
+        **plan,
+        "profiles": {
+            arm: path.as_posix() if path is not None else None
+            for arm, path in profiles.items()
+        },
+    }
     out.mkdir(parents=True, exist_ok=False)
     write_json(out / "declaration.json", plan)
     freeze = json.loads(
@@ -125,7 +142,7 @@ def compare(plan: dict[str, Any], out: Path) -> None:
         dest = out / f"{n}-{arm}.json"
         print(f"Starting {n} {arm} at {cpu}% CPU", flush=True)
         child = multiprocessing.get_context("spawn").Process(
-            target=trial, args=(arm, dest, n <= 2)
+            target=trial, args=(profiles[arm], dest, n <= 2)
         )
         child.start()
         child.join()
@@ -216,6 +233,8 @@ def main() -> None:
     run = sub.add_parser("compare")
     run.add_argument("--plan", required=True, type=Path)
     run.add_argument("--output-dir", required=True, type=Path)
+    run.add_argument("--control-profile", type=Path, help="Defaults to app settings")
+    run.add_argument("--candidate-profile", type=Path, default=PROFILE)
     args = parser.parse_args()
     if args.action == "declare":
         if args.existing_budget_ms is not None and (
@@ -233,7 +252,10 @@ def main() -> None:
         )
     else:
         compare(
-            json.loads(args.plan.read_text(encoding="utf-8")), args.output_dir.resolve()
+            json.loads(args.plan.read_text(encoding="utf-8")),
+            args.output_dir.resolve(),
+            control_profile=args.control_profile,
+            candidate_profile=args.candidate_profile,
         )
 
 
