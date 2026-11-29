@@ -46,6 +46,12 @@ def write_json(path: Path, payload: object) -> None:
         )
 
 
+def calibrated_latency_budget(baseline_p95_ms: float) -> int:
+    if not math.isfinite(baseline_p95_ms) or baseline_p95_ms <= 0:
+        raise ValueError("baseline p95 must be finite and positive")
+    return (math.ceil(baseline_p95_ms / 100) + 1) * 100
+
+
 def measurement(
     report: dict[str, Any], candidates: dict[str, Any]
 ) -> TuningMeasurement:
@@ -191,7 +197,7 @@ def main() -> int:
     baseline = measurements[0]
     # Round the observed baseline p95 up to the next 100 ms, with one extra
     # 100 ms bucket for normal local scheduler noise. Not a cross-host CI gate.
-    latency_budget = (math.ceil(baseline.p95_ms / 100) + 1) * 100
+    latency_budget = calibrated_latency_budget(baseline.p95_ms)
     for summary, measured in zip(summaries, measurements, strict=True):
         summary["gates"] = quality_gates(
             measured, baseline, latency_budget_ms=latency_budget

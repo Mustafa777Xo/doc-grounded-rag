@@ -24,7 +24,8 @@ dev = [
     "pytest>=7.0",
     "pytest-cov>=4.1",
     "ruff>=0.1.0",
-    "mypy>=1.0.0"
+    "mypy>=1.0.0",
+    "psutil>=7.2.2",
 ]
 
 # tell hatchling we are using modern '/src' dir layout
