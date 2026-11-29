@@ -31,6 +31,7 @@ class CrossEncoderReranker:
         self._model_name = settings.reranker_model
         self._model_revision = settings.reranker_model_revision
         self._max_length = settings.reranker_max_sequence_length
+        self._preserve_shared_first = settings.reranker_preserve_shared_first
         self._batch_size = settings.reranker_batch_size
         self._fallback = settings.reranker_fallback_on_unavailable
         self._factory = (
@@ -114,6 +115,12 @@ class CrossEncoderReranker:
                 )
             else:
                 scored.sort(key=lambda item: (-item[1].score, item[0].chunk.chunk_id))
+                if self._preserve_shared_first:
+                    for i, (candidate, _) in enumerate(scored):
+                        ranks = candidate.fusion_diagnostics
+                        if ranks and ranks.dense_rank == ranks.keyword_rank == 1:
+                            scored.insert(0, scored.pop(i))
+                            break
                 result = tuple(
                     replace(
                         c,

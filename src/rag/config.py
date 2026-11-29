@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     keyword_top_k: int = Field(default=20, gt=0)
     fusion_rrf_k: int = Field(default=60, gt=0)
     rerank_candidate_count: int = Field(default=20, gt=0)
+    reranker_preserve_shared_first: bool = False
     final_result_count: int = Field(default=5, gt=0)
     reranker_batch_size: int = Field(default=16, gt=0)
     reranker_max_sequence_length: int = Field(default=512, ge=3, le=512)

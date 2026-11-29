@@ -112,6 +112,8 @@ def main() -> None:
     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
     dataset = load_dataset(args.manifest, chunks_path=BASE / "chunks.jsonl")
     config = next(t["configuration"] for t in dev["trials"] if t["arm"] == "candidate")
+    # Earlier frozen profiles always used the original cross-encoder ordering.
+    config = {"reranker_preserve_shared_first": False, **config}
     settings = Settings.model_validate({k: config[k] for k in Settings.model_fields})
     if (
         dataset.manifest.corpus_sha256 != dev["dataset"]["corpus_sha256"]

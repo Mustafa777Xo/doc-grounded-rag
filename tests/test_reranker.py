@@ -15,6 +15,8 @@ from pydantic import ValidationError
 from rag.config import Settings
 from rag.contracts import (
     Chunk,
+    FusionDiagnostics,
+    KeywordDiagnostics,
     RerankDiagnostics,
     RetrievalCandidate,
     RetrievalQuery,
@@ -78,6 +80,32 @@ class FakeScorer:
             )
             for _, text in pairs
         )
+
+
+@pytest.mark.parametrize(
+    ("enabled", "keyword_rank", "expected"),
+    [(True, 1, ["c", "b"]), (True, 2, ["b", "a"]), (False, 1, ["b", "a"])],
+)
+def test_shared_first_precedes_final_cutoff(
+    enabled: bool, keyword_rank: int, expected: list[str]
+) -> None:
+    first, *rest = _candidates()
+    joint = replace(
+        first,
+        scores=replace(first.scores, keyword_score=1.0),
+        sources=frozenset({RetrieverSource.DENSE, RetrieverSource.KEYWORD}),
+        keyword_diagnostics=KeywordDiagnostics(keyword_rank, ("benefits",)),
+        fusion_diagnostics=FusionDiagnostics(60, dense_rank=1, keyword_rank=keyword_rank),
+    )
+    service = CrossEncoderReranker(
+        _settings(reranker_preserve_shared_first=enabled), scorer_factory=FakeScorer
+    )
+    result = service.rerank(_query(), [joint, *rest], limit=2)
+    assert [c.chunk.chunk_id for c in result] == expected
+    assert [c.rank for c in result] == [1, 2]
+    if expected[0] == "c":
+        assert result[0].scores.rerank_score == 2.0
+        assert result[0].fusion_diagnostics == joint.fusion_diagnostics
 
 
 @pytest.mark.parametrize("batch_size", [1, 2, 10])
