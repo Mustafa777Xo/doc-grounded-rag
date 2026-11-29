@@ -141,8 +141,9 @@ def compare(
             pass
         dest = out / f"{n}-{arm}.json"
         print(f"Starting {n} {arm} at {cpu}% CPU", flush=True)
+        profile = profiles[arm]
         child = multiprocessing.get_context("spawn").Process(
-            target=trial, args=(profiles[arm], dest, n <= 2)
+            target=trial, args=(profile.resolve() if profile else None, dest, n <= 2)
         )
         child.start()
         child.join()
@@ -234,7 +235,7 @@ def main() -> None:
     run.add_argument("--plan", required=True, type=Path)
     run.add_argument("--output-dir", required=True, type=Path)
     run.add_argument("--control-profile", type=Path, help="Defaults to app settings")
-    run.add_argument("--candidate-profile", type=Path, default=PROFILE)
+    run.add_argument("--candidate-profile", type=Path)
     args = parser.parse_args()
     if args.action == "declare":
         if args.existing_budget_ms is not None and (
@@ -251,11 +252,17 @@ def main() -> None:
             },
         )
     else:
+        plan = json.loads(args.plan.read_text(encoding="utf-8"))
+        saved = plan.get("profiles", {})
+        control = args.control_profile
+        if control is None and saved.get("default"):
+            control = Path(saved["default"])
         compare(
-            json.loads(args.plan.read_text(encoding="utf-8")),
+            plan,
             args.output_dir.resolve(),
-            control_profile=args.control_profile,
-            candidate_profile=args.candidate_profile,
+            control_profile=control,
+            candidate_profile=args.candidate_profile
+            or Path(saved.get("candidate", PROFILE)),
         )
 
 

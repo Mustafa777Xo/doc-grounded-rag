@@ -4,6 +4,8 @@ Windows laptop `sprint3-windows-i7` is the designated sign-off host for the next
 
 ## Windows development results
 
+The [96-token follow-up](token-limit.md) passed both development timing runs. Its fresh held-out test met the 400 ms gate and lost ranking quality, keeping #43 open.
+
 | Trial in execution order | Pre-start CPU | First reranked query | Reranked p95 |
 | --- | ---: | ---: | ---: |
 | 1. Application default | 12.3% | 650.8 ms | 446.0 ms |

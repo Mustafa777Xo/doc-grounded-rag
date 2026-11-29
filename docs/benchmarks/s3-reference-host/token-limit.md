@@ -27,3 +27,16 @@ Run the four retrieval modes once, with five results. Record the actual input po
 ```sh
 uv run --offline --locked --extra dev python scripts/validate_host_profile.py --development data/eval/fmla-v2/reference-host-96/summary.json --manifest docs/benchmarks/s3-reference-host/holdout-manifest.json --output-dir data/eval/fmla-v2/reference-host-96-test
 ```
+
+## Held-out result
+
+The one-time run used the labels frozen at `9b58dd8` and started at 11.0% host CPU. All 40 query/mode combinations completed. Mixed reranked p95 was **394.2 ms** against 400 ms, including a first query of approximately 499 ms. Fused candidate recall was 0.958, matching dense and exceeding keyword (0.896).
+
+| Ordering on eight answerable queries | Precision@5 | Recall@5 | MRR | nDCG@5 |
+| --- | ---: | ---: | ---: | ---: |
+| Hybrid | 0.300 | 0.896 | 1.000 | 0.984 |
+| Hybrid and 96-token reranker | 0.275 | 0.854 | 0.813 | 0.838 |
+
+Three first results displaced directly supporting passages. On question 01, a passage about choosing to use vacation time displaced the example of an employer requiring it. On question 02, the key-employee exception displaced the general worksite eligibility rule and the confirming flowchart fell outside the top five. On question 08, bonding deadlines displaced the passage naming adoption and foster care. The winning passages for questions 01 and 08 and the directly supporting passages they displaced all fit within 96 tokens. The single run does not establish whether the limit caused the losses. [Per-query ranks, metrics and timing](holdout-results.json)
+
+The ranking gate failed. Keep the profile experimental and #43 open. Questions 02 and 08 both had the directly supporting passage ranked first by dense and keyword retrieval. A development comparison can test whether preserving that shared first choice helps while retaining reranking gains on queries where the channels disagree. Treat these ten held-out questions as exposed.

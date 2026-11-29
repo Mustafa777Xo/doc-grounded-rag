@@ -8,6 +8,8 @@ import logging
 import os
 from collections.abc import Sequence
 from pathlib import Path
+from statistics import fmean
+from typing import Any
 
 import psutil
 from compare_host_profiles import BASE, hardware
@@ -16,8 +18,76 @@ from tune_retrieval import write_json
 from rag.config import Settings
 from rag.contracts import RetrievalCandidate, RetrievalQuery
 from rag.eval.dataset import load_dataset
+from rag.eval.tuning import TuningMeasurement, held_out_gates
 from rag.pipeline.evaluate_retrieval import run_comparison
 from rag.rerank import CrossEncoderReranker
+
+
+def summarize(report: dict[str, Any], budget: float) -> dict[str, Any]:
+    pools = report["fused_inputs"]
+    rows = []
+    channel_recall: dict[str, list[float]] = {"dense": [], "keyword": [], "hybrid": []}
+    hybrid = {
+        r["query"]["query_id"]: r for r in report["per_query"] if r["mode"] == "hybrid"
+    }
+    for reranked in report["per_query"]:
+        if reranked["mode"] != "hybrid_rerank":
+            continue
+        query = reranked["query"]
+        qid = query["query_id"]
+        labels = set(query["relevant_chunk_ids"])
+        fused = pools.get(qid, [])
+        for channel, recalls in channel_recall.items():
+            hits = {
+                c["chunk"]["chunk_id"]
+                for c in fused
+                if channel == "hybrid"
+                or c["fusion_diagnostics"][channel + "_rank"] is not None
+            }
+            if labels:
+                recalls.append(len(labels & hits) / len(labels))
+        rows.append(
+            {
+                "query_id": qid,
+                "reranked_ms": reranked["latency_ms"],
+                "methods": {
+                    r["mode"]: {
+                        "ranked_ids": [
+                            c["chunk"]["chunk_id"] for c in r["result"]["candidates"]
+                        ],
+                        "metrics": r["metrics"],
+                    }
+                    for r in (hybrid[qid], reranked)
+                },
+            }
+        )
+    aggregates = report["aggregates"]
+    final = aggregates["hybrid_rerank"]
+    baseline = aggregates["hybrid"]["metrics"]
+    measurement = TuningMeasurement(
+        recall=final["metrics"]["recall_at_k"],
+        mrr=final["metrics"]["mrr"],
+        ndcg=final["metrics"]["ndcg_at_k"],
+        hybrid_mrr=baseline["mrr"],
+        hybrid_ndcg=baseline["ndcg_at_k"],
+        dense_candidate_recall=fmean(channel_recall["dense"]),
+        keyword_candidate_recall=fmean(channel_recall["keyword"]),
+        hybrid_candidate_recall=fmean(channel_recall["hybrid"]),
+        p95_ms=final["latency_ms"]["p95"],
+        failures=sum(v["failed"] for v in aggregates.values()),
+    )
+    return {
+        "aggregates": aggregates,
+        "candidate_recall": {k: fmean(v) for k, v in channel_recall.items()},
+        "gates": held_out_gates(measurement, latency_budget_ms=budget),
+        "latency_budget_ms": budget,
+        "queries": rows,
+        "dataset": report["dataset"],
+        "index": report["index"],
+        "configuration": report["configuration"],
+        "environment": report["environment"],
+        "torch_threads": report["torch_threads"],
+    }
 
 
 def main() -> None:
@@ -95,6 +165,10 @@ def main() -> None:
         or report["configuration"] != {**config, "split": "test"}
     ):
         raise SystemExit("Validation failed. Inspect the recorded report.")
+    summary = summarize(report, dev["effective_budget_ms"])
+    write_json(args.output_dir / "summary.json", summary)
+    if not all(summary["gates"].values()):
+        raise SystemExit("Held-out gates failed. Inspect summary.json.")
 
 
 if __name__ == "__main__":

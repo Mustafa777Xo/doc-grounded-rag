@@ -51,6 +51,7 @@ def check() -> None:
         "scripts/build_eval_fixture.py",
         "scripts/tune_retrieval.py",
         "scripts/compare_host_profiles.py",
+        "scripts/validate_host_profile.py",
     )
     run_module(
         "pytest", "--cov=rag", "--cov-report=term-missing", "--cov-fail-under=60"
