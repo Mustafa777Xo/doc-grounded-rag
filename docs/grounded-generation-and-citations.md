@@ -122,6 +122,41 @@ For the handbook example above, this is a valid model reply:
 
 `prompt.validate_reply(raw_json)` validates the reply structure and resolves
 reference membership against the packed IDs. An abstention uses
-`{"status":"insufficient_evidence","claims":[]}`. The provider adapter will
-handle generation errors. Checking whether the cited text actually supports
-a claim is a later guardrail. [Execution board](sprints/SPRINT_4_EXECUTION_BOARD.md)
+`{"status":"insufficient_evidence","claims":[]}`. Checking whether the cited
+text supports a claim is a later guardrail. [Execution board](sprints/SPRINT_4_EXECUTION_BOARD.md)
+
+## Generate a structured reply
+
+Start a local chat server with an instruction-tuned model that supports system
+messages. For example, with llama.cpp installed and a GGUF file already on disk,
+replace the path below with your model's path. The alias must match the name
+passed to Python. [llama.cpp server guide](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
+
+```sh
+llama-server -m path/to/model.gguf --alias rag-local --host 127.0.0.1 --port 8080
+```
+
+Using the prompt built above, request a reply and inspect its status and claims.
+
+```python
+from rag.generate import LocalChatProvider, generate_reply
+
+provider = LocalChatProvider(model="rag-local", port=8080, max_tokens=512)
+reply = generate_reply(prompt, provider, timeout_seconds=60, max_attempts=2)
+print(reply.model_dump_json(indent=2))
+```
+
+The local adapter posts a single system/user turn to `/v1/chat/completions`
+on IPv4 loopback. The timeout applies to each blocking socket operation.
+The attempt count includes the initial request. Timeouts, connection errors
+and HTTP 408, 429, 502, 503 and 504 can trigger another attempt.
+
+| Outcome | What the caller receives |
+| --- | --- |
+| Cited answer or explicit abstention | A validated `ModelReply` |
+| Timeout on the last attempt | `GenerationTimeout` |
+| Unavailable server, rejected request or invalid chat envelope | `ProviderError` |
+| Truncated completion, invalid reply JSON or unknown citation | `InvalidModelReply` |
+
+Tests can inject a `CompletionProvider` that returns a fixed reply string.
+It goes through the same claim and citation validation as the local server.

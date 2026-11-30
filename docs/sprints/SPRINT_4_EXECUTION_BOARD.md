@@ -13,8 +13,11 @@ validates claim references and source coordinates at the generation boundary.
 S4-02 is implemented. The [context packer](../grounded-generation-and-citations.md#pack-evidence-from-a-retrieval-result)
 selects diverse passages within an explicit token budget and preserves their source spans.
 S4-03 is implemented. The [grounded prompt](../grounded-generation-and-citations.md#build-the-grounded-prompt)
-specifies cited claims and abstention for both answer styles. S4-04 is next and
-will connect a generation provider and handle response parsing and failures.
+specifies cited claims and abstention for both answer styles.
+S4-04 is implemented. The [local chat adapter](../grounded-generation-and-citations.md#generate-a-structured-reply)
+validates model replies, retries transient failures and distinguishes provider,
+timeout and invalid-reply errors. S4-05 is next and will map validated claim
+references to the original documents, pages and spans.
 
 ## Playground and manual-assessment checkpoint
 

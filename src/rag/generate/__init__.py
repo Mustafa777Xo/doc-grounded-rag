@@ -1,5 +1,14 @@
 from rag.generate.context_packer import pack_context
 from rag.generate.interfaces import Generator, NoOpGenerator
+from rag.generate.llm_client import (
+    CompletionProvider,
+    GenerationError,
+    GenerationTimeout,
+    InvalidModelReply,
+    LocalChatProvider,
+    ProviderError,
+    generate_reply,
+)
 from rag.generate.prompt_builder import (
     AnswerStyle,
     GroundedPrompt,
@@ -8,9 +17,16 @@ from rag.generate.prompt_builder import (
 
 __all__ = [
     "AnswerStyle",
+    "CompletionProvider",
+    "GenerationError",
+    "GenerationTimeout",
     "Generator",
     "GroundedPrompt",
+    "InvalidModelReply",
+    "LocalChatProvider",
     "NoOpGenerator",
+    "ProviderError",
     "build_grounded_prompt",
+    "generate_reply",
     "pack_context",
 ]
