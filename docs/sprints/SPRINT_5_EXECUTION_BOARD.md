@@ -8,14 +8,22 @@ Suggested GitHub labels: `sprint-5`, `evaluation`, `error-analysis`, `metrics`, 
 
 ## Progress
 
-Sprint 5 started on 2026-11-30. S5-01 is implemented on `dev`. The existing
-typed question, relevance and reference-answer records are the shared inputs
-for retrieval and grounded-answer evaluation. Retrieval comparisons now record
-the dataset pin and selected query hash. A replay can enforce the committed pin
-before inference. [Canonical inputs and split policy](../evaluation-and-error-analysis.md)
+Sprint 5 completed on `dev` on 2026-11-30. Two end-to-end runs on the pinned
+16-question development split produced identical metrics and per-question
+findings. The owner authorized an agent playground assessment for this sprint.
+[Sign-off, measured quality and follow-up issues](../benchmarks/s5-benefits-dev/README.md)
 
-S5-02 is next. Verify the shared loader against generation evaluation cases,
-including ambiguous and unanswerable questions and invalid cross-file links.
+| Completed tickets | Delivered |
+| --- | --- |
+| S5-01, S5-02 | Versioned, typed questions, references and relevance labels with cross-file validation, dataset pin and selected query hash |
+| S5-03 | Four-mode retrieval comparison with per-query ranks, missed chunks, aggregate metrics and dispersion |
+| S5-04, S5-05 | Reference overlap, evidence completeness, citation validity, published and proposed claim support, and abstention outcomes |
+| S5-06 | Unified runner with replay settings, model and input fingerprints, raw outputs and atomic run directories |
+| S5-07, S5-08 | Rule-based diagnoses, expected and observed answers, Markdown and JSON reports, and recurring investigations |
+| S5-09 | Comparable-run regression checks, a deterministic CI baseline and a measured live-model baseline |
+| S5-10 | Reproduction commands, metric interpretation, tradeoff review and experiment log. [Evaluation workflow](../evaluation-and-error-analysis.md) |
+
+The next delivery milestone is [Sprint 6 hardening](SPRINT_6_EXECUTION_BOARD.md).
 
 ## Playground and manual-assessment checkpoint
 
