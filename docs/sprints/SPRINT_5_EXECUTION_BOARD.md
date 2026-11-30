@@ -6,6 +6,25 @@ Duration: 3-4 days
 
 Suggested GitHub labels: `sprint-5`, `evaluation`, `error-analysis`, `metrics`, `experimentation`
 
+## Progress
+
+Sprint 5 completed on `dev` on 2026-11-30. Two end-to-end runs on the pinned
+16-question development split produced identical metrics and per-question
+findings. The owner authorized an agent playground assessment for this sprint.
+[Sign-off, measured quality and follow-up issues](../benchmarks/s5-benefits-dev/README.md)
+
+| Completed tickets | Delivered |
+| --- | --- |
+| S5-01, S5-02 | Versioned, typed questions, references and relevance labels with cross-file validation, dataset pin and selected query hash |
+| S5-03 | Four-mode retrieval comparison with per-query ranks, missed chunks, aggregate metrics and dispersion |
+| S5-04, S5-05 | Reference overlap, evidence completeness, citation validity, published and proposed claim support, and abstention outcomes |
+| S5-06 | Unified runner with replay settings, model and input fingerprints, raw outputs and atomic run directories |
+| S5-07, S5-08 | Rule-based diagnoses, expected and observed answers, Markdown and JSON reports, and recurring investigations |
+| S5-09 | Comparable-run regression checks, a deterministic CI baseline and a measured live-model baseline |
+| S5-10 | Reproduction commands, metric interpretation, tradeoff review and experiment log. [Evaluation workflow](../evaluation-and-error-analysis.md) |
+
+The next delivery milestone is [Sprint 6 hardening](SPRINT_6_EXECUTION_BOARD.md).
+
 ## Playground and manual-assessment checkpoint
 
 From Sprint 3 onward, the owner requires the smallest useful local Headless UI

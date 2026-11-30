@@ -6,19 +6,36 @@ import argparse
 import hashlib
 import json
 import mimetypes
+import re
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any, cast
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from rag.config import Settings
+from rag.eval.quality_report import Baseline, QualityReport, compare
 from rag.lab.service import AssessmentRequest, LabService, ReviewRequest, RunRequest
 
 
 def make_server(
-    service: LabService, assets: Path, port: int, *, source_pdf: Path | None = None
+    service: LabService,
+    assets: Path,
+    port: int,
+    *,
+    source_pdf: Path | None = None,
+    evaluation_runs: Path = Path("eval/runs"),
 ) -> HTTPServer:
     root = assets.resolve()
+    runs = evaluation_runs.resolve()
+
+    def run_file(run_id: str, name: str) -> Path:
+        if not re.fullmatch("[0-9a-f]{32}", run_id):
+            raise ValueError("Invalid evaluation run ID")
+        path = (runs / run_id / name).resolve()
+        if not path.is_relative_to(runs) or not path.is_file():
+            raise FileNotFoundError("Evaluation artifact unavailable")
+        return path
+
     pdf_bytes = source_pdf.read_bytes() if source_pdf is not None else None
     pdf_doc_id = (
         hashlib.sha256(pdf_bytes).hexdigest()[:16] if pdf_bytes is not None else None
@@ -73,6 +90,40 @@ def make_server(
                     )
                 elif route == "/api/source.pdf" and pdf_bytes is not None:
                     self._send(200, pdf_bytes, "application/pdf")
+                elif route == "/api/evaluations":
+                    directories = sorted(
+                        (
+                            p
+                            for p in runs.glob("*")
+                            if re.fullmatch("[0-9a-f]{32}", p.name) and p.is_dir()
+                        ),
+                        key=lambda p: p.stat().st_mtime_ns,
+                        reverse=True,
+                    )
+                    self._json(200, [p.name for p in directories])
+                elif route.startswith("/api/evaluations/"):
+                    run_id = route.removeprefix("/api/evaluations/")
+                    report = QualityReport.model_validate_json(
+                        run_file(run_id, "report.json").read_bytes()
+                    )
+                    params = parse_qs(urlsplit(self.path).query)
+                    baseline = None
+                    regressions = None
+                    if "baseline" in params:
+                        baseline = Baseline.model_validate_json(
+                            run_file(
+                                params["baseline"][0], "baseline.json"
+                            ).read_bytes()
+                        )
+                        regressions = compare(baseline, report.baseline)
+                    self._json(
+                        200,
+                        {
+                            "report": report.model_dump(mode="json"),
+                            "baseline": baseline.model_dump() if baseline else None,
+                            "regressions": regressions,
+                        },
+                    )
                 elif route == "/api/export":
                     self._json(
                         200,
@@ -97,6 +148,10 @@ def make_server(
                     self._send(
                         200, path.read_bytes(), mime or "application/octet-stream"
                     )
+            except FileNotFoundError as exc:
+                self._json(404, {"error": str(exc)})
+            except ValueError as exc:
+                self._json(400, {"error": str(exc)})
             except Exception as exc:
                 self._json(500, {"error": str(exc)})
 
@@ -147,6 +202,7 @@ def main() -> None:
     parser.add_argument("--index", type=Path, default=Path("data/eval/benefits.sqlite"))
     parser.add_argument("--collection", default="benefits-v1")
     parser.add_argument("--storage", type=Path, default=Path("data/lab"))
+    parser.add_argument("--evaluation-runs", type=Path, default=Path("eval/runs"))
     parser.add_argument(
         "--source-pdf", type=Path, help="Local corpus PDF to open at the cited page"
     )
@@ -164,7 +220,11 @@ def main() -> None:
         args.storage,
     )
     with make_server(
-        service, args.assets, args.port, source_pdf=args.source_pdf
+        service,
+        args.assets,
+        args.port,
+        source_pdf=args.source_pdf,
+        evaluation_runs=args.evaluation_runs,
     ) as server:
         print(f"RAG Lab: http://127.0.0.1:{server.server_port}", flush=True)
         try:

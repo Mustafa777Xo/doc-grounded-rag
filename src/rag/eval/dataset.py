@@ -107,6 +107,53 @@ class EvaluationDataset:
     chunks: tuple[Chunk, ...]
     queries: tuple[EvaluationQuery, ...]
 
+    def verify_contents(self) -> None:
+        corpus_hash = canonical_sha256(
+            [ChunkRecord.from_chunk(c).to_dict() for c in self.chunks]
+        )
+        query_hash = canonical_sha256([q.model_dump(mode="json") for q in self.queries])
+        if corpus_hash != self.manifest.corpus_sha256:
+            raise DatasetValidationError(
+                "corpus fingerprint mismatch; version and review changed source/chunks"
+            )
+        if query_hash != self.manifest.queries_sha256:
+            raise DatasetValidationError(
+                "query fingerprint mismatch; version and review changed labels"
+            )
+        counts = {
+            split: sum(q.split == split for q in self.queries)
+            for split in ("dev", "test")
+        }
+        if counts != self.manifest.split_counts:
+            raise DatasetValidationError(
+                "manifest split_counts do not match query records"
+            )
+
+
+class DatasetPin(BaseModel):
+    """Content identity of a reviewed manifest, including its corpus and labels."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    schema_version: Literal["evaluation_dataset_pin.v1"]
+    dataset_id: NonBlank
+    manifest_sha256: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+
+    @classmethod
+    def from_manifest(cls, manifest: DatasetManifest) -> DatasetPin:
+        return cls(
+            schema_version="evaluation_dataset_pin.v1",
+            dataset_id=manifest.dataset_id,
+            manifest_sha256=canonical_sha256(manifest.model_dump(mode="json")),
+        )
+
+    def verify(self, manifest: DatasetManifest) -> None:
+        if self != self.from_manifest(manifest):
+            raise DatasetValidationError(
+                f"dataset pin mismatch for {manifest.dataset_id!r}; "
+                "use the manifest and labels from the pinned revision"
+            )
+
 
 def canonical_sha256(payload: object) -> str:
     """Hash logical JSON content independently of indentation and OS line endings."""
@@ -228,26 +275,17 @@ def load_dataset(
             else _local_file(root, manifest.chunks_file)
         )
         chunk_records = _records(corpus_path)
-        chunks = tuple(ChunkRecord.from_dict(record).chunk for record in chunk_records)
+        parsed = []
+        for number, record in enumerate(chunk_records, 1):
+            try:
+                parsed.append(ChunkRecord.from_dict(record).chunk)
+            except (ValueError, RuntimeError) as exc:
+                raise DatasetValidationError(f"{corpus_path}:{number}: {exc}") from exc
+        chunks = tuple(parsed)
         queries = load_queries(_local_file(root, manifest.queries_file), chunks)
-        corpus_hash = canonical_sha256(
-            [ChunkRecord.from_chunk(c).to_dict() for c in chunks]
-        )
-        query_hash = canonical_sha256([q.model_dump(mode="json") for q in queries])
-        if corpus_hash != manifest.corpus_sha256:
-            raise ValueError(
-                "corpus fingerprint mismatch; version and review changed source/chunks"
-            )
-        if query_hash != manifest.queries_sha256:
-            raise ValueError(
-                "query fingerprint mismatch; version and review changed labels"
-            )
-        counts = {
-            split: sum(q.split == split for q in queries) for split in ("dev", "test")
-        }
-        if counts != manifest.split_counts:
-            raise ValueError("manifest split_counts do not match query records")
-        return EvaluationDataset(manifest=manifest, chunks=chunks, queries=queries)
+        dataset = EvaluationDataset(manifest=manifest, chunks=chunks, queries=queries)
+        dataset.verify_contents()
+        return dataset
     except (ValueError, RuntimeError) as exc:
         raise DatasetValidationError(f"{manifest_path}: {exc}") from exc
 
@@ -273,6 +311,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             {
                 "succeeded": True,
                 "dataset_id": dataset.manifest.dataset_id,
+                "dataset_pin": DatasetPin.from_manifest(dataset.manifest).model_dump(),
                 "corpus_id": dataset.manifest.corpus_id,
                 "chunks": len(dataset.chunks),
                 "queries": len(dataset.queries),

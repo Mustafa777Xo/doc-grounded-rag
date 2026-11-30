@@ -190,7 +190,14 @@ for the owner-authorized agent assessment and exact run IDs. The strict answer
 CLI and lab use a loopback llama.cpp server for model-specific tokenization and
 generation. Follow [the generation setup](docs/grounded-generation-and-citations.md#run-the-answer-pipeline)
 on a new host. Model files and machine-local run artifacts stay under ignored
-storage. Sprint 5 is the next evaluation sprint.
+storage.
+
+Sprint 5 is complete on `dev`. Use the pinned development benchmark and the
+lab's **Evaluations** tab to compare changes. The sign-off records the two
+matching live runs and the authorized agent assessment. The subsequent
+development replay records the fixes for #47–49. Sprint 6 is next.
+[Sprint 5 sign-off](docs/benchmarks/s5-benefits-dev/README.md) and
+[quality follow-ups](docs/benchmarks/s5-quality-followups/README.md).
 
 The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
 retrieval-method comparison and evidence inspection. Read

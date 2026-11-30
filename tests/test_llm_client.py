@@ -1,6 +1,7 @@
 import json
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 from unittest.mock import Mock
@@ -69,6 +70,17 @@ def test_local_chat_retries_busy_server_and_parses_cited_reply() -> None:
         "stream": False,
         "max_tokens": 512,
     }
+
+
+def test_evaluation_replay_records_text_and_uses_fixed_uncached_request() -> None:
+    received: list[str] = []
+    with chat_server([(200, envelope(ANSWER))]) as (provider, requests):
+        generate_reply(
+            PROMPT, replace(provider, replay_seed=42, on_reply=received.append)
+        )
+    body = json.loads(requests[0][1])
+    assert body["cache_prompt"] is False and body["seed"] == 42
+    assert received == [ANSWER]
 
 
 @pytest.mark.parametrize(

@@ -20,10 +20,12 @@ from rag.contracts.retrieval import RetrievalMode
 from rag.embed import EmbeddingProvider, SentenceTransformerEmbeddingProvider
 from rag.embed.sentence_transformer import DEFAULT_EMBEDDING_DIMENSION
 from rag.eval.dataset import (
+    DatasetPin,
     EvaluationDataset,
     EvaluationQuery,
     canonical_sha256,
     load_dataset,
+    read_json,
 )
 from rag.eval.retrieval_metrics import METRICS_VERSION
 from rag.eval.retrieval_runner import (
@@ -93,6 +95,7 @@ def run_comparison(
     provider_factory: Callable[[], EmbeddingProvider] | None = None,
     reranker_factory: RerankerFactory | None = None,
     logger: logging.Logger | None = None,
+    on_evaluated: Callable[[QueryEvaluation], None] | None = None,
 ) -> dict[str, object]:
     if split not in {"dev", "test"}:
         raise ValueError("split must be dev or test")
@@ -101,6 +104,7 @@ def run_comparison(
     selected_modes = tuple(RetrievalMode(m) for m in modes)
     if not selected_modes or len(set(selected_modes)) != len(selected_modes):
         raise ValueError("modes must be nonempty and unique")
+    dataset.verify_contents()
     queries = tuple(q for q in dataset.queries if q.split == split)
     if not queries:
         raise ValueError("selected split has no queries")
@@ -167,10 +171,23 @@ def run_comparison(
             return service.run(query_id=query.query_id, text=query.query, mode=selected)
 
         mode_records = evaluate_queries(queries, run_query, mode=mode, k=k)
+        if on_evaluated is not None:
+            for record in mode_records:
+                on_evaluated(record)
         records.extend(mode_records)
         summaries[mode.value] = aggregate(mode_records)
     config = settings.model_dump(mode="json")
-    config.update({"split": split, "k": k, "modes": [m.value for m in selected_modes]})
+    config.update(
+        {
+            "dataset_pin": DatasetPin.from_manifest(dataset.manifest).model_dump(),
+            "selected_queries_sha256": canonical_sha256(
+                [q.model_dump(mode="json") for q in queries]
+            ),
+            "split": split,
+            "k": k,
+            "modes": [m.value for m in selected_modes],
+        }
+    )
     return {
         "schema_version": REPORT_VERSION,
         "metrics_version": METRICS_VERSION,
@@ -193,7 +210,18 @@ def run_comparison(
         "aggregates": summaries,
         "baseline_mode": "dense" if RetrievalMode.DENSE in selected_modes else None,
         "deltas_vs_dense": compare_to_dense(records),
-        "per_query": [record.to_dict() for record in records],
+        "per_query": [
+            {
+                **record.to_dict(),
+                "missed_chunk_ids": sorted(
+                    set(record.query.relevant_chunk_ids)
+                    - {c.chunk.chunk_id for c in record.result.candidates[:k]}
+                )
+                if record.result and not record.error
+                else list(record.query.relevant_chunk_ids),
+            }
+            for record in records
+        ],
     }
 
 
@@ -207,6 +235,9 @@ def main(
 ) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
+    parser.add_argument(
+        "--dataset-pin", type=Path, help="Require this exact reviewed dataset revision"
+    )
     parser.add_argument("--index", required=True, type=Path)
     parser.add_argument("--collection", default="default")
     parser.add_argument("--output", required=True, type=Path)
@@ -250,6 +281,10 @@ def main(
         logger.setLevel(settings.log_level)
         stage = "dataset"
         dataset = load_dataset(args.manifest)
+        if args.dataset_pin is not None:
+            DatasetPin.model_validate(read_json(args.dataset_pin)).verify(
+                dataset.manifest
+            )
         stage = "comparison"
         report = run_comparison(
             dataset,

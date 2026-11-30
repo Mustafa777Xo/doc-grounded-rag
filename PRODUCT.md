@@ -38,6 +38,8 @@ Windows, Linux, macOS, and differently named checkout directories.
   fresh held-out evidence. UI improvements do not establish ranking improvement.
 - Generate a strict, cited answer from one selected retrieval mode and inspect
   its packed passages, abstention reason or provider failure.
+- Compare saved benchmark runs and inspect flagged questions against their
+  reference answers in the Evaluations tab.
 - No hosted fonts, runtime inference APIs, public deployment, or login required
   to use the lab. Preserve keyboard navigation and narrow-screen usability.
 

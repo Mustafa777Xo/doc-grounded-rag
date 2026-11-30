@@ -48,6 +48,7 @@ class GroundedPrompt:
     system: str
     user: str
     citation_ids: frozenset[str]
+    response_schema: dict[str, object] | None = None
 
     def validate_reply(self, raw: str) -> ModelReply:
         reply = ModelReply.model_validate_json(raw)

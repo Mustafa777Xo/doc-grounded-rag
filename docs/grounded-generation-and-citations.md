@@ -193,6 +193,24 @@ token counts come from the chat response and are null when unavailable.
 
 ### Strict grounding and interpretation
 
+For concise answers, the local llama.cpp adapter can make a focused second
+attempt when the initial answer is withheld or cites only lower-ranked
+passages. It selects a complete sentence from the leading packed passage
+using a JSON-schema constraint. A separate call checks whether that quote
+answers the specific question. The application resolves its citation and
+checks the quote against all packed passages, including possible conflicts.
+If the quote fails these checks, the initial answer or abstention stands.
+Model-based relevance judgments can still make mistakes.
+
+An abstained short question with an unspecified subject can prompt a follow-up
+such as “Which deadline do you mean?” For yes/no questions, the local adapter
+also checks for a passage with opposing wording on the same terms. It asks
+which subject the user meant only if it can verify distinct subject phrases
+in the two quotes and the user has not already named one. Clarifications use
+the existing insufficient-evidence status, with reason `clarification_needed`.
+Raw evaluation artifacts retain the model replies for each attempt. Reported
+token usage includes the additional calls.
+
 Strict mode checks all proposed claims. Every reference must resolve to a
 packed segment. Each claim must match one complete sentence in each cited
 segment, allowing whitespace normalization. This catches changed quantities,

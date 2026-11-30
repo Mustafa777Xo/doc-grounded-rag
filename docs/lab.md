@@ -258,6 +258,24 @@ claim-level checks. Record each observation in **Assessments**.
 | Ask which telescope is on Mars. | Insufficient evidence, no citations, and a reformulation hint. |
 | Run a second lab against an unused generation port. | Retrieval can succeed. The answer panel reports a provider failure with a recovery hint. |
 
+### Sprint 5 evaluation assessment
+
+Open **Evaluations** after completing a benchmark. Select a candidate run
+and a baseline. The default run directory is `eval/runs/` relative to the
+repository root. Pass `--evaluation-runs PATH` to the lab server to inspect
+another collection. The view loads saved artifacts and uses the CLI's regression
+rules for comparisons.
+
+1. Compare two replays and check recall, sentence support, false abstentions
+   and the gate verdict against their JSON reports.
+2. Select **Flagged only**. Open a question with the keyboard and check its
+   reference, observed answer and rule rationale against the saved case.
+3. Compare against a run with a measured regression and inspect the metric
+   names and deltas. An incompatible split or method displays a comparison
+   error. An empty collection displays the command-line next step.
+4. Record the run IDs, corpus, assessor, viewport and observations in the
+   sprint sign-off. Agent assessment requires the owner's authorization.
+
 ### Recurring sprint checklist
 
 The owner requested this workflow from Sprint 3 onward:

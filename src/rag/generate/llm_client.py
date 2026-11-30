@@ -68,6 +68,8 @@ class LocalChatProvider:
     max_tokens: int = 512
     on_usage: Callable[[int, int], None] | None = None
     json_output: bool = False
+    on_reply: Callable[[str], None] | None = None
+    replay_seed: int | None = None
 
     def __post_init__(self) -> None:
         if not self.model.strip() or not 1 <= self.port <= 65535 or self.max_tokens < 1:
@@ -87,7 +89,22 @@ class LocalChatProvider:
                 "temperature": 0,
                 "max_tokens": self.max_tokens,
                 **(
-                    {"response_format": {"type": "json_object"}}
+                    {"seed": self.replay_seed, "cache_prompt": False}
+                    if self.replay_seed is not None
+                    else {}
+                ),
+                **(
+                    {
+                        "response_format": {
+                            "type": "json_schema",
+                            "json_schema": {
+                                "name": "supported_quote",
+                                "schema": prompt.response_schema,
+                            },
+                        }
+                    }
+                    if prompt.response_schema is not None
+                    else {"response_format": {"type": "json_object"}}
                     if self.json_output
                     else {}
                 ),
@@ -130,6 +147,8 @@ class LocalChatProvider:
             raise ProviderError(
                 "Expected one chat choice with message.content and finish_reason."
             ) from exc
+        if self.on_reply is not None:
+            self.on_reply(choice.message.content)
         if choice.finish_reason != "stop":
             raise InvalidModelReply(
                 f"Chat finished with {choice.finish_reason!r}. "
@@ -138,20 +157,19 @@ class LocalChatProvider:
         return choice.message.content
 
 
-def generate_reply(
+def request_completion(
     prompt: GroundedPrompt,
     provider: CompletionProvider,
     *,
     timeout_seconds: float = 60,
     max_attempts: int = 2,
-) -> ModelReply:
-    """Request one completion and resolve its references against this prompt."""
+) -> str:
+    """Request one completion with bounded transport retries."""
     if not isfinite(timeout_seconds) or timeout_seconds <= 0 or max_attempts < 1:
         raise ValueError("Use a finite positive timeout and at least one attempt.")
     for attempt in range(1, max_attempts + 1):
         try:
-            raw = provider.complete(prompt, timeout_seconds=timeout_seconds)
-            break
+            return provider.complete(prompt, timeout_seconds=timeout_seconds)
         except TimeoutError as exc:
             if attempt == max_attempts:
                 raise GenerationTimeout(
@@ -168,6 +186,20 @@ def generate_reply(
             raise
         except Exception as exc:
             raise ProviderError("Completion failed. Check the model provider.") from exc
+    raise AssertionError("At least one completion attempt is required")
+
+
+def generate_reply(
+    prompt: GroundedPrompt,
+    provider: CompletionProvider,
+    *,
+    timeout_seconds: float = 60,
+    max_attempts: int = 2,
+) -> ModelReply:
+    """Resolve the provider's completion against this prompt's references."""
+    raw = request_completion(
+        prompt, provider, timeout_seconds=timeout_seconds, max_attempts=max_attempts
+    )
 
     try:
         return prompt.validate_reply(raw)
