@@ -42,3 +42,10 @@ The [implementation push](https://github.com/Mustafa777Xo/doc-grounded-rag/actio
 ran one Ubuntu feedback job. The full compatibility matrix runs on the release
 PR. A matching merge tree reuses that result. A direct push to the unprotected
 main branch still receives the full gate.
+
+The [first release PR](https://github.com/Mustafa777Xo/doc-grounded-rag/actions/runs/46404859971)
+passed all three Python jobs and Chromium. Its [main push](https://github.com/Mustafa777Xo/doc-grounded-rag/actions/runs/46405285672)
+repeated them because GitHub cleared the workflow run's associated PR list on
+merge. The corrected route reads the head SHA from the merged PR, finds the
+successful PR workflow at that SHA and checks the merged tree against the
+tree recorded by its successful browser job.
