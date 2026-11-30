@@ -62,3 +62,119 @@ Every new retrieval comparison records `configuration.dataset_pin` and
 the expected revision before opening the index. Omitting the option records
 the revision actually loaded. Canonical hashes survive whitespace formatting
 and OS line-ending changes. Historical reports retain their original format.
+
+## Run the end-to-end benchmark
+
+Build the benefits index with `python scripts/dev.py lab-index` in the locked
+environment. Start the local llama.cpp server and set `GENERATION_PORT` in the
+environment or local `.env` to its port. Supply the actual GGUF path loaded
+by the server and its build ID. The runner hashes that file and records the
+declared runtime alongside the retrieval model revisions and index fingerprint.
+[Local model setup](grounded-generation-and-citations.md#run-the-answer-pipeline)
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file data/s4-runtime/qwen.gguf --runtime-version b12857-2f94007cc
+```
+
+All four retrieval methods see one verified index snapshot. Every development
+question gets one generation evaluation using the hybrid-reranked evidence by
+default. Use `--answer-mode` to change that selection, `--split` to select a
+different split and `--k` to set the metric cutoff. Generation uses the
+configured final passage count. Evaluation requests set temperature 0, seed
+42 and disable prompt-cache reuse. The latter can otherwise change the effective
+batch and logits. Record the machine and server settings when reproducing a
+measurement. [llama.cpp server options](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
+
+The command prints a unique run directory under `eval/runs/`. Its contents
+appear together after computation finishes. Operational failures produce a
+nonzero exit and remain visible in the report when query execution was reached.
+Configuration and data preflight failures exit before publishing a run.
+
+| Artifact | Inspection |
+| --- | --- |
+| `config.json` | Run settings, dataset pin, model identity, index hash, package versions and application source hash |
+| `retrieval.json` | All four ranked lists, missed labeled chunks at k, per-mode means, population standard deviations across answerable queries and paired dense-baseline deltas |
+| `answers.json` | Query IDs, captured model text when returned, proposed claims, packed excerpts, source coordinates, final answers and errors |
+| `report.json` and `report.md` | Metrics, expected and observed answers, per-case diagnoses and recurring error patterns |
+| `baseline.json` | Compact comparison input, including query hash, method, split, cutoff and metric values |
+
+### Interpreting scores
+
+- **Ranking** uses Precision@k, Recall@k, MRR over the returned list, and
+  nDCG@k. Failed answerable queries contribute zero. Population standard
+  deviation describes variation across questions. No-answer queries have
+  undefined ranking metrics.
+- **Reference token F1** uses multiset overlap of Unicode word tokens after
+  case folding. **Evidence completeness** is the fraction of labeled excerpts
+  present in claim text with a valid citation to that excerpt's chunk, after
+  case and whitespace normalization. Scores average over answerable questions.
+  An abstention or failure scores zero there. Both proxies are sensitive to
+  paraphrases, and token overlap alone can reward an incorrect number or date.
+- **Citation coverage** is the fraction of published claims for which every
+  reference resolves to the packed passage and the original chunk, file, page
+  and character span. **Faithfulness** additionally requires the strict
+  sentence-support and conflict check. An off-label citation can be genuine
+  and still answer the wrong question. The report counts those separately.
+- **Unsupported-claim rates** use published claims and proposed claims as
+  separate denominators. Null means the denominator is empty. Identifiable
+  claims in rejected structured replies are counted. Free text that cannot
+  be parsed remains available as a raw reply with its pipeline error.
+- **Abstention** is reported by outcome. A reference with evidence that
+  receives an abstention is counted as a false abstention. This convention
+  includes ambiguous questions with a clarification reference. Inspect their
+  diagnosis before deciding whether an abstention was appropriate. Provider
+  failures count as errors. No-answer cases distinguish correct abstention
+  from an answer the system should have withheld.
+
+### Investigate a failure
+
+Read the question, reference, observed answer and rationale in `report.md`.
+Use the corresponding query ID in the raw files to check the first matching rule.
+
+| Primary finding | Evidence to inspect |
+| --- | --- |
+| `pipeline_error`, `retrieval_error` | Failed stage, recorded error and availability of the local services |
+| `retrieval_miss`, `rerank_miss` | Labeled chunks absent from final results. A hybrid hit that disappears after reranking identifies a rerank miss. |
+| `chunking_miss` | A labeled chunk was retrieved but its labeled excerpt did not survive packing. Selection and truncation are both possible causes. |
+| `citation_miss` | Invalid reference or a published claim without a valid source among the reference labels |
+| `generation_miss` | False answer, rejected proposal, failed sentence support, missing labeled excerpt, or malformed model reply |
+| `insufficient_evidence_false_negative` | Labeled evidence reached the model and the model abstained |
+| `ambiguous` | Reference calls for clarification and the preceding checks did not identify a more specific failure |
+
+The priority list ranks categories by frequency and includes query IDs.
+Investigate risk and examples before selecting a fix. These diagnoses are
+rule-based explanations; source review can establish a different cause.
+
+## Compare experiments and gate regressions
+
+Replace RUN_ID with the directory printed by the runner.
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev.baseline.json --candidate eval/runs/RUN_ID/baseline.json
+```
+
+The comparison requires the same dataset pin, ordered queries, split, answer
+method, cutoff and use of injected components. It exits 1 on incompatible
+inputs or a regression. For a fixed replay, the measured baseline supplies
+minimum recall, MRR, nDCG, citation coverage, faithfulness and evidence
+completeness. Error, false-answer and false-abstention counts may not rise.
+A defined baseline rate becoming undefined fails. Numerical tolerance is
+1e-9; wall-clock latency has no gate. Small-sample mean changes are review
+triggers, without a claim of statistical significance.
+
+The existing cross-platform CI Python check runs the full keyword retrieval,
+packing, strict validation and scoring path against a separate measured
+first-sentence test-provider baseline. The live Qwen baseline is a local
+promotion check for model or generation changes. Keep the live and CI
+baselines distinct.
+
+For an intentional tradeoff, retain the original baseline and failing run.
+Record the following in the PR and propose the replacement baseline as a
+reviewed file change. A reviewed replacement becomes the new comparison input.
+
+| Experiment log field | Record |
+| --- | --- |
+| Hypothesis and change | Which stage and failure group should improve, and what changed |
+| Evidence | Both run IDs, dataset pin, split, model identities and settings |
+| Result | Metric deltas, newly failed queries, recoveries and remaining risks |
+| Decision | Adopt, revise or reject; rationale, reviewer and follow-up |

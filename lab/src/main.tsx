@@ -35,6 +35,7 @@ import type {
 } from "./types";
 import "./style.css";
 import { AnswerPanel } from "./AnswerPanel";
+import { EvaluationPanel } from "./EvaluationPanel";
 
 const modes: Record<Mode, string> = {
   dense: "Dense",
@@ -321,13 +322,20 @@ function App() {
                 : "Index unavailable"}
           </span>
           <span className="divider">/</span>
-          <span>Sprint 03</span>
+          <span>Sprint 05</span>
         </div>
       </header>
       <div className="intro">
         <div>
           <h1>
-            {["Retrieval bench", "Label review", "Manual assessments"][tab]}
+            {
+              [
+                "Retrieval bench",
+                "Label review",
+                "Manual assessments",
+                "Evaluation runs",
+              ][tab]
+            }
           </h1>
           <p className="subtitle">
             {
@@ -335,11 +343,11 @@ function App() {
                 "One question. Four methods. Follow the evidence.",
                 "Check each expectation against the original source.",
                 "Turn a saved run into a clear observation and next action.",
+                "Compare a benchmark run and inspect the questions behind its scores.",
               ][tab]
             }
           </p>
         </div>
-        <span className="sprint-state">Quality validation open</span>
       </div>
       {error && (
         <div className="banner error" role="alert">
@@ -386,6 +394,7 @@ function App() {
                 <Tab>
                   <span>Assessments</span>
                 </Tab>
+                <Tab>Evaluations</Tab>
               </TabList>
               <Button
                 className="text-button"
@@ -399,8 +408,8 @@ function App() {
                 <Icon name="download" /> Export reviews
               </Button>
             </div>
-            <div className={`workspace ${tab === 2 ? "wide" : ""}`}>
-              {tab !== 2 && (
+            <div className={`workspace ${tab >= 2 ? "wide" : ""}`}>
+              {tab < 2 && (
                 <aside
                   className={`library ${libraryOpen ? "expanded" : ""}`}
                   aria-label="Benchmark questions"
@@ -1140,6 +1149,9 @@ function App() {
                       ))}
                     </section>
                   </div>
+                </TabPanel>
+                <TabPanel>
+                  <EvaluationPanel read={api} />
                 </TabPanel>
               </TabPanels>
             </div>

@@ -1,6 +1,68 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
+test("compares evaluation runs and drills into a flagged question", async ({
+  page,
+}) => {
+  const current = "a".repeat(32),
+    baseline = "b".repeat(32);
+  await mock(page);
+  await page.route("**/api/evaluations**", async (route) => {
+    const url = new URL(route.request().url());
+    const summary = {
+      run_id: current,
+      dataset_pin: { dataset_id: "benefits.v1" },
+      split: "dev",
+      mode: "hybrid_rerank",
+      metrics: { mrr: 0.5 },
+      injected: true,
+    };
+    const comparison = {
+      report: {
+        baseline: summary,
+        created_at: "2026-11-30T10:00:00Z",
+        cases: [
+          {
+            query_id: "q1",
+            question: "When is it due?",
+            observed: "No evidence.",
+            expected: "30 days.",
+            scores: { outcome: "false_abstention" },
+            finding: {
+              category: "generation_miss",
+              rationale: "Evidence in context.",
+            },
+            missed_chunks: [],
+          },
+        ],
+      },
+      baseline: url.search ? { ...summary, metrics: { mrr: 1 } } : null,
+      regressions: url.search ? ["mrr: 1 -> 0.5"] : null,
+    };
+    await route.fulfill({
+      json: url.pathname.endsWith("/evaluations")
+        ? [current, baseline]
+        : comparison,
+    });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("tab", { name: "Evaluations" }).click();
+  await page.getByLabel("Compare with").selectOption(baseline);
+  await expect(page.getByText("Regression detected")).toBeVisible();
+  await page.getByLabel("Flagged only").check();
+  const row = page.getByText("q1 · When is it due?");
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByText("30 days.", { exact: false }).last(),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+});
+
 const fixture = "../tests/fixtures/evaluation/benefits_v1/";
 const jsonl = (name: string) =>
   readFileSync(fixture + name, "utf8")

@@ -1,0 +1,35 @@
+{
+  "schema_version": "quality_baseline.v1",
+  "run_id": "7062731b40c04e95b560cb3b87c22fc9",
+  "dataset_pin": {
+    "schema_version": "evaluation_dataset_pin.v1",
+    "dataset_id": "fictional-benefits-queries.v1",
+    "manifest_sha256": "edf1bbc2282b680d5d47a7e80e63cc8aaddc87536f6b0a5fe06aff64be485def"
+  },
+  "selected_queries_sha256": "4e5eed2037c4103dbd89fec625fb07ac9456775f4cbb52ff9366472bd88b9a0a",
+  "split": "dev",
+  "mode": "keyword",
+  "k": 5,
+  "metrics": {
+    "citation_coverage": 1.0,
+    "faithfulness": 1.0,
+    "unsupported_claim_rate": 0.0,
+    "proposed_unsupported_rate": 0.0,
+    "abstention_rate": 0.0,
+    "false_abstentions": 0.0,
+    "correct_abstentions": 0.0,
+    "false_answers": 2.0,
+    "pipeline_errors": 0.0,
+    "reference_f1": 0.40749363816153,
+    "evidence_completeness": 0.5,
+    "precision_at_k": 0.2142857142857143,
+    "precision_at_k_sd": 0.05150787536377128,
+    "recall_at_k": 0.9464285714285714,
+    "recall_at_k_sd": 0.19315453261414228,
+    "mrr": 0.8809523809523809,
+    "mrr_sd": 0.23084189797220614,
+    "ndcg_at_k": 0.8897892522956404,
+    "ndcg_at_k_sd": 0.2314696932846025
+  },
+  "injected": true
+}

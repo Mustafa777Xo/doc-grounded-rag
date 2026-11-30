@@ -95,6 +95,7 @@ def run_comparison(
     provider_factory: Callable[[], EmbeddingProvider] | None = None,
     reranker_factory: RerankerFactory | None = None,
     logger: logging.Logger | None = None,
+    on_evaluated: Callable[[QueryEvaluation], None] | None = None,
 ) -> dict[str, object]:
     if split not in {"dev", "test"}:
         raise ValueError("split must be dev or test")
@@ -170,6 +171,9 @@ def run_comparison(
             return service.run(query_id=query.query_id, text=query.query, mode=selected)
 
         mode_records = evaluate_queries(queries, run_query, mode=mode, k=k)
+        if on_evaluated is not None:
+            for record in mode_records:
+                on_evaluated(record)
         records.extend(mode_records)
         summaries[mode.value] = aggregate(mode_records)
     config = settings.model_dump(mode="json")
@@ -206,7 +210,18 @@ def run_comparison(
         "aggregates": summaries,
         "baseline_mode": "dense" if RetrievalMode.DENSE in selected_modes else None,
         "deltas_vs_dense": compare_to_dense(records),
-        "per_query": [record.to_dict() for record in records],
+        "per_query": [
+            {
+                **record.to_dict(),
+                "missed_chunk_ids": sorted(
+                    set(record.query.relevant_chunk_ids)
+                    - {c.chunk.chunk_id for c in record.result.candidates[:k]}
+                )
+                if record.result and not record.error
+                else list(record.query.relevant_chunk_ids),
+            }
+            for record in records
+        ],
     }
 
 

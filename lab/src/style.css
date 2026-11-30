@@ -262,6 +262,50 @@ fieldset {
 .workspace.wide {
   grid-template-columns: 1fr;
 }
+.evaluation-selects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.evaluation-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.evaluation-panel table {
+  width: 100%;
+  max-width: 48rem;
+  margin: 20px 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.evaluation-panel caption {
+  padding-bottom: 8px;
+  text-align: left;
+  font-weight: 600;
+}
+.evaluation-panel td,
+.evaluation-panel th {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.evaluation-panel th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.evaluation-panel details {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.evaluation-panel summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.evaluation-panel .section-heading input {
+  width: auto;
+  min-height: auto;
+}
 .library {
   position: sticky;
   top: 20px;
@@ -1173,7 +1217,8 @@ pre {
     gap: 0;
   }
   .tabs {
-    gap: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
     width: 100%;
   }
   .tabs button {

@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from statistics import pstdev
 
 from rag.contracts import RetrievalResult
 from rag.contracts.retrieval import RetrievalMode
@@ -110,6 +111,14 @@ def aggregate(records: Sequence[QueryEvaluation]) -> dict[str, object]:
             not r.query.answerable and r.error is not None for r in records
         ),
         "metrics": means,
+        "metric_sd": {
+            "mrr" if name == "reciprocal_rank" else name: pstdev(
+                r.metrics.to_dict()[name] if r.metrics else 0.0 for r in answerable
+            )
+            if answerable
+            else None
+            for name in names
+        },
         "latency_ms": {
             "p50": percentile(latencies, 0.5),
             "p95": percentile(latencies, 0.95),

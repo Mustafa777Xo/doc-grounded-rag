@@ -322,6 +322,17 @@ Before merging, confirm:
 Sprint 5 uses a versioned dataset pin to replay the reviewed inputs. See the
 [evaluation input contract and development run](docs/evaluation-and-error-analysis.md).
 
+The unified benchmark runs four retrieval methods and scores grounded answers.
+With the local benefits index and generation server ready, run:
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file data/s4-runtime/qwen.gguf --runtime-version b12857-2f94007cc
+uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev.baseline.json --candidate eval/runs/RUN_ID/baseline.json
+```
+
+Use the printed run ID in the second command. Open `report.md` in that run
+directory or choose **Evaluations** in the lab for question-level findings.
+
 The versioned retrieval fixture contains 28 source-labeled questions over 14
 synthetic employee-benefits pages, with fixed development/test splits. Labels
 include exact evidence excerpts and explicit no-answer cases. All 28 decisions

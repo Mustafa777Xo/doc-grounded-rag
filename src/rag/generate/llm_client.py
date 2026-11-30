@@ -68,6 +68,8 @@ class LocalChatProvider:
     max_tokens: int = 512
     on_usage: Callable[[int, int], None] | None = None
     json_output: bool = False
+    on_reply: Callable[[str], None] | None = None
+    replay_seed: int | None = None
 
     def __post_init__(self) -> None:
         if not self.model.strip() or not 1 <= self.port <= 65535 or self.max_tokens < 1:
@@ -86,6 +88,11 @@ class LocalChatProvider:
                 "stream": False,
                 "temperature": 0,
                 "max_tokens": self.max_tokens,
+                **(
+                    {"seed": self.replay_seed, "cache_prompt": False}
+                    if self.replay_seed is not None
+                    else {}
+                ),
                 **(
                     {"response_format": {"type": "json_object"}}
                     if self.json_output
@@ -130,6 +137,8 @@ class LocalChatProvider:
             raise ProviderError(
                 "Expected one chat choice with message.content and finish_reason."
             ) from exc
+        if self.on_reply is not None:
+            self.on_reply(choice.message.content)
         if choice.finish_reason != "stop":
             raise InvalidModelReply(
                 f"Chat finished with {choice.finish_reason!r}. "

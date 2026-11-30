@@ -2,6 +2,7 @@
 
 import sys
 import time
+from collections.abc import Callable
 from functools import partial
 from typing import Literal
 
@@ -75,6 +76,8 @@ def answer_retrieval(
     provider: CompletionProvider | None = None,
     offsets: TokenOffsets | None = None,
     style: AnswerStyle = AnswerStyle.CONCISE,
+    on_reply: Callable[[str], None] | None = None,
+    replay_seed: int | None = None,
 ) -> AnswerReport:
     started = time.perf_counter()
     context = None
@@ -110,6 +113,8 @@ def answer_retrieval(
                     settings.generation_max_tokens,
                     on_usage=usage,
                     json_output=True,
+                    on_reply=on_reply,
+                    replay_seed=replay_seed,
                 ),
             )
             stage = "citation_mapping"

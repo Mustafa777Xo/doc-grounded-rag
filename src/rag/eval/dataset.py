@@ -275,7 +275,13 @@ def load_dataset(
             else _local_file(root, manifest.chunks_file)
         )
         chunk_records = _records(corpus_path)
-        chunks = tuple(ChunkRecord.from_dict(record).chunk for record in chunk_records)
+        parsed = []
+        for number, record in enumerate(chunk_records, 1):
+            try:
+                parsed.append(ChunkRecord.from_dict(record).chunk)
+            except (ValueError, RuntimeError) as exc:
+                raise DatasetValidationError(f"{corpus_path}:{number}: {exc}") from exc
+        chunks = tuple(parsed)
         queries = load_queries(_local_file(root, manifest.queries_file), chunks)
         dataset = EvaluationDataset(manifest=manifest, chunks=chunks, queries=queries)
         dataset.verify_contents()
