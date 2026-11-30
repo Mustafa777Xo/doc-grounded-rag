@@ -12,7 +12,9 @@ S4-01 is implemented. The [answer and citation contract](../grounded-generation-
 validates claim references and source coordinates at the generation boundary.
 S4-02 is implemented. The [context packer](../grounded-generation-and-citations.md#pack-evidence-from-a-retrieval-result)
 selects diverse passages within an explicit token budget and preserves their source spans.
-S4-03 is next and will build the grounded prompt template.
+S4-03 is implemented. The [grounded prompt](../grounded-generation-and-citations.md#build-the-grounded-prompt)
+specifies cited claims and abstention for both answer styles. S4-04 is next and
+will connect a generation provider and handle response parsing and failures.
 
 ## Playground and manual-assessment checkpoint
 

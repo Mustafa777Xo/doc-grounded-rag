@@ -89,6 +89,39 @@ cannot fit. A zero budget produces empty context. `budget_limited` and a
 warning record token-budget cuts and omissions; stopping at the requested
 passage count alone leaves the flag false.
 
-The no-op generator exercises answer serialization. The next sprint task uses
-the evidence block and citation map to build the grounded prompt.
-[Execution board](sprints/SPRINT_4_EXECUTION_BOARD.md)
+## Build the grounded prompt
+
+Pass the retrieval query and packed context to `build_grounded_prompt`. Its
+`system` message contains the grounding instructions and JSON reply format.
+Its `user` message encodes the original question and an ordered array of
+evidence records. Each record contains the citation ID and the exact packed
+excerpt. File names, page numbers and offsets stay in the application's citation
+map. When allocating a model window, count the complete messages with the
+provider's chat template, including JSON framing and the reserved reply budget.
+
+```python
+from rag.generate import AnswerStyle, build_grounded_prompt
+
+prompt = build_grounded_prompt(result.query, context, style=AnswerStyle.CONCISE)
+messages = [
+    {"role": "system", "content": prompt.system},
+    {"role": "user", "content": prompt.user},
+]
+```
+
+Concise style asks for short claims. Detailed style asks for supported
+conditions and exceptions. Both require a citation for every claim and instruct
+the model to abstain when the passages are insufficient or conflict on a
+necessary fact.
+
+For the handbook example above, this is a valid model reply:
+
+```json
+{"status":"grounded_answer","claims":[{"text":"Submit claims within 30 days.","citation_ids":["c1"]}]}
+```
+
+`prompt.validate_reply(raw_json)` validates the reply structure and resolves
+reference membership against the packed IDs. An abstention uses
+`{"status":"insufficient_evidence","claims":[]}`. The provider adapter will
+handle generation errors. Checking whether the cited text actually supports
+a claim is a later guardrail. [Execution board](sprints/SPRINT_4_EXECUTION_BOARD.md)
