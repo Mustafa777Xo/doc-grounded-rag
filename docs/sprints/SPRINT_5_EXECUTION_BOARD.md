@@ -6,6 +6,17 @@ Duration: 3-4 days
 
 Suggested GitHub labels: `sprint-5`, `evaluation`, `error-analysis`, `metrics`, `experimentation`
 
+## Progress
+
+Sprint 5 started on 2026-11-30. S5-01 is implemented on `dev`. The existing
+typed question, relevance and reference-answer records are the shared inputs
+for retrieval and grounded-answer evaluation. Retrieval comparisons now record
+the dataset pin and selected query hash. A replay can enforce the committed pin
+before inference. [Canonical inputs and split policy](../evaluation-and-error-analysis.md)
+
+S5-02 is next. Verify the shared loader against generation evaluation cases,
+including ambiguous and unanswerable questions and invalid cross-file links.
+
 ## Playground and manual-assessment checkpoint
 
 From Sprint 3 onward, the owner requires the smallest useful local Headless UI

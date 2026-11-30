@@ -319,6 +319,9 @@ Before merging, confirm:
 
 ## Evaluation
 
+Sprint 5 uses a versioned dataset pin to replay the reviewed inputs. See the
+[evaluation input contract and development run](docs/evaluation-and-error-analysis.md).
+
 The versioned retrieval fixture contains 28 source-labeled questions over 14
 synthetic employee-benefits pages, with fixed development/test splits. Labels
 include exact evidence excerpts and explicit no-answer cases. All 28 decisions

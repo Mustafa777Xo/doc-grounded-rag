@@ -16,7 +16,12 @@ from rag.config import Settings
 from rag.contracts import RetrievalCandidate, RetrievalQuery, RetrievalResult
 from rag.contracts.retrieval import RetrievalMode, RetrieverSource, ScoreProvenance
 from rag.embed import HashEmbeddingProvider
-from rag.eval.dataset import EvaluationDataset, EvaluationQuery, load_dataset
+from rag.eval.dataset import (
+    EvaluationDataset,
+    EvaluationQuery,
+    canonical_sha256,
+    load_dataset,
+)
 from rag.eval.retrieval_runner import aggregate, compare_to_dense, evaluate_queries
 from rag.index import SQLiteVectorStore
 from rag.logging import StageError
@@ -27,6 +32,7 @@ from rag.rerank.cross_encoder import PairScore, RerankerUnavailableError
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/evaluation/benefits_v1"
+PIN = ROOT / "configs/evaluation/benefits-v1.pin.json"
 LOGGER = logging.Logger("evaluation-test")
 
 
@@ -105,6 +111,10 @@ def test_four_modes_share_corpus_and_record_versions_budgets_and_deltas(
     assert report["configuration"]["final_result_count"] == 5
     assert report["configuration"]["rerank_candidate_count"] == 10
     assert report["dataset"]["queries_sha256"] == dataset.manifest.queries_sha256
+    assert report["configuration"]["dataset_pin"] == json.loads(PIN.read_text())
+    assert report["configuration"]["selected_queries_sha256"] == canonical_sha256(
+        [q.model_dump(mode="json") for q in dataset.queries if q.split == "dev"]
+    )
     assert len(report["index"]["sha256"]) == 64
     assert report["index"]["schema"]["model_name"] == HashEmbeddingProvider().model_name
     assert report["environment"]["packages"]["bm25s"] == "0.3.10"
@@ -176,6 +186,18 @@ def test_keyword_does_not_load_models_and_can_return_zero_results(
     dataset, settings = indexed
     query = dataset.queries[15].model_copy(update={"query": "zzzxxyy"})
     dataset = replace(dataset, queries=(query,))
+    with pytest.raises(ValueError, match="query fingerprint mismatch"):
+        run_comparison(dataset, settings)
+    dataset = replace(
+        dataset,
+        manifest=dataset.manifest.model_copy(
+            update={
+                "dataset_id": "empty-keyword-fixture.v1",
+                "split_counts": {"dev": 1, "test": 0},
+                "queries_sha256": canonical_sha256([query.model_dump(mode="json")]),
+            }
+        ),
+    )
 
     def fail() -> HashEmbeddingProvider:
         pytest.fail("keyword-only must not construct a model")
@@ -406,6 +428,8 @@ def test_keyword_cli_subprocess_runs_without_models(
             "rag.pipeline.evaluate_retrieval",
             "--manifest",
             str(FIXTURE / "manifest.json"),
+            "--dataset-pin",
+            str(PIN),
             "--index",
             str(settings.vector_index_path),
             "--collection",
@@ -427,6 +451,38 @@ def test_keyword_cli_subprocess_runs_without_models(
     report = json.loads(output.read_text(encoding="utf-8"))
     assert len(report["per_query"]) == 12
     assert report["configuration"]["split"] == "test"
+
+
+@pytest.mark.parametrize("changed", ["manifest_sha256", "dataset_id", "missing_id"])
+def test_invalid_pin_fails_before_opening_index(tmp_path: Path, changed: str) -> None:
+    pin = json.loads(PIN.read_text())
+    if changed == "missing_id":
+        del pin["dataset_id"]
+    else:
+        pin[changed] = "0" * 64
+    supplied = tmp_path / "pin.json"
+    supplied.write_text(json.dumps(pin), encoding="utf-8")
+    index = tmp_path / "unused.sqlite"
+    report = tmp_path / "report.json"
+    output = io.StringIO()
+    assert (
+        main(
+            [
+                "--manifest",
+                str(FIXTURE / "manifest.json"),
+                "--dataset-pin",
+                str(supplied),
+                "--index",
+                str(index),
+                "--output",
+                str(report),
+            ],
+            stdout=output,
+        )
+        == 1
+    )
+    assert json.loads(output.getvalue())["error"]["stage"] == "dataset"
+    assert not index.exists() and not report.exists()
 
 
 def test_missing_dataset_is_preflight_failure_without_report(tmp_path: Path) -> None:

@@ -20,10 +20,12 @@ from rag.contracts.retrieval import RetrievalMode
 from rag.embed import EmbeddingProvider, SentenceTransformerEmbeddingProvider
 from rag.embed.sentence_transformer import DEFAULT_EMBEDDING_DIMENSION
 from rag.eval.dataset import (
+    DatasetPin,
     EvaluationDataset,
     EvaluationQuery,
     canonical_sha256,
     load_dataset,
+    read_json,
 )
 from rag.eval.retrieval_metrics import METRICS_VERSION
 from rag.eval.retrieval_runner import (
@@ -101,6 +103,7 @@ def run_comparison(
     selected_modes = tuple(RetrievalMode(m) for m in modes)
     if not selected_modes or len(set(selected_modes)) != len(selected_modes):
         raise ValueError("modes must be nonempty and unique")
+    dataset.verify_contents()
     queries = tuple(q for q in dataset.queries if q.split == split)
     if not queries:
         raise ValueError("selected split has no queries")
@@ -170,7 +173,17 @@ def run_comparison(
         records.extend(mode_records)
         summaries[mode.value] = aggregate(mode_records)
     config = settings.model_dump(mode="json")
-    config.update({"split": split, "k": k, "modes": [m.value for m in selected_modes]})
+    config.update(
+        {
+            "dataset_pin": DatasetPin.from_manifest(dataset.manifest).model_dump(),
+            "selected_queries_sha256": canonical_sha256(
+                [q.model_dump(mode="json") for q in queries]
+            ),
+            "split": split,
+            "k": k,
+            "modes": [m.value for m in selected_modes],
+        }
+    )
     return {
         "schema_version": REPORT_VERSION,
         "metrics_version": METRICS_VERSION,
@@ -207,6 +220,9 @@ def main(
 ) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
+    parser.add_argument(
+        "--dataset-pin", type=Path, help="Require this exact reviewed dataset revision"
+    )
     parser.add_argument("--index", required=True, type=Path)
     parser.add_argument("--collection", default="default")
     parser.add_argument("--output", required=True, type=Path)
@@ -250,6 +266,10 @@ def main(
         logger.setLevel(settings.log_level)
         stage = "dataset"
         dataset = load_dataset(args.manifest)
+        if args.dataset_pin is not None:
+            DatasetPin.model_validate(read_json(args.dataset_pin)).verify(
+                dataset.manifest
+            )
         stage = "comparison"
         report = run_comparison(
             dataset,
