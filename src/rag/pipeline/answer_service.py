@@ -7,7 +7,7 @@ from collections.abc import Callable
 from functools import partial
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from rag.config import Settings
 from rag.contracts import AnswerWithCitations, PackedContext, RetrievalResult
@@ -29,10 +29,11 @@ from rag.generate.quote_selection import (
     clarify_contrasting_rules,
     select_responsive_quote,
 )
-from rag.logging import get_logger
+from rag.logging import current_run_id, get_logger, run_scope
 
 
 class AnswerReport(BaseModel):
+    run_id: str = Field(default_factory=current_run_id)
     schema_version: Literal["answer_run.v1"] = "answer_run.v1"
     query_id: str
     question: str
@@ -75,6 +76,7 @@ class AnswerReport(BaseModel):
         }
 
 
+@run_scope()
 def answer_retrieval(
     result: RetrievalResult,
     settings: Settings,
@@ -121,6 +123,7 @@ def answer_retrieval(
                 json_output=True,
                 on_reply=on_reply,
                 replay_seed=replay_seed,
+                timeout_seconds=settings.generation_timeout_seconds,
             )
             reply = generate_reply(prompt, client)
             stage = "citation_mapping"
@@ -229,4 +232,15 @@ def answer_retrieval(
     report.input_tokens = inputs
     report.output_tokens = outputs
     report.latency_ms = (time.perf_counter() - started) * 1000
+    get_logger(name="rag.answer", level=settings.log_level, stream=sys.stderr).info(
+        "Answer finished",
+        extra={
+            "event": "answer_complete",
+            "stage": report.error_stage or "generation",
+            "query_id": query_id,
+            "outcome": report.answer.status,
+            "profile": settings.profile,
+            "duration_ms": report.latency_ms,
+        },
+    )
     return report

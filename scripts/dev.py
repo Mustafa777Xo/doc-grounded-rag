@@ -40,7 +40,7 @@ def setup() -> None:
     print(f"Development configuration ready in {ROOT}")
 
 
-def check() -> None:
+def static_checks() -> None:
     run_module("ruff", "check", ".")
     run_module("ruff", "format", "--check", ".")
     run_module(
@@ -53,9 +53,64 @@ def check() -> None:
         "scripts/compare_host_profiles.py",
         "scripts/validate_host_profile.py",
     )
+
+
+def check() -> None:
+    static_checks()
     run_module(
         "pytest", "--cov=rag", "--cov-report=term-missing", "--cov-fail-under=60"
     )
+
+
+def feedback(base: str) -> None:
+    """Select behavioral regressions for the changed areas, or use the whole suite."""
+    static_checks()
+    changes = (
+        subprocess.run(
+            ["git", "diff", "--name-only", base, "HEAD", "--"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        if len(base) == 40 and all(c in "0123456789abcdef" for c in base)
+        else None
+    )
+    paths = changes.stdout.splitlines() if changes and changes.returncode == 0 else []
+    groups = {
+        "src/rag/generate/": [
+            "tests/test_answer_pipeline.py",
+            "tests/test_llm_client.py",
+            "tests/test_quality_evaluation.py",
+        ],
+        "src/rag/eval/": [
+            "tests/test_quality_evaluation.py",
+            "tests/test_retrieval_metrics.py",
+        ],
+        "src/rag/pipeline/answer": [
+            "tests/test_answer_pipeline.py",
+            "tests/test_quality_evaluation.py",
+        ],
+        "src/rag/index/": ["tests/test_embed_index_pipeline.py"],
+        "src/rag/config.py": ["tests/test_config.py", "tests/test_operations.py"],
+    }
+    tests: set[str] = set()
+    for path in paths:
+        if (
+            path.startswith("tests/test_")
+            and path.endswith(".py")
+            and (ROOT / path).is_file()
+        ):
+            tests.add(path)
+            continue
+        matches = next((v for k, v in groups.items() if path.startswith(k)), None)
+        if matches:
+            tests.update(matches)
+        elif path.startswith(
+            ("src/", "scripts/", "tests/", "configs/", ".github/")
+        ) or path in ("uv.lock", "pyproject.toml", ".python-version"):
+            tests.clear()
+            break
+    run_module("pytest", "-q", *sorted(tests))
 
 
 def smoke() -> None:
@@ -133,12 +188,18 @@ def models() -> None:
     )
 
 
-def lab_build() -> None:
+def lab_build(*, release: bool = False) -> None:
     """Install the locked frontend dependencies and build local static assets."""
     npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
     if npm is None:
         raise RuntimeError("Install Node.js 24 (see .node-version), including npm")
-    for args in (("ci", "--no-audit", "--no-fund"), ("run", "build")):
+    commands: list[tuple[str, ...]] = [("ci", "--no-audit", "--no-fund")]
+    if release:
+        commands.append(("run", "format:check"))
+    commands.append(("run", "build"))
+    if release:
+        commands.append(("test",))
+    for args in commands:
         subprocess.run([npm, *args], cwd=ROOT / "lab", check=True)
 
 
@@ -168,15 +229,26 @@ def main() -> int:
             "lab-build",
             "lab-index",
             "lab",
+            "release",
+            "feedback",
+            "health",
+            "demo",
         ),
     )
     args, extra = parser.parse_known_args()
     task = args.task
-    if extra and task != "lab":
-        parser.error("Extra arguments are supported only for the lab server")
+    if extra and task not in {"lab", "feedback", "health", "demo"}:
+        parser.error("Unexpected task arguments")
     try:
         if task == "setup":
             setup()
+        elif task == "release":
+            check()
+            lab_build(release=True)
+        elif task == "feedback":
+            feedback(extra[0] if len(extra) == 1 else "")
+        elif task in {"health", "demo"}:
+            run_module("rag.ops", task, *extra)
         elif task == "check":
             check()
         elif task == "noop":

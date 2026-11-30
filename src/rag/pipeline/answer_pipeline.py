@@ -11,10 +11,13 @@ from typing import TextIO
 
 from rag.config import Settings
 from rag.generate import AnswerStyle
+from rag.health import readiness
+from rag.logging import run_scope
 from rag.pipeline.answer_service import AnswerReport, answer_retrieval
 from rag.pipeline.retrieval_service import RetrievalService
 
 
+@run_scope()
 def main(argv: Sequence[str] | None = None, *, stdout: TextIO | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -58,9 +61,36 @@ def main(argv: Sequence[str] | None = None, *, stdout: TextIO | None = None) -> 
         print(json.dumps(report.to_dict()), file=output)
         return 1
     failed = False
+    unavailable = {}
+    if args.batch is not None:
+        # The answer CLI emits to stdout and has no artifact-storage dependency.
+        components = readiness(settings, None)["components"]
+        unavailable = {
+            k: v["detail"]
+            for k, v in components.items()
+            if k != "storage"
+            and not v["ready"]
+            and not (
+                k == "reranker"
+                and settings.reranker_fallback_on_unavailable
+                and settings.profile != "demo"
+            )
+        }
     for index, question in enumerate(questions, 1):
         query_id = f"q{index}"
         try:
+            if unavailable:
+                stage = next(iter(unavailable))
+                report = AnswerReport.failure(
+                    query_id,
+                    question,
+                    settings.generation_model,
+                    stage,
+                    ValueError(unavailable[stage]),
+                )
+                print(json.dumps(report.to_dict()), file=output, flush=True)
+                failed = True
+                continue
             result = retrieval.run(query_id=query_id, text=question)
             report = answer_retrieval(result, settings, style=AnswerStyle(args.style))
         except Exception as exc:

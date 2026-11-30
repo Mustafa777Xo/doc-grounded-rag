@@ -36,6 +36,7 @@ import type {
 import "./style.css";
 import { AnswerPanel } from "./AnswerPanel";
 import { EvaluationPanel } from "./EvaluationPanel";
+import { HealthPanel } from "./HealthPanel";
 
 const modes: Record<Mode, string> = {
   dense: "Dense",
@@ -322,7 +323,7 @@ function App() {
                 : "Index unavailable"}
           </span>
           <span className="divider">/</span>
-          <span>Sprint 05</span>
+          <HealthPanel />
         </div>
       </header>
       <div className="intro">

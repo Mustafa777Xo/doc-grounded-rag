@@ -6,6 +6,34 @@ Duration: 2-3 days
 
 Suggested GitHub labels: `sprint-6`, `hardening`, `reliability`, `observability`, `docs`, `portfolio`
 
+## Delivery and verification
+
+| Work | Delivered | Evidence |
+| --- | --- | --- |
+| S6-01–04 | Reference-host objectives, validated profiles, bounded waits and retries, component readiness | [Operations runbook](../operations-runbook.md) |
+| S6-05–06 | Versioned readiness and demo JSON, CLI exit codes, run IDs shared by answers and stage events | [Demo guide](../demo-guide.md) |
+| S6-07 | One local release command and change-aware hosted checks | [Release gate](../operations-runbook.md#release-and-ci) |
+| S6-08 | Clean-checkout model replay and assessed playground recovery | [Release evidence](../benchmarks/s6-release/README.md) |
+| S6-09–10 | Architecture, measured tradeoffs, remaining risks and next experiments | [Case study](../architecture-case-study.md) and [roadmap](../limitations-and-roadmap.md) |
+
+## GitHub Actions policy
+
+| Event | Checks |
+| --- | --- |
+| Push to `dev` | For Python changes, run lint, formatting, types and focused Ubuntu regression tests. Start with the existing answer-pipeline and quality-evaluation tests for generation changes. |
+| Open or update a PR targeting `main` | Run the full Python checks on Ubuntu, macOS and Windows, plus the playground build and browser tests on Ubuntu. Test the proposed merge result. |
+| Push to `main` | Reuse a successful PR gate only when the merged tree matches the one it tested. Otherwise run the full gate, including on direct pushes. |
+| Merge queue | Run the full gate on the proposed merge group. |
+| Manual dispatch | Allow the full suite on a selected branch for compatibility investigations. |
+
+The PR gate preserves the existing compatibility and playground check names.
+GitHub reported `main` as unprotected during rollout, so the direct-push
+validation path is necessary.
+New revisions supersede older runs on the same PR. The release suite
+distinguishes a provider outage from insufficient evidence, rejects a valid
+quote from the wrong passage and verifies a second public indexing command
+writes zero unchanged chunks.
+
 ## Playground and manual-assessment checkpoint
 
 From Sprint 3 onward, the owner requires the smallest useful local Headless UI
@@ -13,7 +41,9 @@ lab extension for each sprint, followed by a recorded human manual assessment.
 Follow [the shared lab workflow](../lab.md#required-checkpoint-at-every-sprint-end).
 Automated browser checks and model smoke runs do not replace human assessment or
 that sprint's quality criteria. Record defects against exact run artifacts and
-carry their issue links into the sign-off record.
+carry their issue links into the sign-off record. For Sprint 6 the owner
+authorized a recorded agent assessment. Its findings and run IDs are in the
+[release evidence](../benchmarks/s6-release/README.md).
 
 ## Scope Boundaries
 
@@ -56,7 +86,6 @@ doc-grounded-rag/
   scripts/
     run_demo.sh
     run_eval_baseline.sh
-    smoke_check.sh
   tests/
     test_cli_contract.py
     test_api_contract.py
@@ -64,7 +93,6 @@ doc-grounded-rag/
     test_timeout_handling.py
     test_health_checks.py
     test_observability_events.py
-    test_end_to_end_smoke.py
   docs/
     operations-runbook.md
     demo-guide.md
@@ -157,18 +185,22 @@ doc-grounded-rag/
   - critical failures include actionable context in logs
   - tests validate presence of required observability fields
 
-### S6-07 - Add end-to-end smoke tests and release gate
+### S6-07 - Build a release gate from regression tests
 
 - Type: `testing`
 - Dependencies: S6-03, S6-04, S6-05, S6-06
 - Tasks:
-  - add smoke test covering ingest -> index -> retrieve -> generate -> eval summary
-  - define release gate command that runs lint/type/test + smoke + minimal eval
+  - map existing tests to failures at the ingest, index, retrieval, generation, and evaluation boundaries
+  - compose lint, types, behavioral tests, and the existing pinned evaluation comparison into one command, running each check once
   - ensure deterministic test fixtures for reproducibility
+  - apply the GitHub Actions event policy above and update the README to match
 - Definition of Done:
   - one command validates release readiness locally
   - gate fails on contract, reliability, or major metric regressions
-  - smoke test artifacts are stored for debugging on failure
+  - a degraded fixture fails the gate and identifies the failing stage, query, or metric
+  - verify from Actions history that a normal `dev` push, PR to `main`, and
+    merge runs one full matrix for the final PR revision, with all required
+    checks reported before merge
 
 ### S6-08 - Create demo workflow and reproducible artifacts
 
@@ -226,7 +258,7 @@ doc-grounded-rag/
 - System has explicit reliability controls (timeouts, retries, fallbacks) with tests.
 - Health checks and observability allow fast diagnosis of runtime failures.
 - CLI/API interfaces are stable, documented, and automation-friendly.
-- Release gate and smoke flow provide confidence before demos or sharing.
+- The release gate detects documented failure cases before demos or sharing.
 - Portfolio package clearly demonstrates engineering rigor, tradeoffs, and measurable outcomes.
 
 ## Suggested Ticket Template
@@ -251,6 +283,6 @@ Validation
 - Commands run:
   - `make lint`
   - `make test`
-  - `<smoke/release gate command>`
+  - `<release gate command>`
   - `<demo command>`
 ```

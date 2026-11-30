@@ -85,6 +85,8 @@ def test_ci_pipeline_matches_pinned_floor(tmp_path: Path) -> None:
     directory = run_fixture(tmp_path)
     report = QualityReport.model_validate_json((directory / "report.json").read_bytes())
     assert len(report.cases) == 16
+    generations = json.loads((directory / "answers.json").read_bytes())
+    assert {r["generation"]["run_id"] for r in generations} == {directory.name}
     assert report.baseline.metrics["ordinary_answerable_questions"] == 12
     assert report.baseline.metrics["ambiguous_questions"] == 2
     assert (

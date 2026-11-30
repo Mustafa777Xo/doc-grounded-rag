@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from rag.config import Settings
 from rag.eval.quality_report import Baseline, QualityReport, compare
+from rag.health import readiness
 from rag.lab.service import AssessmentRequest, LabService, ReviewRequest, RunRequest
 
 
@@ -88,6 +89,9 @@ def make_server(
                     self._json(
                         200, {**service.bootstrap(), "source_pdf_doc_id": pdf_doc_id}
                     )
+                elif route == "/api/health":
+                    health = readiness(service.settings, service.storage)
+                    self._json(200 if health["status"] == "ready" else 503, health)
                 elif route == "/api/source.pdf" and pdf_bytes is not None:
                     self._send(200, pdf_bytes, "application/pdf")
                 elif route == "/api/evaluations":

@@ -17,6 +17,7 @@ from rag.eval.dataset import canonical_sha256, load_dataset
 from rag.eval.retrieval_metrics import ranking_metrics
 from rag.index import SQLiteVectorStore
 from rag.index.vector_store import VectorIndexSnapshot
+from rag.logging import current_run_id, run_scope
 from rag.pipeline.answer_service import AnswerReport, answer_retrieval
 from rag.pipeline.evaluate_retrieval import _environment, validate_snapshot
 from rag.pipeline.retrieval_service import RetrievalService
@@ -119,7 +120,7 @@ class LabService:
         )
         record = {
             **record,
-            "id": uuid4().hex,
+            "id": current_run_id() if kind == "runs" else uuid4().hex,
             "created_at": now(),
             "dataset_sha256": self.dataset_hash,
             "sequence": sequence,
@@ -164,6 +165,7 @@ class LabService:
             "assessments": self.records("assessments"),
         }
 
+    @run_scope()
     def run(self, request: RunRequest) -> dict[str, Any]:
         overrides = request.model_dump(
             exclude={"query", "modes", "generate_answer"}, exclude_unset=True

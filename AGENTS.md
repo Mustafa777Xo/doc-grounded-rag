@@ -195,9 +195,14 @@ storage.
 Sprint 5 is complete on `dev`. Use the pinned development benchmark and the
 lab's **Evaluations** tab to compare changes. The sign-off records the two
 matching live runs and the authorized agent assessment. The subsequent
-development replay records the fixes for #47–49. Sprint 6 is next.
+development replay records the fixes for #47–49.
 [Sprint 5 sign-off](docs/benchmarks/s5-benefits-dev/README.md) and
 [quality follow-ups](docs/benchmarks/s5-quality-followups/README.md).
+
+Sprint 6 adds `scripts/dev.py health`, `demo` and `release`. Use the
+[operations runbook](docs/operations-runbook.md) and the [clean-checkout
+demo and agent assessment](docs/benchmarks/s6-release/README.md) when
+validating changes to readiness, reliability or the release gates.
 
 The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
 retrieval-method comparison and evidence inspection. Read
