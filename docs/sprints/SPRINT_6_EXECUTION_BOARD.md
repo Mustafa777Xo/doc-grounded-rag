@@ -6,32 +6,33 @@ Duration: 2-3 days
 
 Suggested GitHub labels: `sprint-6`, `hardening`, `reliability`, `observability`, `docs`, `portfolio`
 
-## Planned GitHub Actions policy
+## Delivery and verification
 
-The current workflow starts the three-OS Python matrix and the Ubuntu
-playground job on every push and pull request. For the usual push to `dev`,
-PR to `main`, and merge, that can start the same four jobs three times.
-Define the event policy in S6-01 and verify it as part of the S6-07 release gate.
+| Work | Delivered | Evidence |
+| --- | --- | --- |
+| S6-01–04 | Reference-host objectives, validated profiles, bounded waits and retries, component readiness | [Operations runbook](../operations-runbook.md) |
+| S6-05–06 | Versioned readiness and demo JSON, CLI exit codes, run IDs shared by answers and stage events | [Demo guide](../demo-guide.md) |
+| S6-07 | One local release command and change-aware hosted checks | [Release gate](../operations-runbook.md#release-and-ci) |
+| S6-08 | Clean-checkout model replay and assessed playground recovery | [Release evidence](../benchmarks/s6-release/README.md) |
+| S6-09–10 | Architecture, measured tradeoffs, remaining risks and next experiments | [Case study](../architecture-case-study.md) and [roadmap](../limitations-and-roadmap.md) |
 
-| Event | Planned checks |
+## GitHub Actions policy
+
+| Event | Checks |
 | --- | --- |
 | Push to `dev` | For Python changes, run lint, formatting, types and focused Ubuntu regression tests. Start with the existing answer-pipeline and quality-evaluation tests for generation changes. |
 | Open or update a PR targeting `main` | Run the full Python checks on Ubuntu, macOS and Windows, plus the playground build and browser tests on Ubuntu. Test the proposed merge result. |
-| Merge the tested PR into `main` | Skip the post-merge compatibility run. |
+| Push to `main` | Reuse a successful PR gate only when the merged tree matches the one it tested. Otherwise run the full gate, including on direct pushes. |
+| Merge queue | Run the full gate on the proposed merge group. |
 | Manual dispatch | Allow the full suite on a selected branch for compatibility investigations. |
 
-Before rollout, inspect the rules on `main` for direct pushes, required check
-names and merge queues. The PR gate covers changes delivered through a PR.
-If direct pushes are permitted, retain validation for that path. If a merge
-queue is enabled, supply its required checks on the merge-group event.
-Scope cancellation to each PR so a newer revision can supersede an older run.
-
-Choose tests by the failure they catch. For example, the answer tests
-distinguish a provider outage from insufficient evidence, and the evaluation
-tests reject a source-valid quote from the wrong passage. Reuse existing
-assertions first. During the CI change, check whether the existing indexing
-command uniquely exercises the public CLI's zero-write second pass before
-removing that coverage. Add a test only for a specific uncovered failure.
+The PR gate preserves the existing compatibility and playground check names.
+GitHub reported `main` as unprotected during rollout, so the direct-push
+validation path is necessary.
+New revisions supersede older runs on the same PR. The release suite
+distinguishes a provider outage from insufficient evidence, rejects a valid
+quote from the wrong passage and verifies a second public indexing command
+writes zero unchanged chunks.
 
 ## Playground and manual-assessment checkpoint
 
@@ -40,7 +41,9 @@ lab extension for each sprint, followed by a recorded human manual assessment.
 Follow [the shared lab workflow](../lab.md#required-checkpoint-at-every-sprint-end).
 Automated browser checks and model smoke runs do not replace human assessment or
 that sprint's quality criteria. Record defects against exact run artifacts and
-carry their issue links into the sign-off record.
+carry their issue links into the sign-off record. For Sprint 6 the owner
+authorized a recorded agent assessment. Its findings and run IDs are in the
+[release evidence](../benchmarks/s6-release/README.md).
 
 ## Scope Boundaries
 

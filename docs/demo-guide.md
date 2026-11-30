@@ -43,6 +43,9 @@ An operational failure or baseline regression exits 1. Use `--storage PATH`
 to select an artifact root or `--timeout SECONDS` to change the process limit.
 [Failure recovery](operations-runbook.md)
 
+Compare your outputs with the [recorded clean-checkout demo and sample
+answers](benchmarks/s6-release/README.md). Timing depends on the host.
+
 For the browser, install Node 24.21.0 and run `scripts/dev.py lab-build`
 through the same locked Python environment, then `scripts/dev.py lab`.
 Open the printed loopback URL. Choose **Evaluations** to open the run or

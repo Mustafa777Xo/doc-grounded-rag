@@ -10,8 +10,8 @@ through SQLite and into citations. Dense and keyword retrieval share one
 snapshot, and a cross-encoder scores the fused candidates. An early benefits
 experiment reduced held-out MRR from 0.939 to 0.932. The team retained the
 default and examined ranking changes. On a later agent-reviewed FMLA set,
-hybrid MRR was 0.792 and reranked MRR was 0.875. Both achieved 1.000 recall
-for the fused candidate pool; final top-five recall was 0.958 and 1.000,
+hybrid MRR was 0.792 and reranked MRR was 0.875. The shared fused candidate
+pool reached 1.000 recall. Final top-five recall was 0.958 and 1.000,
 respectively. Reranked p95 was 235.1 ms on its reference host.
 [Sprint 3 evidence](benchmarks/s3-reference-host/agreement.md)
 

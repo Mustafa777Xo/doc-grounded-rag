@@ -13,13 +13,12 @@ documents and pages.
 - Single-domain document corpus
 - PDF input only for v1
 - Local-first development
-- No external APIs required for Sprint 0
+- Retrieval and generation run locally after the pinned models are downloaded
 - Retrieval quality and grounded generation are the main product goals
 
 ## Architecture
 
-Sprint 0 establishes the project foundation and no-op pipeline. The architecture
-details are documented here:
+The following documents describe the pipeline and its quality gates.
 
 - [Architecture](docs/architecture.md)
 - [Ingestion and chunking](docs/ingestion-and-chunking.md)
@@ -31,7 +30,7 @@ details are documented here:
 - [Sprint 0 execution board](docs/sprints/SPRINT_0_EXECUTION_BOARD.md)
 - [ADR 0001: System boundaries](docs/decisions/0001-system-boundaries.md)
 
-The target pipeline is:
+The pipeline follows these steps.
 
 1. Ingest PDF documents
 2. Extract text and attach page-level metadata
@@ -42,10 +41,8 @@ The target pipeline is:
 7. Generate a grounded answer
 8. Return the answer with citations
 
-Sprint 0 currently provides typed contracts, interfaces, no-op adapters,
-structured logging, config loading, and a no-op end-to-end pipeline.
-Sprint 2 adds deterministic local embedding generation, idempotent vector index
-writes, and a smoke-tested semantic read path for local development.
+The local playground lets you compare retrieval methods, inspect cited source
+passages, review evaluation runs and diagnose unavailable dependencies.
 
 ## Quick Start
 
