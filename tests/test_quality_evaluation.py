@@ -85,6 +85,22 @@ def test_ci_pipeline_matches_pinned_floor(tmp_path: Path) -> None:
     directory = run_fixture(tmp_path)
     report = QualityReport.model_validate_json((directory / "report.json").read_bytes())
     assert len(report.cases) == 16
+    assert report.baseline.metrics["ordinary_answerable_questions"] == 12
+    assert report.baseline.metrics["ambiguous_questions"] == 2
+    assert (
+        sum(
+            report.baseline.metrics[key] or 0
+            for key in (
+                "ambiguous_supported_alternatives",
+                "ambiguous_partial_alternatives",
+                "ambiguous_no_supported_alternative",
+                "ambiguous_abstentions_for_review",
+                "ambiguous_clarifications_requested",
+                "ambiguous_pipeline_errors",
+            )
+        )
+        == 2
+    )
     assert len(json.loads((directory / "answers.json").read_bytes())) == 16
     assert "Priority investigations" in (directory / "report.md").read_text(
         encoding="utf-8"
@@ -105,6 +121,11 @@ def test_ci_pipeline_matches_pinned_floor(tmp_path: Path) -> None:
     degraded = report.baseline.model_copy(deep=True)
     degraded.metrics["citation_coverage"] = 0
     assert compare(baseline, degraded)[0].startswith("citation_coverage")
+    wrong_source = report.baseline.model_copy(deep=True)
+    wrong_source.metrics["off_label_claims"] = (
+        report.baseline.metrics["off_label_claims"] or 0
+    ) + 1
+    assert compare(report.baseline, wrong_source)[0].startswith("off_label_claims")
     file = tmp_path / "degraded.json"
     file.write_text(degraded.model_dump_json())
     assert (
@@ -121,6 +142,50 @@ def test_hand_calculated_reference_scores() -> None:
     assert reference_f1("30 days", "days") == pytest.approx(2 / 3)
     assert reference_f1("30 days", "six weeks") == 0
     assert reference_f1("30 days", "30 days days") == pytest.approx(4 / 5)
+
+
+@pytest.mark.parametrize(
+    ("query_id", "pages", "expected"),
+    [
+        ("benefits-13", [], "abstained_for_review"),
+        ("benefits-13", [1, 2, 3, 5], "supported_alternatives"),
+        ("benefits-14", [5], "partial_alternatives"),
+        ("benefits-14", [5, 6], "supported_alternatives"),
+        ("benefits-14", [0], "no_supported_alternative"),
+        ("benefits-02", [1], None),
+        ("benefits-02", [0], None),
+    ],
+)
+def test_question_relevance_and_ambiguous_alternatives(
+    query_id: str, pages: list[int], expected: str | None
+) -> None:
+    dataset = load_dataset(FIXTURE / "manifest.json")
+    query = next(q for q in dataset.queries if q.query_id == query_id)
+    chunks = {c.chunk_id: c for c in dataset.chunks}
+    segments = tuple(
+        PackedSegment(Citation.from_chunk(f"c{c.page}", c), c.text)
+        for c in chunks.values()
+        if c.page in pages
+    )
+    claims = tuple(
+        Claim(text=s.strip() + ".", citation_ids=(seg.citation.citation_id,))
+        for seg in segments
+        for s in seg.text.rstrip(".").split(". ")
+    )
+    answer = AnswerWithCitations(
+        status="grounded_answer" if claims else "insufficient_evidence",
+        answer_text=" ".join(c.text for c in claims),
+        claims=claims,
+        citations=tuple(s.citation for s in segments),
+    )
+    scores = score_answer(
+        query, answer, PackedContext(segments, 100, 200, False), chunks
+    )
+    assert scores.ambiguity_outcome == expected
+    assert scores.uncited_claims == scores.unsupported_claims == 0
+    if query_id == "benefits-02":
+        assert bool(scores.off_label_claims) == (pages == [1])
+        assert scores.evidence_completeness == int(pages == [0])
 
 
 def test_source_integrity_and_outcomes() -> None:

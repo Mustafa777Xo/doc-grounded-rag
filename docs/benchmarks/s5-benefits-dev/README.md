@@ -26,6 +26,9 @@ commit `684eef8`. [Pinned live baseline](../../../configs/evaluation/benefits-qw
 
 ## Findings and decisions
 
+The follow-up evaluation records the fixes and subsequent results for all
+three findings. [Issue closure evidence](../s5-quality-followups/README.md)
+
 The reranked result placed a labeled passage first on all 14 questions with
 evidence. Mean recall at 5 was 0.9821. The generator answered six of those
 questions and abstained on eight. Both out-of-scope questions correctly

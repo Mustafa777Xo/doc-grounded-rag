@@ -6,12 +6,22 @@ import json
 import re
 from collections import Counter
 from collections.abc import Mapping
+from typing import Literal
 
 from pydantic import BaseModel
 
 from rag.contracts import AnswerWithCitations, Chunk, PackedContext
 from rag.eval.dataset import EvaluationQuery
 from rag.eval.faithfulness_checks import check_claims
+
+AmbiguityOutcome = Literal[
+    "supported_alternatives",
+    "partial_alternatives",
+    "no_supported_alternative",
+    "abstained_for_review",
+    "clarification_requested",
+    "pipeline_error",
+]
 
 
 class AnswerScores(BaseModel):
@@ -22,6 +32,7 @@ class AnswerScores(BaseModel):
     uncited_claims: int
     unsupported_claims: int
     off_label_claims: int
+    ambiguity_outcome: AmbiguityOutcome | None = None
 
 
 def rejected_claim_counts(
@@ -59,6 +70,8 @@ def score_answer(
     answer: AnswerWithCitations,
     context: PackedContext | None,
     chunks: Mapping[str, Chunk],
+    *,
+    clarification_requested: bool = False,
 ) -> AnswerScores:
     grounded = answer.status == "grounded_answer"
     if answer.status == "generation_error":
@@ -112,6 +125,39 @@ def score_answer(
         if (key := valid.get(ref)) in excerpts
         and excerpts[key] in " ".join(text.casefold().split())
     }
+    ambiguity_outcome: AmbiguityOutcome | None = None
+    if query.category == "ambiguous":
+        # A reference may span several sentences in the same source. Count each
+        # interpretation only when all its labeled fragments have supported claims.
+        supported: dict[str, list[str]] = {}
+        for i, (text, refs) in enumerate(claims, 1):
+            if i in uncited or i in checks.flagged_claims:
+                continue
+            for ref in refs:
+                supported.setdefault(valid[ref], []).append(
+                    " ".join(text.casefold().split())
+                )
+        alternatives = sum(
+            all(
+                any(part in quote for quote in supported.get(key, ()))
+                for part in re.split(r"(?<=[.!?])\s+", excerpt)
+            )
+            for key, excerpt in excerpts.items()
+        )
+        if outcome == "pipeline_error":
+            ambiguity_outcome = "pipeline_error"
+        elif not grounded and clarification_requested:
+            ambiguity_outcome = "clarification_requested"
+        elif not grounded:
+            ambiguity_outcome = "abstained_for_review"
+        elif alternatives == len(excerpts) and not (
+            off_label or checks.flagged_claims or uncited
+        ):
+            ambiguity_outcome = "supported_alternatives"
+        elif alternatives:
+            ambiguity_outcome = "partial_alternatives"
+        else:
+            ambiguity_outcome = "no_supported_alternative"
     return AnswerScores(
         outcome=outcome,
         reference_f1=(
@@ -124,4 +170,5 @@ def score_answer(
         uncited_claims=len(uncited),
         unsupported_claims=len(uncited.union(checks.flagged_claims)),
         off_label_claims=off_label,
+        ambiguity_outcome=ambiguity_outcome,
     )

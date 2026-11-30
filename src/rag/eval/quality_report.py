@@ -73,6 +73,13 @@ def diagnose(
             rationale="The sentence-support check flagged a claim.",
         )
     if query.category == "ambiguous":
+        if scores.ambiguity_outcome == "supported_alternatives":
+            return None
+        if scores.ambiguity_outcome == "clarification_requested":
+            return Finding(
+                category="ambiguous",
+                rationale="Review the clarification against the reference.",
+            )
         return Finding(
             category="ambiguous",
             rationale="The reference expects clarification. Review interpretations.",
@@ -122,7 +129,23 @@ def summarize(cases: list[Case]) -> dict[str, float | None]:
     claims = sum(c.scores.claims for c in cases)
     proposals = sum(c.proposed_claims for c in cases)
     counts = Counter(c.scores.outcome for c in cases)
+    ambiguous = Counter(
+        c.scores.ambiguity_outcome for c in cases if c.scores.ambiguity_outcome
+    )
+    ordinary = [c for c in answerable if c.scores.ambiguity_outcome is None]
     scores: dict[str, float | None] = dict(
+        off_label_claims=sum(c.scores.off_label_claims for c in cases),
+        ordinary_answerable_questions=len(ordinary),
+        ordinary_false_abstentions=sum(
+            c.scores.outcome == "false_abstention" for c in ordinary
+        ),
+        ambiguous_questions=ambiguous.total(),
+        ambiguous_supported_alternatives=ambiguous["supported_alternatives"],
+        ambiguous_partial_alternatives=ambiguous["partial_alternatives"],
+        ambiguous_no_supported_alternative=ambiguous["no_supported_alternative"],
+        ambiguous_abstentions_for_review=ambiguous["abstained_for_review"],
+        ambiguous_clarifications_requested=ambiguous["clarification_requested"],
+        ambiguous_pipeline_errors=ambiguous["pipeline_error"],
         citation_coverage=1 - sum(c.scores.uncited_claims for c in cases) / claims
         if claims
         else None,
@@ -179,7 +202,13 @@ def compare(baseline: Baseline, candidate: Baseline) -> list[str]:
         "faithfulness",
         "evidence_completeness",
     )
-    for name in (*higher, "pipeline_errors", "false_answers", "false_abstentions"):
+    lower = ["pipeline_errors", "false_answers", "false_abstentions"]
+    lower.extend(
+        name
+        for name in ("off_label_claims", "ordinary_false_abstentions")
+        if name in baseline.metrics
+    )
+    for name in (*higher, *lower):
         if name not in baseline.metrics or name not in candidate.metrics:
             raise ValueError(f"Missing gate metric {name}")
         before, after = baseline.metrics[name], candidate.metrics[name]
@@ -255,6 +284,8 @@ class QualityReport(BaseModel):
                 if c.finding
                 else "Passed proxy checks"
             )
+            if c.scores.ambiguity_outcome:
+                finding += f" ({c.scores.ambiguity_outcome})"
             lines.append(
                 "| "
                 + " | ".join(

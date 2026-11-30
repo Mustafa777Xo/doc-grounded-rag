@@ -105,7 +105,13 @@ def evaluate(
                 "generation": answer.to_dict(),
             }
         )
-        scores = score_answer(q, answer.answer, answer.context, chunks)
+        scores = score_answer(
+            q,
+            answer.answer,
+            answer.context,
+            chunks,
+            clarification_requested=answer.reason == "clarification_needed",
+        )
         hits = (
             {c.chunk.chunk_id for c in record.result.candidates[:k]}
             if record.result
@@ -144,6 +150,18 @@ def evaluate(
                 {s.citation.citation_id: s.text for s in answer.context.segments}
                 if answer.context
                 else {},
+            )
+        if answer.focused_quote_used and texts:
+            original = rejected_claim_counts(
+                texts[0],
+                {s.citation.citation_id: s.text for s in answer.context.segments}
+                if answer.context
+                else {},
+            )
+            proposed = (
+                proposed[0] + original[0],
+                proposed[1] + original[1],
+                proposed[2] + original[2],
             )
         cases.append(
             Case(
@@ -200,6 +218,7 @@ def evaluate(
                 "seed": REPLAY_SEED,
                 "cache_prompt": False,
                 "response_format": "json_object",
+                "concise_recovery": "focused_quote_and_relevance_verdict.v1",
                 "style": "concise",
             },
         }

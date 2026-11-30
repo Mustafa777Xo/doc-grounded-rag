@@ -9,14 +9,21 @@ import pytest
 from rag.config import Settings
 from rag.contracts import (
     Chunk,
+    PackedContext,
+    PackedSegment,
     RetrievalCandidate,
     RetrievalQuery,
     RetrievalResult,
     RetrieverSource,
     ScoreProvenance,
 )
+from rag.contracts.answer import AnswerWithCitations, Citation, Claim
 from rag.eval.faithfulness_checks import check_claims
-from rag.generate import ProviderError
+from rag.generate import InvalidModelReply, LocalChatProvider, ProviderError
+from rag.generate.quote_selection import (
+    clarify_contrasting_rules,
+    select_responsive_quote,
+)
 from rag.pipeline.answer_pipeline import main
 from rag.pipeline.answer_service import answer_retrieval
 
@@ -184,3 +191,102 @@ def test_malformed_retrieval_with_conflicting_chunk_is_a_packing_error() -> None
     assert report.failed and report.error_stage == "context_packing"
     assert "conflicting source" in report.answer.answer_text
     provider.complete.assert_not_called()
+
+
+def test_native_recovery_preserves_provenance_and_rechecks_other_passages(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = result()
+    quote = "Submit claims within 30 days."
+    replies = [
+        json.dumps(
+            {
+                "status": "grounded_answer",
+                "claims": [{"text": "Due in 30 days.", "citation_ids": ["c1"]}],
+            }
+        ),
+        json.dumps({"quote": quote}),
+        '{"verdict":"answered"}',
+    ]
+    complete = Mock(side_effect=replies)
+    monkeypatch.setattr(LocalChatProvider, "complete", complete)
+    report = answer_retrieval(source, Settings(docs_dir=Path(".")), offsets=offsets)
+    assert report.focused_quote_used and report.answer.answer_text == quote
+    assert [c.chunk_id for c in report.answer.citations] == ["ch0"]
+    assert (
+        quote
+        in complete.call_args_list[1]
+        .args[0]
+        .response_schema["properties"]["quote"]["enum"]
+    )
+    conflict = source.candidates[1]
+    other = "Submit claims within 90 days."
+    conflict = replace(
+        conflict, chunk=replace(conflict.chunk, text=other, char_end=20 + len(other))
+    )
+    monkeypatch.setattr(LocalChatProvider, "complete", Mock(side_effect=replies))
+    report = answer_retrieval(
+        replace(source, candidates=(source.candidates[0], conflict)),
+        Settings(docs_dir=Path(".")),
+        offsets=offsets,
+    )
+    assert not report.focused_quote_used
+    assert report.reason == "unsupported_claim" and not report.answer.claims
+
+
+def test_recovery_rejects_missing_or_fabricated_evidence() -> None:
+    chunk = result().candidates[0].chunk
+    lead = PackedSegment(Citation.from_chunk("c1", chunk), chunk.text)
+    provider = Mock()
+    provider.complete.side_effect = [
+        '{"quote":"Attach an itemized receipt."}',
+        '{"verdict":"missing"}',
+    ]
+    assert select_responsive_quote(provider, "Which bicycle is covered?", lead) is None
+    provider.complete.side_effect = ['{"quote":"Never submit receipts."}']
+    with pytest.raises(InvalidModelReply):
+        select_responsive_quote(provider, "What do I need?", lead)
+
+
+@pytest.mark.parametrize(
+    "subjects,clarification",
+    [
+        (
+            ["summer passes", "winter passes"],
+            "Do you mean summer passes or winter passes?",
+        ),
+        (["free rides", "winter passes"], None),
+        (["passes", "winter passes"], None),
+        ([], None),
+    ],
+)
+def test_clarification_requires_distinct_source_phrases(
+    subjects: list[str], clarification: str | None
+) -> None:
+    first = "Unused summer passes can carry into the next year."
+    second = "Unused winter passes do not carry into the next year."
+    citation = Citation.from_chunk("c1", result().candidates[0].chunk)
+    other = Citation.from_chunk("c2", result().candidates[1].chunk)
+    answer = AnswerWithCitations(
+        status="grounded_answer",
+        answer_text=first,
+        claims=(Claim(text=first, citation_ids=("c1",)),),
+        citations=(citation,),
+    )
+    context = PackedContext(
+        (PackedSegment(citation, first), PackedSegment(other, second)), 24, 32, False
+    )
+    provider = Mock()
+    provider.complete.return_value = json.dumps({"subjects": subjects})
+    assert (
+        clarify_contrasting_rules(
+            provider, "Can unused passes carry into next year?", answer, context
+        )
+        == clarification
+    )
+    assert (
+        clarify_contrasting_rules(
+            provider, "Can unused summer passes carry into next year?", answer, context
+        )
+        is None
+    )

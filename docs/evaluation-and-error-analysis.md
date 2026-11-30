@@ -125,6 +125,16 @@ Configuration and data preflight failures exit before publishing a run.
   diagnosis before deciding whether an abstention was appropriate. Provider
   failures count as errors. No-answer cases distinguish correct abstention
   from an answer the system should have withheld.
+- **Ambiguous questions** also have a separate outcome and denominator.
+  A fully supported alternatives answer covers every labeled interpretation
+  with validated source sentences. For a multi-sentence excerpt, each fragment
+  must appear in a supported claim citing that chunk. Partial coverage, zero
+  coverage, explicit clarification requests, other abstentions requiring
+  review, and pipeline errors are reported
+  separately. Review the wording of a clarification against the reference.
+  The automatic checks cannot tell whether generic advice asks the right
+  follow-up question. The original dataset, split and overall abstention
+  metric remain comparable with the Sprint 5 baseline.
 
 ### Investigate a failure
 
@@ -150,7 +160,7 @@ rule-based explanations; source review can establish a different cause.
 Replace RUN_ID with the directory printed by the runner.
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev.baseline.json --candidate eval/runs/RUN_ID/baseline.json
+uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev-quality.baseline.json --candidate eval/runs/RUN_ID/baseline.json
 ```
 
 The comparison requires the same dataset pin, ordered queries, split, answer
@@ -158,6 +168,8 @@ method, cutoff and use of injected components. It exits 1 on incompatible
 inputs or a regression. For a fixed replay, the measured baseline supplies
 minimum recall, MRR, nDCG, citation coverage, faithfulness and evidence
 completeness. Error, false-answer and false-abstention counts may not rise.
+Newer baselines also gate increases in off-label claims and ordinary
+false abstentions.
 A defined baseline rate becoming undefined fails. Numerical tolerance is
 1e-9; wall-clock latency has no gate. Small-sample mean changes are review
 triggers, without a claim of statistical significance.
