@@ -185,6 +185,13 @@ at the end of every sprint from Sprint 3 onward.
 
 ## Local playground and sprint assessment
 
+Sprint 4 is complete on `dev`. See the [Sprint 4 sign-off](docs/sprints/SPRINT_4_EXECUTION_BOARD.md#sign-off-evidence)
+for the owner-authorized agent assessment and exact run IDs. The strict answer
+CLI and lab use a loopback llama.cpp server for model-specific tokenization and
+generation. Follow [the generation setup](docs/grounded-generation-and-citations.md#run-the-answer-pipeline)
+on a new host. Model files and machine-local run artifacts stay under ignored
+storage. Sprint 5 is the next evaluation sprint.
+
 The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
 retrieval-method comparison and evidence inspection. Read
 `.agents/skills/impeccable/SKILL.md` for UI work, plus `PRODUCT.md`, `DESIGN.md`,
