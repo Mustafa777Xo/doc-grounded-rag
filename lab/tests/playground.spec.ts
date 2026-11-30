@@ -57,6 +57,30 @@ async function mock(
         settings: payload,
         created_at: "2026-10-13T12:00:00Z",
         timing_policy: "Test double; not a quality measurement.",
+        ...(payload.generate_answer
+          ? {
+              generation: {
+                answer: {
+                  status: "grounded_answer",
+                  answer_text: "A cited claim.",
+                  claims: [{ text: "A cited claim.", citation_ids: ["c1"] }],
+                },
+                context: {
+                  segments: [
+                    {
+                      citation: { ...chunks[0], citation_id: "c1" },
+                      text: "The packed excerpt.",
+                    },
+                  ],
+                  token_count: 5,
+                  budget_limited: true,
+                },
+                model: "test",
+                input_tokens: 12,
+                output_tokens: 8,
+              },
+            }
+          : {}),
         rows: payload.modes.map((mode: string) => ({
           mode,
           latency_ms: 10,
@@ -142,6 +166,27 @@ test("compares all modes and opens a keyboard-accessible evidence inspector", as
     page.getByRole("button", { name: /Inspect passage & scores/ }).first(),
   ).toBeFocused();
   await expect(page.getByRole("status")).toBeHidden({ timeout: 10000 });
+});
+
+test("inspects the packed citation from a generated answer on a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { requests } = await mock(page);
+  await page.getByRole("button", { name: "Generate answer" }).click();
+  const answer = page.getByRole("region", { name: "Answer inspection" });
+  await expect(
+    answer.getByRole("heading", { name: "Grounded answer" }),
+  ).toBeVisible();
+  expect(requests[0].generate_answer).toBe(true);
+  const ref = answer.getByRole("button", { name: "Inspect c1, page 1" });
+  await ref.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toContainText("The packed excerpt.");
+  await page.keyboard.press("Escape");
+  await expect(ref).toBeFocused();
+  await answer.getByText("Packed context and diagnostics (1)").click();
+  await expect(answer).toContainText("12 input tokens");
 });
 
 test("saves source review independently and restores it after reload", async ({

@@ -83,6 +83,7 @@ export type Row = {
   result: { status: string; candidates: Candidate[] } | null;
 };
 export type Run = {
+  generation?: Generation;
   id: string;
   query: string;
   label: Query | null;
@@ -90,4 +91,25 @@ export type Run = {
   settings: Budgets;
   created_at: string;
   timing_policy: string;
+};
+export type PackedPassage = {
+  citation: Omit<Chunk, "text"> & { citation_id: string };
+  text: string;
+};
+export type Generation = {
+  answer: {
+    status: "grounded_answer" | "insufficient_evidence" | "generation_error";
+    answer_text: string;
+    claims: { text: string; citation_ids: string[] }[];
+  };
+  context: {
+    segments: PackedPassage[];
+    token_count: number;
+    budget_limited: boolean;
+  } | null;
+  reason: string | null;
+  error_stage: string | null;
+  model: string;
+  input_tokens: number | null;
+  output_tokens: number | null;
 };

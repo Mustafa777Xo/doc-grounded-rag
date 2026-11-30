@@ -34,6 +34,7 @@ import type {
   Run,
 } from "./types";
 import "./style.css";
+import { AnswerPanel } from "./AnswerPanel";
 
 const modes: Record<Mode, string> = {
   dense: "Dense",
@@ -244,11 +245,12 @@ function App() {
       setBusy(false);
     }
   }
-  async function execute(compare: boolean) {
+  async function execute(compare: boolean, generate = false) {
     await perform(async () => {
       const value = await api<Run>("run", {
         query,
         modes: compare ? Object.keys(modes) : [mode],
+        ...(generate ? { generate_answer: true } : {}),
         ...budgets,
       });
       setRun(value);
@@ -511,7 +513,6 @@ function App() {
                       <span className="query-context">
                         {data.queries.find((q) => q.query === query)
                           ?.query_id || "Custom query"}
-                        <span className="pill">Retrieval only</span>
                       </span>
                     </div>
                     <form
@@ -567,6 +568,14 @@ function App() {
                               disabled={!data.index_ready || !query.trim()}
                             >
                               {busy ? "Running…" : "Run query"}
+                            </Button>
+                            <Button
+                              type="button"
+                              className="secondary"
+                              disabled={!data.index_ready || !query.trim()}
+                              onClick={() => execute(false, true)}
+                            >
+                              Generate answer
                             </Button>
                           </div>
                         </div>
@@ -649,6 +658,14 @@ function App() {
                       aria-label="Retrieval results"
                       aria-busy={busy}
                     >
+                      {run.generation && (
+                        <AnswerPanel
+                          key={run.id}
+                          run={run.generation}
+                          question={run.query}
+                          pdf={data.source_pdf_doc_id}
+                        />
+                      )}
                       <div className="results-heading">
                         <div>
                           <h2>Evidence comparison</h2>
@@ -1103,10 +1120,6 @@ function App() {
                           {data.assessments.length} saved
                         </span>
                       </div>
-                      <p className="muted small">
-                        Manual observations do not close the Sprint 3 benchmark
-                        quality gate.
-                      </p>
                       {!data.assessments.length && (
                         <p className="empty">
                           Your saved assessments will appear here.

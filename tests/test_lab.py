@@ -87,6 +87,20 @@ def test_compare_preserves_sources_versions_and_index(lab: LabService) -> None:
     assert lab.records("runs")[0]["id"] == report["id"]
 
 
+def test_record_answer_abstention_from_empty_budget(lab: LabService) -> None:
+    lab.settings.generation_evidence_tokens = 0
+    run = lab.run(
+        RunRequest(
+            query=lab.dataset.queries[0].query,
+            modes=[RetrievalMode.KEYWORD],
+            generate_answer=True,
+        )
+    )
+    assert run["generation"]["reason"] == "empty_context"
+    assert run["rows"][0]["result"]["candidates"]
+    assert lab.records("runs")[0]["generation"] == run["generation"]
+
+
 @pytest.mark.parametrize("query_index", [None, 14, 15, 26])
 def test_custom_and_no_answer_queries_have_no_metrics(
     lab: LabService, query_index: int | None

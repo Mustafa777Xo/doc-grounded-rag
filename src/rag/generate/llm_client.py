@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from http.client import HTTPConnection, HTTPException
 from math import isfinite
@@ -50,6 +51,12 @@ class _Choice(BaseModel):
 
 class _ChatResponse(BaseModel):
     choices: tuple[_Choice]
+    usage: _Usage | None = None
+
+
+class _Usage(BaseModel):
+    prompt_tokens: int
+    completion_tokens: int
 
 
 @dataclass(frozen=True)
@@ -59,6 +66,8 @@ class LocalChatProvider:
     model: str
     port: int = 8080
     max_tokens: int = 512
+    on_usage: Callable[[int, int], None] | None = None
+    json_output: bool = False
 
     def __post_init__(self) -> None:
         if not self.model.strip() or not 1 <= self.port <= 65535 or self.max_tokens < 1:
@@ -77,6 +86,11 @@ class LocalChatProvider:
                 "stream": False,
                 "temperature": 0,
                 "max_tokens": self.max_tokens,
+                **(
+                    {"response_format": {"type": "json_object"}}
+                    if self.json_output
+                    else {}
+                ),
             }
         )
         connection = HTTPConnection("127.0.0.1", self.port, timeout=timeout_seconds)
@@ -108,7 +122,10 @@ class LocalChatProvider:
             connection.close()
 
         try:
-            choice = _ChatResponse.model_validate_json(body).choices[0]
+            chat = _ChatResponse.model_validate_json(body)
+            choice = chat.choices[0]
+            if chat.usage is not None and self.on_usage is not None:
+                self.on_usage(chat.usage.prompt_tokens, chat.usage.completion_tokens)
         except ValidationError as exc:
             raise ProviderError(
                 "Expected one chat choice with message.content and finish_reason."

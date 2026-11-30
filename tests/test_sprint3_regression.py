@@ -4,11 +4,13 @@ import json
 import logging
 from collections.abc import Sequence
 from pathlib import Path
+from unittest.mock import Mock
 
 from rag.config import Settings
 from rag.contracts import QueryFilters
 from rag.embed import HashEmbeddingProvider
 from rag.generate import NoOpGenerator, build_grounded_prompt, pack_context
+from rag.pipeline.answer_service import answer_retrieval
 from rag.pipeline.embed_index_pipeline import (
     build_embed_index_pipeline,
     load_chunk_records,
@@ -111,3 +113,16 @@ def test_pdf_to_generation_handoff_preserves_evidence_and_empty_behavior(
     abstention = NoOpGenerator().generate(empty.query, empty.candidates)
     assert abstention.status == "insufficient_evidence"
     assert not abstention.grounded and not abstention.citations
+    provider = Mock()
+    provider.complete.return_value = '{"status":"insufficient_evidence","claims":[]}'
+    strict = answer_retrieval(
+        result,
+        settings,
+        provider=provider,
+        offsets=lambda text: [(i, i + 1) for i in range(len(text))],
+    )
+    assert strict.context and strict.context.segments[0].citation.page == 1
+    assert strict.reason == "model_abstained" and not strict.failed
+    strict_empty = answer_retrieval(empty, settings, provider=provider)
+    assert strict_empty.reason == "empty_context"
+    provider.complete.assert_called_once()

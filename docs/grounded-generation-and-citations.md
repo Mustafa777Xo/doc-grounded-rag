@@ -122,8 +122,8 @@ For the handbook example above, this is a valid model reply:
 
 `prompt.validate_reply(raw_json)` validates the reply structure and resolves
 reference membership against the packed IDs. An abstention uses
-`{"status":"insufficient_evidence","claims":[]}`. Checking whether the cited
-text supports a claim is a later guardrail. [Execution board](sprints/SPRINT_4_EXECUTION_BOARD.md)
+`{"status":"insufficient_evidence","claims":[]}`. The strict guardrail below
+checks each proposed claim against the cited text.
 
 ## Generate a structured reply
 
@@ -160,3 +160,60 @@ and HTTP 408, 429, 502, 503 and 504 can trigger another attempt.
 
 Tests can inject a `CompletionProvider` that returns a fixed reply string.
 It goes through the same claim and citation validation as the local server.
+
+## Run the answer pipeline
+
+Install the CPU build of llama.cpp for your OS and download a local
+instruction-tuned GGUF. For the Windows assessment we used build `b12857`
+and Qwen2.5-1.5B-Instruct Q4_K_M, revision
+`91cad51170dc346986eccefdc2dd33a9da36ead9`. Keep these files outside Git.
+[llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases)
+· [Model files](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9)
+
+Use the server command in the README with a 4096-token context. The pipeline
+uses the server's `/tokenize` endpoint to budget the evidence, then requests
+a JSON chat response. Adjust `GENERATION_EVIDENCE_TOKENS` and
+`GENERATION_MAX_TOKENS` to leave room for the question, chat template and
+instructions. Configure `GENERATION_MODEL` and `GENERATION_PORT` in the
+environment or local `.env` for the lab. The CLI also accepts `--model` and
+`--port`. The retrieval index must match the configured embedding model.
+
+```sh
+uv run --locked --extra dev python -m rag.pipeline.answer_pipeline --index data/eval/benefits.sqlite --collection benefits-v1 --query "What is the minimum weekly schedule for employee medical eligibility?"
+uv run --locked --extra dev python -m rag.pipeline.answer_pipeline --index data/eval/benefits.sqlite --collection benefits-v1 --batch questions.txt
+```
+
+Batch input is UTF-8 plain text with one question per line. Blank lines are
+ignored. Output is JSON Lines in input order. Command exit status is 1 if any
+question fails and 0 when every question produces an answer or abstention.
+Each record contains the final `answer`, exact packed `context`, parsed
+`proposed_reply` when available, the guardrail reason or error stage, citation
+count, abstention flag, and elapsed answer-stage milliseconds. Input and output
+token counts come from the chat response and are null when unavailable.
+
+### Strict grounding and interpretation
+
+Strict mode checks all proposed claims. Every reference must resolve to a
+packed segment. Each claim must match one complete sentence in each cited
+segment, allowing whitespace normalization. This catches changed quantities,
+negation and invented wording. A quote is also withheld when another packed
+sentence has otherwise identical wording with a different number or an explicit
+`not`. The answer contains the ordered claims and the
+used citation objects, including the packed prefix span when truncated.
+Malformed replies and unknown references produce a generation error. An empty
+context bypasses generation. A model abstention or a failed sentence check
+withholds the entire answer and gives a reformulation hint.
+
+`faithfulness.citation_coverage` is the fraction of proposed claims whose
+references all exist. `supported_fraction` measures complete sentence matches
+that pass the conflict check.
+Both are null for zero claims. `flagged_claims` uses one-based claim positions.
+The published answer is always under `answer`; diagnostic model proposals can
+contain rejected text.
+
+These checks measure textual support. A true quotation can answer the wrong
+question, or conflict with another passage. Relevance, conflict resolution and
+multi-hop reasoning still depend on retrieval, generation and source review.
+Strict matching can also withhold valid paraphrases, list items, unpunctuated
+passages and claims clipped by the evidence budget. Sprint 5 covers broader
+quality measurement.

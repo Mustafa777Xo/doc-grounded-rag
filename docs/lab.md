@@ -242,6 +242,24 @@ not human Sprint 3 assessment or a new retrieval-quality benchmark.
 
 ## Required checkpoint at every sprint end
 
+### Sprint 4 playground assessment
+
+Start the local model server and the lab as described in the README. Pick a
+retrieval mode, enter a question and click **Generate answer**. The run stores
+the answer, its packed context and the retrieval evidence together. Click a
+citation to inspect the excerpt and its page-relative span. Escape returns
+focus to the citation. Open **Packed context and diagnostics** to inspect
+unused passages or the reason for an abstention. Download the run for the
+claim-level checks. Record each observation in **Assessments**.
+
+| Scenario on the benefits index | Expected observation |
+| --- | --- |
+| Ask for the minimum weekly schedule for medical eligibility. | The answer gives the 30-hour minimum. The citation opens the eligibility passage on viewer page 1. |
+| Ask which telescope is on Mars. | Insufficient evidence, no citations, and a reformulation hint. |
+| Run a second lab against an unused generation port. | Retrieval can succeed. The answer panel reports a provider failure with a recovery hint. |
+
+### Recurring sprint checklist
+
 The owner requested this workflow from Sprint 3 onward:
 
 1. Expose the sprint's completed behavior in the smallest useful lab view.

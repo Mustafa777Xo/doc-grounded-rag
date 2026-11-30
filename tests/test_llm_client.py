@@ -15,6 +15,7 @@ from rag.generate import (
     ProviderError,
     generate_reply,
 )
+from rag.generate.local_tokenizer import token_offsets
 
 PROMPT = GroundedPrompt("rules", "quoted evidence", frozenset({"c1"}))
 ANSWER = '{"status":"grounded_answer","claims":[{"text":"July","citation_ids":["c1"]}]}'
@@ -114,6 +115,22 @@ def test_timeout_can_recover_to_a_valid_abstention() -> None:
     provider = Mock()
     provider.complete.side_effect = [TimeoutError(), ABSTAIN]
     assert generate_reply(PROMPT, provider).status == "insufficient_evidence"
+
+
+def test_model_token_boundaries_preserve_split_utf8_characters() -> None:
+    pieces = [{"piece": "A"}, {"piece": [0xC3]}, {"piece": [0xA9]}, {"piece": "!"}]
+    with chat_server([(200, json.dumps({"tokens": pieces}).encode())]) as (
+        provider,
+        requests,
+    ):
+        assert token_offsets("Aé!", provider.port) == [(0, 1), (1, 1), (1, 2), (2, 3)]
+        assert requests[0][0] == "/tokenize"
+
+
+def test_mismatched_model_tokenization_is_actionable() -> None:
+    with chat_server([(200, b'{"tokens":[{"piece":"wrong"}]}')]) as (provider, _):
+        with pytest.raises(ProviderError, match="differ from source"):
+            token_offsets("source", provider.port)
 
 
 @pytest.mark.parametrize("timeout,attempts", [(0, 1), (float("nan"), 1), (1, 0)])
