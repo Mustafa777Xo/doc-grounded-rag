@@ -25,6 +25,7 @@ details are documented here:
 - [Ingestion and chunking](docs/ingestion-and-chunking.md)
 - [Embeddings and indexing](docs/embeddings-and-indexing.md)
 - [Retrieval, fusion, and cross-encoder reranking](docs/retrieval-and-reranking.md)
+- [Grounded answer and citation contract](docs/grounded-generation-and-citations.md)
 - [Retrieval evaluation dataset](docs/retrieval-evaluation.md)
 - [Sprint 3 reproduction, measurements, and remaining quality gate](docs/sprint3-validation.md)
 - [Sprint 0 execution board](docs/sprints/SPRINT_0_EXECUTION_BOARD.md)
@@ -47,6 +48,27 @@ Sprint 2 adds deterministic local embedding generation, idempotent vector index
 writes, and a smoke-tested semantic read path for local development.
 
 ## Quick Start
+
+### Sprint 4 grounded answers
+
+Start a local llama.cpp server with an instruction-tuned GGUF and the alias
+`rag-local`. The answer command retrieves from the existing index, checks each
+claim against its cited passage, and writes one JSON record per question.
+
+```sh
+llama-server -m path/to/model.gguf --alias rag-local --host 127.0.0.1 --port 8080 -c 4096
+```
+
+In a second terminal, from the repository root:
+
+```sh
+uv run --locked --extra dev python scripts/dev.py lab-index
+uv run --locked --extra dev python -m rag.pipeline.answer_pipeline --index data/eval/benefits.sqlite --collection benefits-v1 --query "What is the minimum weekly schedule for employee medical eligibility?"
+```
+
+Replace `--query "..."` with `--batch questions.txt` for a UTF-8 file containing
+one question per line. In the playground, choose **Generate answer** and click
+a citation to read the exact packed passage. [Generation setup, output and limits](docs/grounded-generation-and-citations.md#run-the-answer-pipeline)
 
 ### Local Sprint 3 playground
 

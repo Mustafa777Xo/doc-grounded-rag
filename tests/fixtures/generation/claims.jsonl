@@ -1,0 +1,7 @@
+{"text":"Submit claims within 30 days.","refs":["c1","c3"],"covered":true,"supported":true}
+{"text":"Attach an itemized receipt.","refs":["c1"],"covered":true,"supported":true}
+{"text":"Submit claims within 90 days.","refs":["c1"],"covered":true,"supported":false}
+{"text":"Contractors are eligible.","refs":["c2"],"covered":true,"supported":false}
+{"text":"Attach an itemized receipt.","refs":[],"covered":false,"supported":false}
+{"text":"Attach an itemized receipt.","refs":["absent"],"covered":false,"supported":false}
+{"text":"Attach an itemized receipt.","refs":["c1","c2"],"covered":true,"supported":false}

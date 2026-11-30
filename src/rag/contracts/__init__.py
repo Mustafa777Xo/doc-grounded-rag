@@ -1,6 +1,8 @@
-from rag.contracts.answer import AnswerWithCitations, Citation
+from rag.contracts.answer import AnswerStatus, AnswerWithCitations, Citation, Claim
 from rag.contracts.chunk import Chunk
+from rag.contracts.context import PackedContext, PackedSegment
 from rag.contracts.document import Document, ParsedPage
+from rag.contracts.generation import ModelReply
 from rag.contracts.indexing import (
     CHUNK_SCHEMA_VERSION,
     EMBEDDING_SCHEMA_VERSION,
@@ -28,6 +30,9 @@ __all__ = [
     "Document",
     "ParsedPage",
     "Chunk",
+    "PackedContext",
+    "ModelReply",
+    "PackedSegment",
     "CHUNK_SCHEMA_VERSION",
     "EMBEDDING_SCHEMA_VERSION",
     "VECTOR_INDEX_SCHEMA_VERSION",
@@ -45,5 +50,7 @@ __all__ = [
     "RetrieverSource",
     "ScoreProvenance",
     "Citation",
+    "Claim",
+    "AnswerStatus",
     "AnswerWithCitations",
 ]

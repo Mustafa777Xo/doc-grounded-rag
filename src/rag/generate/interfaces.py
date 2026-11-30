@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Protocol, Sequence
 
-from rag.contracts.answer import AnswerWithCitations, Citation
+from rag.contracts.answer import AnswerWithCitations, Citation, Claim
 from rag.contracts.retrieval import RetrievalCandidate, RetrievalQuery
 
 
@@ -20,16 +20,14 @@ class NoOpGenerator:
             return AnswerWithCitations(
                 answer_text="The answer is not available in the provided documents.",
                 citations=(),
-                grounded=False,
+                status="insufficient_evidence",
+                claims=(),
             )
-        top = context[0].chunk
-        citation = Citation(
-            source_file=top.source_file,
-            page=top.page,
-            chunk_index=top.chunk_index,
-        )
+        citation = Citation.from_chunk("c1", context[0].chunk)
+        text = f"No-op grounded answer for query: {query.original_text}"
         return AnswerWithCitations(
-            answer_text=f"No-op grounded answer for query: {query.original_text}",
+            answer_text=text,
             citations=(citation,),
-            grounded=True,
+            status="grounded_answer",
+            claims=(Claim(text=text, citation_ids=(citation.citation_id,)),),
         )

@@ -4,11 +4,13 @@ import json
 import logging
 from collections.abc import Sequence
 from pathlib import Path
+from unittest.mock import Mock
 
 from rag.config import Settings
 from rag.contracts import QueryFilters
 from rag.embed import HashEmbeddingProvider
-from rag.generate import NoOpGenerator
+from rag.generate import NoOpGenerator, build_grounded_prompt, pack_context
+from rag.pipeline.answer_service import answer_retrieval
 from rag.pipeline.embed_index_pipeline import (
     build_embed_index_pipeline,
     load_chunk_records,
@@ -65,6 +67,23 @@ def test_pdf_to_generation_handoff_preserves_evidence_and_empty_behavior(
     assert wire["schema_version"] == "retrieval_result.v1" and wire["status"] == "ok"
     assert result.candidates[0].chunk.page == 1
     originals = {c.chunk_id: c for c in chunks}
+    packed = pack_context(
+        result.candidates,
+        max_segments=2,
+        token_budget=18,
+        token_offsets=lambda text: [(i, i + 1) for i in range(len(text))],
+    )
+    assert packed.budget_limited and packed.token_count <= 18
+    prompt = build_grounded_prompt(result.query, packed)
+    assert json.loads(prompt.user)["evidence"] == [
+        {"citation_id": s.citation.citation_id, "text": s.text} for s in packed.segments
+    ]
+    assert packed.segments[0].citation.chunk_id == result.candidates[0].chunk.chunk_id
+    for segment in packed.segments:
+        source = originals[segment.citation.chunk_id]
+        assert segment.citation.char_start == source.char_start
+        assert segment.citation.char_end == source.char_start + len(segment.text)
+        assert source.text.startswith(segment.text)
     for candidate in result.candidates:
         assert candidate.chunk == originals[candidate.chunk.chunk_id]
         assert candidate.scores.rerank_score is not None
@@ -72,6 +91,14 @@ def test_pdf_to_generation_handoff_preserves_evidence_and_empty_behavior(
     # Exercise the existing Sprint 4 protocol without claiming grounded generation.
     answer = NoOpGenerator().generate(result.query, result.candidates)
     citation = answer.citations[0]
+    top = result.candidates[0].chunk
+    assert (
+        citation.doc_id,
+        citation.chunk_id,
+        citation.char_start,
+        citation.char_end,
+    ) == (top.doc_id, top.chunk_id, top.char_start, top.char_end)
+    assert answer.claims[0].citation_ids == (citation.citation_id,)
     assert (citation.source_file, citation.page, citation.chunk_index) == (
         result.candidates[0].chunk.source_file,
         1,
@@ -84,4 +111,18 @@ def test_pdf_to_generation_handoff_preserves_evidence_and_empty_behavior(
     )
     assert empty.to_dict()["status"] == "empty"
     abstention = NoOpGenerator().generate(empty.query, empty.candidates)
+    assert abstention.status == "insufficient_evidence"
     assert not abstention.grounded and not abstention.citations
+    provider = Mock()
+    provider.complete.return_value = '{"status":"insufficient_evidence","claims":[]}'
+    strict = answer_retrieval(
+        result,
+        settings,
+        provider=provider,
+        offsets=lambda text: [(i, i + 1) for i in range(len(text))],
+    )
+    assert strict.context and strict.context.segments[0].citation.page == 1
+    assert strict.reason == "model_abstained" and not strict.failed
+    strict_empty = answer_retrieval(empty, settings, provider=provider)
+    assert strict_empty.reason == "empty_context"
+    provider.complete.assert_called_once()

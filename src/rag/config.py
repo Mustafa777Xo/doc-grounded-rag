@@ -54,6 +54,10 @@ class Settings(BaseSettings):
         min_length=1,
     )
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    generation_model: str = Field(default="rag-local", min_length=1)
+    generation_port: int = Field(default=8080, ge=1, le=65535)
+    generation_evidence_tokens: int = Field(default=1024, ge=0)
+    generation_max_tokens: int = Field(default=512, ge=1)
     profile: Literal["dev", "test"] = "dev"
 
     @model_validator(mode="after")

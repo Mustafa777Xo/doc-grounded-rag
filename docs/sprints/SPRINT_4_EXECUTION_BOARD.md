@@ -6,6 +6,60 @@ Duration: 2-3 days
 
 Suggested GitHub labels: `sprint-4`, `generation`, `citations`, `faithfulness`, `safety`
 
+## Progress
+
+S4-01 is implemented. The [answer and citation contract](../grounded-generation-and-citations.md)
+validates claim references and source coordinates at the generation boundary.
+S4-02 is implemented. The [context packer](../grounded-generation-and-citations.md#pack-evidence-from-a-retrieval-result)
+selects diverse passages within an explicit token budget and preserves their source spans.
+S4-03 is implemented. The [grounded prompt](../grounded-generation-and-citations.md#build-the-grounded-prompt)
+specifies cited claims and abstention for both answer styles.
+S4-04 is implemented. The [local chat adapter](../grounded-generation-and-citations.md#generate-a-structured-reply)
+validates model replies, retries transient failures and distinguishes provider,
+timeout and invalid-reply errors.
+
+**Sprint 4 complete · 2026-11-30.** Implementation revision `c231920` on
+`dev` completes S4-05 through S4-10. The owner authorized a recorded agent
+assessment for this sprint.
+
+| Tasks | Delivered |
+| --- | --- |
+| S4-05, S4-06 | Claim-to-source mapping with page and packed span, strict quotation checks, explicit abstention and stage errors. |
+| S4-07 | Local retrieve-to-answer CLI for single and batch questions, per-query diagnostics, reported token usage and timing. |
+| S4-08, S4-09 | Citation coverage and sentence-support checks, source-labeled regression fixtures, conflicting evidence cases, malformed inputs, empty inputs and provider failures. |
+| S4-10 and playground | Reproduction instructions, failure and scope notes, generated answer inspection, clickable citations and run-linked assessments. |
+
+### Sign-off evidence
+
+On Windows with Python 3.12.13 and Node 24.21.0, the locked Python gate
+passed 557 tests at 92.83% coverage. Both opt-in local retrieval model tests
+passed separately. The no-op pipeline, frontend formatting, production build
+and all nine Chromium checks passed. A live two-question CLI batch returned
+one grounded answer and one abstention.
+
+The live browser used the benefits-v1 index, the cached MiniLM retrieval
+models and Qwen2.5-1.5B-Instruct Q4_K_M with llama.cpp `b12857`. Generation
+used 1024 evidence tokens maximum, 512 output tokens maximum, a 4096-token
+model context and temperature 0. The model file SHA-256 is
+`6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`.
+All three results share index hash
+`dd11b079bf5ac9f05d21570c7ce8308372bc68316f43d26cfd3008499f97d6e6`
+and application source hash
+`ec21a5f5fea4e579c985be06cb2b0ab2df130209229096db867f241dc498b0ae`.
+
+| Agent-assessed scenario | Observed result | Run ID | Assessment ID |
+| --- | --- | --- | --- |
+| Medical eligibility, hybrid + reranker | Quoted the 30-hour minimum and 60-day condition. Citation c1 opened the matching excerpt on viewer page 1, characters [0, 181). Escape restored focus. | `6acd7f54ec6d4efdb007e0a9047fcdd0` | `17f192266462423eb69d8fe46f7389d4` |
+| Unrelated telescope question, hybrid + reranker | Model abstained with no claims or citations. Reformulation guidance fit the 390px viewport. | `bb5fb133ceff40af860ae9bb71c7bc3b` | `fd00e4a7c97141e2ae73699833f55709` |
+| Unavailable tokenizer, keyword retrieval | Retrieval succeeded. The UI showed a generation failure with the affected local port. | `d60b0b810be64361ba83f216969b0973` | `c174a31c05854c7db190f41e4a3e6bea` |
+
+Local JSON artifacts are under `data/lab/sprint4/{runs,assessments}/` and
+`data/lab/sprint4-failure/{runs,assessments}/`. Each assessment records
+`Codex (agent assessment)` as assessor. During development a verbose proposal
+caused a false abstention, and the third query action overflowed on mobile.
+The concise prompt and responsive toolbar were revised before the runs above.
+Wider answer quality measurement belongs to Sprint 5.
+
 ## Playground and manual-assessment checkpoint
 
 From Sprint 3 onward, the owner requires the smallest useful local Headless UI

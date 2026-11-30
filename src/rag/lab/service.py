@@ -17,6 +17,7 @@ from rag.eval.dataset import canonical_sha256, load_dataset
 from rag.eval.retrieval_metrics import ranking_metrics
 from rag.index import SQLiteVectorStore
 from rag.index.vector_store import VectorIndexSnapshot
+from rag.pipeline.answer_service import AnswerReport, answer_retrieval
 from rag.pipeline.evaluate_retrieval import _environment, validate_snapshot
 from rag.pipeline.retrieval_service import RetrievalService
 from rag.rerank import CrossEncoderReranker, Reranker
@@ -30,6 +31,7 @@ class Payload(BaseModel):
 
 
 class RunRequest(Payload):
+    generate_answer: bool = False
     query: Annotated[Text, Field(max_length=4000)]
     modes: list[RetrievalMode] = Field(min_length=1, max_length=4)
     dense_top_k: Budget = 20
@@ -40,6 +42,8 @@ class RunRequest(Payload):
 
     @model_validator(mode="after")
     def unique_modes(self) -> RunRequest:
+        if self.generate_answer and len(self.modes) != 1:
+            raise ValueError("Choose one retrieval mode to generate an answer")
         if len(set(self.modes)) != len(self.modes):
             raise ValueError("Select each retrieval mode only once")
         return self
@@ -161,7 +165,9 @@ class LabService:
         }
 
     def run(self, request: RunRequest) -> dict[str, Any]:
-        overrides = request.model_dump(exclude={"query", "modes"}, exclude_unset=True)
+        overrides = request.model_dump(
+            exclude={"query", "modes", "generate_answer"}, exclude_unset=True
+        )
         settings = Settings.model_validate(
             {
                 **self.settings.model_dump(),
@@ -180,6 +186,7 @@ class LabService:
             reranker=self._reranker,
         )
         rows = []
+        answer = None
         for mode in request.modes:
             started = time.perf_counter()
             result = None
@@ -205,6 +212,14 @@ class LabService:
                     "message": str(exc),
                     "stage": str(getattr(exc, "stage", "retrieval")),
                 }
+                if request.generate_answer:
+                    answer = AnswerReport.failure(
+                        label.query_id if label else "manual",
+                        request.query,
+                        settings.generation_model,
+                        error["stage"],
+                        exc,
+                    )
             rows.append(
                 {
                     "mode": mode.value,
@@ -214,6 +229,8 @@ class LabService:
                     "error": error,
                 }
             )
+            if request.generate_answer and error is None and result is not None:
+                answer = answer_retrieval(result, settings)
         return self._save(
             "runs",
             {
@@ -239,6 +256,7 @@ class LabService:
                 "timing_policy": "Serial interactive run; shared cached models, "
                 "first load included. Not a controlled latency benchmark.",
                 "rows": rows,
+                **({"generation": answer.to_dict()} if answer is not None else {}),
             },
         )
 

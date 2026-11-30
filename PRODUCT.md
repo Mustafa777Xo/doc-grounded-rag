@@ -36,7 +36,8 @@ Windows, Linux, macOS, and differently named checkout directories.
   existing local data; never invent human review or assessment.
 - Sprint 3 quality validation remains open. The exposed test set cannot become
   fresh held-out evidence. UI improvements do not establish ranking improvement.
-- Retrieval-only at this stage; generated answers belong to later sprint work.
+- Generate a strict, cited answer from one selected retrieval mode and inspect
+  its packed passages, abstention reason or provider failure.
 - No hosted fonts, runtime inference APIs, public deployment, or login required
   to use the lab. Preserve keyboard navigation and narrow-screen usability.
 
