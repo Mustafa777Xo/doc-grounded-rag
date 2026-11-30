@@ -296,7 +296,7 @@ The owner requested this workflow from Sprint 3 onward:
 | 3 | Query, four-mode evidence comparison, source review, assessment/export | Supporting passages, ranking, provenance, visible failures |
 | 4 | Generated answer, packed context, clickable citations, abstention state | Supported claims, correct citations, insufficient evidence |
 | 5 | Dataset/run comparisons and error analysis | Regressions, answer and citation quality, reproducibility |
-| 6 | Only the operational controls required by that sprint's accepted scope | Repeatable setup and end-to-end acceptance |
+| 6 | System health in the header, with per-component details and retry | Check a healthy setup, point a second lab at an unused generation port, then verify the degraded component, recovery hint and keyboard focus after closing |
 
 For Sprint 3, the owner accepted the agent-run live lab check and waived a
 separate human assessment after the FMLA profile passed held-out validation.

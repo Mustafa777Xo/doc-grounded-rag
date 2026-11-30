@@ -2,14 +2,57 @@ name: Development checks
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
+  merge_group:
   workflow_dispatch:
+
+concurrency:
+  group: full-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+  pull-requests: read
+  actions: read
 
 jobs:
+  route:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.route.outputs.full }}
+    steps:
+      - id: route
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          full=true
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            # Direct pushes and unavailable API evidence take the full path.
+            api="repos/$GITHUB_REPOSITORY"
+            if prs=$(gh api "$api/commits/$GITHUB_SHA/pulls"); then
+              pr=$(jq -c --arg sha "$GITHUB_SHA" 'first(.[] | select(.base.ref == "main" and .merged_at != null and .merge_commit_sha == $sha)) // empty' <<< "$prs")
+              if [[ -n "$pr" ]]; then
+                head=$(jq -r '.head.sha' <<< "$pr")
+                number=$(jq -r '.number' <<< "$pr")
+                if runs=$(gh api "$api/actions/workflows/check.yml/runs?event=pull_request&head_sha=$head&per_page=100"); then
+                  run=$(jq -r --argjson n "$number" 'first(.workflow_runs[] | select(.conclusion == "success" and any(.pull_requests[]; .number == $n)) | .id) // empty' <<< "$runs")
+                  if [[ -n "$run" ]] && tree=$(gh api "$api/git/commits/$GITHUB_SHA" --jq '.tree.sha') &&
+                     jobs=$(gh api "$api/actions/runs/$run/jobs") &&
+                     jq -e --arg step "Browser checks for tree $tree" 'any(.jobs[].steps[]?; .name == $step and .conclusion == "success")' <<< "$jobs" >/dev/null; then
+                    full=false
+                  fi
+                fi
+              fi
+            fi
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+
   check:
+    needs: route
+    if: needs.route.outputs.full == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -23,10 +66,10 @@ jobs:
       - run: uv sync --locked --extra dev
       - run: uv run --locked --extra dev python scripts/dev.py setup
       - run: uv run --locked --extra dev python scripts/dev.py check
-      - run: uv run --locked --extra dev python scripts/dev.py noop
-      - run: uv run --locked --extra dev python scripts/dev.py smoke
 
   playground:
+    needs: route
+    if: needs.route.outputs.full == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,4 +85,7 @@ jobs:
       - run: npm run format:check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - id: tree
+        run: echo "sha=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+      - name: Browser checks for tree ${{ steps.tree.outputs.sha }}
+        run: npm test

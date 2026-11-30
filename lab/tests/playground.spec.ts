@@ -393,3 +393,35 @@ test("traces the same passage across different method ranks and missing results"
   await page.keyboard.press("Escape");
   await expect(passage).toBeFocused();
 });
+test("component failure and recovery are visible through the health dialog", async ({
+  page,
+}) => {
+  await mock(page);
+  let ready = false;
+  await page.route("**/api/health", async (route) => {
+    await route.fulfill({
+      status: ready ? 200 : 503,
+      json: {
+        status: ready ? "ready" : "degraded",
+        profile: "demo",
+        components: {
+          generator: {
+            ready,
+            detail: ready ? "rag-local" : "Connection refused",
+          },
+        },
+      },
+    });
+  });
+  await page.getByRole("button", { name: "System health" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Connection refused");
+  await expect(dialog).toContainText("Check the local model server");
+  ready = true;
+  await dialog.getByRole("button", { name: "Check again" }).click();
+  await expect(dialog).toContainText("generator · Ready");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "System health" }),
+  ).toBeFocused();
+});

@@ -10,8 +10,8 @@ from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import perf_counter
 from typing import Any, Literal
-from uuid import uuid4
 
 from rag.config import Settings
 from rag.contracts import RetrievalResult
@@ -33,6 +33,8 @@ from rag.eval.quality_report import (
     summarize,
 )
 from rag.eval.retrieval_runner import QueryEvaluation
+from rag.health import readiness, require_ready
+from rag.logging import current_run_id, run_scope
 from rag.pipeline.answer_service import AnswerReport, answer_retrieval
 from rag.pipeline.evaluate_retrieval import run_comparison
 
@@ -47,6 +49,7 @@ def write_json(path: Path, value: object) -> None:
 REPLAY_SEED = 42
 
 
+@run_scope()
 def evaluate(
     dataset: EvaluationDataset,
     pin: DatasetPin,
@@ -60,6 +63,7 @@ def evaluate(
     generate: Callable[[RetrievalResult, Settings], AnswerReport] | None = None,
     modes: Sequence[RetrievalMode] = tuple(RetrievalMode),
 ) -> Path:
+    started = perf_counter()
     pin.verify(dataset.manifest)
     if mode not in modes:
         raise ValueError("The answer mode must be evaluated")
@@ -178,7 +182,7 @@ def evaluate(
                 proposed_unsupported=proposed[2],
             )
         )
-    run_id = uuid4().hex
+    run_id = current_run_id()
     baseline = Baseline(
         schema_version="quality_baseline.v1",
         run_id=run_id,
@@ -205,6 +209,8 @@ def evaluate(
         folder.mkdir()
         config = {
             "schema_version": "quality_config.v1",
+            "run_id": run_id,
+            "duration_ms": (perf_counter() - started) * 1000,
             "model": model_identity,
             "answer_mode": mode.value,
             "retrieval": retrieval["configuration"],
@@ -275,6 +281,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             vector_collection_name=args.collection,
         )
         with args.model_file.open("rb") as f:
+            require_ready(readiness(settings, args.runs))
             digest = hashlib.file_digest(f, "sha256").hexdigest()
         path = evaluate(
             dataset,
@@ -298,7 +305,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             bool(retrieval_result["succeeded"])
             and not report.baseline.metrics["pipeline_errors"]
         )
-        print(json.dumps({"run": str(path), "succeeded": success}))
+        print(json.dumps({"run": str(path), "run_id": path.name, "succeeded": success}))
         return int(not success)
     except (OSError, ValueError, RuntimeError) as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)

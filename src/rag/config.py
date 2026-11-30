@@ -58,10 +58,16 @@ class Settings(BaseSettings):
     generation_port: int = Field(default=8080, ge=1, le=65535)
     generation_evidence_tokens: int = Field(default=1024, ge=0)
     generation_max_tokens: int = Field(default=512, ge=1)
-    profile: Literal["dev", "test"] = "dev"
+    profile: Literal["dev", "test", "demo"] = "dev"
+    embedding_timeout_seconds: float = Field(default=180, gt=0, allow_inf_nan=False)
+    retrieval_timeout_seconds: float = Field(default=180, gt=0, allow_inf_nan=False)
+    rerank_timeout_seconds: float = Field(default=180, gt=0, allow_inf_nan=False)
+    generation_timeout_seconds: float = Field(default=60, gt=0, allow_inf_nan=False)
 
     @model_validator(mode="after")
     def validate_chunking(self) -> Settings:
+        if self.profile == "demo":
+            self.reranker_fallback_on_unavailable = False
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("chunk_overlap must be less than chunk_size")
         if self.chunk_size > self.chunk_hard_max:

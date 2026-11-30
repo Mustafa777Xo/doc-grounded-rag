@@ -6,8 +6,25 @@ import sys
 import time
 import uuid
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import Any, Iterator, TextIO
+
+_run_id: ContextVar[str | None] = ContextVar("rag_run_id", default=None)
+
+
+def current_run_id() -> str:
+    return _run_id.get() or uuid.uuid4().hex
+
+
+@contextmanager
+def run_scope() -> Iterator[str]:
+    value = current_run_id()
+    token = _run_id.set(value)
+    try:
+        yield value
+    finally:
+        _run_id.reset(token)
 
 
 class RagError(Exception):
@@ -55,6 +72,7 @@ class JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
             "stage": getattr(record, "stage", None),
             "correlation_id": getattr(record, "correlation_id", None),
+            "run_id": _run_id.get() or getattr(record, "correlation_id", None),
         }
         for key in (
             "duration_ms",
@@ -68,6 +86,8 @@ class JsonFormatter(logging.Formatter):
             "batch_count",
             "truncated_count",
             "fallback_reason",
+            "profile",
+            "outcome",
         ):
             value = getattr(record, key, None)
             if value is not None:

@@ -164,6 +164,23 @@ def test_embed_index_main_emits_summary_and_exit_code(tmp_path: Path) -> None:
     assert payload["chunks_loaded"] == 1
     assert payload["sync"]["written"] == 1
     assert index_path.exists()
+    replay = io.StringIO()
+    assert (
+        main(
+            (
+                "--chunks",
+                str(chunk_path),
+                "--index",
+                str(index_path),
+                "--collection",
+                "default",
+            ),
+            stdout=replay,
+            provider=HashEmbeddingProvider(dim=4),
+        )
+        == 0
+    )
+    assert json.loads(replay.getvalue())["sync"]["written"] == 0
 
 
 def test_embed_index_main_returns_nonzero_for_malformed_chunks(

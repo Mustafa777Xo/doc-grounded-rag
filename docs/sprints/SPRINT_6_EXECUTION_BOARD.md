@@ -6,6 +6,33 @@ Duration: 2-3 days
 
 Suggested GitHub labels: `sprint-6`, `hardening`, `reliability`, `observability`, `docs`, `portfolio`
 
+## Planned GitHub Actions policy
+
+The current workflow starts the three-OS Python matrix and the Ubuntu
+playground job on every push and pull request. For the usual push to `dev`,
+PR to `main`, and merge, that can start the same four jobs three times.
+Define the event policy in S6-01 and verify it as part of the S6-07 release gate.
+
+| Event | Planned checks |
+| --- | --- |
+| Push to `dev` | For Python changes, run lint, formatting, types and focused Ubuntu regression tests. Start with the existing answer-pipeline and quality-evaluation tests for generation changes. |
+| Open or update a PR targeting `main` | Run the full Python checks on Ubuntu, macOS and Windows, plus the playground build and browser tests on Ubuntu. Test the proposed merge result. |
+| Merge the tested PR into `main` | Skip the post-merge compatibility run. |
+| Manual dispatch | Allow the full suite on a selected branch for compatibility investigations. |
+
+Before rollout, inspect the rules on `main` for direct pushes, required check
+names and merge queues. The PR gate covers changes delivered through a PR.
+If direct pushes are permitted, retain validation for that path. If a merge
+queue is enabled, supply its required checks on the merge-group event.
+Scope cancellation to each PR so a newer revision can supersede an older run.
+
+Choose tests by the failure they catch. For example, the answer tests
+distinguish a provider outage from insufficient evidence, and the evaluation
+tests reject a source-valid quote from the wrong passage. Reuse existing
+assertions first. During the CI change, check whether the existing indexing
+command uniquely exercises the public CLI's zero-write second pass before
+removing that coverage. Add a test only for a specific uncovered failure.
+
 ## Playground and manual-assessment checkpoint
 
 From Sprint 3 onward, the owner requires the smallest useful local Headless UI
@@ -56,7 +83,6 @@ doc-grounded-rag/
   scripts/
     run_demo.sh
     run_eval_baseline.sh
-    smoke_check.sh
   tests/
     test_cli_contract.py
     test_api_contract.py
@@ -64,7 +90,6 @@ doc-grounded-rag/
     test_timeout_handling.py
     test_health_checks.py
     test_observability_events.py
-    test_end_to_end_smoke.py
   docs/
     operations-runbook.md
     demo-guide.md
@@ -157,18 +182,22 @@ doc-grounded-rag/
   - critical failures include actionable context in logs
   - tests validate presence of required observability fields
 
-### S6-07 - Add end-to-end smoke tests and release gate
+### S6-07 - Build a release gate from regression tests
 
 - Type: `testing`
 - Dependencies: S6-03, S6-04, S6-05, S6-06
 - Tasks:
-  - add smoke test covering ingest -> index -> retrieve -> generate -> eval summary
-  - define release gate command that runs lint/type/test + smoke + minimal eval
+  - map existing tests to failures at the ingest, index, retrieval, generation, and evaluation boundaries
+  - compose lint, types, behavioral tests, and the existing pinned evaluation comparison into one command, running each check once
   - ensure deterministic test fixtures for reproducibility
+  - apply the GitHub Actions event policy above and update the README to match
 - Definition of Done:
   - one command validates release readiness locally
   - gate fails on contract, reliability, or major metric regressions
-  - smoke test artifacts are stored for debugging on failure
+  - a degraded fixture fails the gate and identifies the failing stage, query, or metric
+  - verify from Actions history that a normal `dev` push, PR to `main`, and
+    merge runs one full matrix for the final PR revision, with all required
+    checks reported before merge
 
 ### S6-08 - Create demo workflow and reproducible artifacts
 
@@ -226,7 +255,7 @@ doc-grounded-rag/
 - System has explicit reliability controls (timeouts, retries, fallbacks) with tests.
 - Health checks and observability allow fast diagnosis of runtime failures.
 - CLI/API interfaces are stable, documented, and automation-friendly.
-- Release gate and smoke flow provide confidence before demos or sharing.
+- The release gate detects documented failure cases before demos or sharing.
 - Portfolio package clearly demonstrates engineering rigor, tradeoffs, and measurable outcomes.
 
 ## Suggested Ticket Template
@@ -251,6 +280,6 @@ Validation
 - Commands run:
   - `make lint`
   - `make test`
-  - `<smoke/release gate command>`
+  - `<release gate command>`
   - `<demo command>`
 ```

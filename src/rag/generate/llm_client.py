@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from http.client import HTTPConnection, HTTPException
@@ -70,6 +71,7 @@ class LocalChatProvider:
     json_output: bool = False
     on_reply: Callable[[str], None] | None = None
     replay_seed: int | None = None
+    timeout_seconds: float = 60
 
     def __post_init__(self) -> None:
         if not self.model.strip() or not 1 <= self.port <= 65535 or self.max_tokens < 1:
@@ -110,7 +112,9 @@ class LocalChatProvider:
                 ),
             }
         )
-        connection = HTTPConnection("127.0.0.1", self.port, timeout=timeout_seconds)
+        connection = HTTPConnection(
+            "127.0.0.1", self.port, timeout=min(timeout_seconds, self.timeout_seconds)
+        )
         try:
             connection.request(
                 "POST",
@@ -161,10 +165,14 @@ def request_completion(
     prompt: GroundedPrompt,
     provider: CompletionProvider,
     *,
-    timeout_seconds: float = 60,
+    timeout_seconds: float | None = None,
     max_attempts: int = 2,
 ) -> str:
     """Request one completion with bounded transport retries."""
+    if timeout_seconds is None:
+        timeout_seconds = (
+            provider.timeout_seconds if isinstance(provider, LocalChatProvider) else 60
+        )
     if not isfinite(timeout_seconds) or timeout_seconds <= 0 or max_attempts < 1:
         raise ValueError("Use a finite positive timeout and at least one attempt.")
     for attempt in range(1, max_attempts + 1):
@@ -186,6 +194,7 @@ def request_completion(
             raise
         except Exception as exc:
             raise ProviderError("Completion failed. Check the model provider.") from exc
+        time.sleep(min(0.1 * 2 ** min(attempt - 1, 4), timeout_seconds))
     raise AssertionError("At least one completion attempt is required")
 
 
@@ -193,7 +202,7 @@ def generate_reply(
     prompt: GroundedPrompt,
     provider: CompletionProvider,
     *,
-    timeout_seconds: float = 60,
+    timeout_seconds: float | None = None,
     max_attempts: int = 2,
 ) -> ModelReply:
     """Resolve the provider's completion against this prompt's references."""

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 from rag.contracts.indexing import EMBEDDING_SCHEMA_VERSION, EmbeddingRecord
+from rag.deadlines import bounded
 from rag.embed.model_client import EmbeddingBatchError, EmbeddingProvider
 
 
@@ -30,8 +31,11 @@ class EmbeddingRequest:
 
 
 class EmbeddingService:
-    def __init__(self, provider: EmbeddingProvider) -> None:
+    def __init__(
+        self, provider: EmbeddingProvider, *, timeout_seconds: float = 180
+    ) -> None:
         self._provider = provider
+        self._timeout_seconds = timeout_seconds
 
     def embed_one(self, request: EmbeddingRequest) -> EmbeddingRecord:
         try:
@@ -75,8 +79,11 @@ class EmbeddingService:
         if not ordered_requests:
             return ()
         try:
-            vectors = self._provider.embed_batch(
-                tuple(request.text for request in ordered_requests)
+            texts = tuple(request.text for request in ordered_requests)
+            vectors = bounded(
+                "embedding",
+                self._timeout_seconds,
+                lambda: self._provider.embed_batch(texts),
             )
         except EmbeddingBatchError as exc:
             try:

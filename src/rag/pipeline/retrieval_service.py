@@ -9,6 +9,7 @@ from typing import TypeVar
 from rag.config import Settings
 from rag.contracts import Chunk, QueryFilters, RetrievalCandidate, RetrievalResult
 from rag.contracts.retrieval import RetrievalMode
+from rag.deadlines import bounded
 from rag.embed import (
     EmbeddingProvider,
     EmbeddingService,
@@ -198,12 +199,24 @@ class RetrievalService:
             "stage": name,
             "query_id": query_id,
             "correlation_id": query_id,
+            "profile": self._settings.profile,
         }
         self._logger.info(
             "Retrieval stage started", extra={**extra, "event": "stage_start"}
         )
         try:
-            result = action()
+            budgets = {
+                "dense": self._settings.embedding_timeout_seconds,
+                "reranking": self._settings.rerank_timeout_seconds,
+            }
+            budget = budgets.get(name, self._settings.retrieval_timeout_seconds)
+            result = (
+                bounded(name, budget, action)
+                if name in ("index", "dense", "keyword", "reranking")
+                else action()
+            )
+            if time.perf_counter() - started > budget:
+                raise TimeoutError(f"{name} exceeded its {budget:g}s stage budget")
         except Exception as exc:
             self._logger.error(
                 "Retrieval stage failed",

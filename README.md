@@ -49,6 +49,11 @@ writes, and a smoke-tested semantic read path for local development.
 
 ## Quick Start
 
+For a complete local demonstration, follow the [demo guide](docs/demo-guide.md).
+The [operations runbook](docs/operations-runbook.md) covers readiness, release
+checks, and incident diagnosis. See the [engineering case study](docs/architecture-case-study.md)
+and [limitations and roadmap](docs/limitations-and-roadmap.md) for measured outcomes.
+
 ### Sprint 4 grounded answers
 
 Start a local llama.cpp server with an instruction-tuned GGUF and the alias
@@ -124,7 +129,9 @@ After prefetching, `uv run --locked --extra dev python scripts/dev.py models`
 runs the real-model integration tests offline on any supported development OS.
 
 [Development checks](.github/workflows/check.yml) run this same setup and
-validation on Windows, Linux, and macOS after push/PR or manual workflow dispatch.
+validation on Windows, Linux, and macOS for PRs to main, merge queues and manual
+dispatch. Development pushes use focused Ubuntu feedback. The main push
+checks for an already validated PR tree before scheduling the matrix.
 
 ### Agent skills and MCPs
 

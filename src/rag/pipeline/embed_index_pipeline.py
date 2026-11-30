@@ -45,6 +45,7 @@ class EmbedIndexRunSummary:
     embedding_dim: int
     chunks_loaded: int
     sync: IndexSyncSummary
+    run_id: str = ""
 
     @property
     def succeeded(self) -> bool:
@@ -53,6 +54,7 @@ class EmbedIndexRunSummary:
     def to_dict(self) -> dict[str, object]:
         return {
             "chunk_path": self.chunk_path,
+            "run_id": self.run_id,
             "index_path": self.index_path,
             "collection_name": self.collection_name,
             "model_name": self.model_name,
@@ -116,6 +118,7 @@ class EmbedIndexPipeline:
             sync_summary = self._writer.sync(chunks)
 
         return EmbedIndexRunSummary(
+            run_id=correlation_id,
             chunk_path=str(chunk_path),
             index_path=str(self._index_path),
             collection_name=self._collection_name,
@@ -192,7 +195,10 @@ def build_embed_index_pipeline(
         )
     )
     policy = EmbeddingPreparationPolicy.from_settings(resolved_settings)
-    service = EmbeddingService(provider=resolved_provider)
+    service = EmbeddingService(
+        provider=resolved_provider,
+        timeout_seconds=resolved_settings.embedding_timeout_seconds,
+    )
     schema = VectorStoreSchema(
         collection_name=collection_name,
         vector_index_schema_version=VECTOR_INDEX_SCHEMA_VERSION,

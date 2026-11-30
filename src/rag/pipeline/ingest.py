@@ -55,6 +55,7 @@ class IngestionRunSummary:
     pages_processed: int
     chunks_produced: int
     documents: tuple[DocumentIngestionSummary, ...]
+    run_id: str = ""
 
     @property
     def succeeded(self) -> bool:
@@ -63,6 +64,7 @@ class IngestionRunSummary:
     def to_dict(self) -> dict[str, object]:
         return {
             "input_path": self.input_path,
+            "run_id": self.run_id,
             "output_path": self.output_path,
             "write_mode": self.write_mode,
             "documents_discovered": self.documents_discovered,
@@ -127,6 +129,7 @@ class IngestionPipeline:
         )
         documents_failed = len(document_summaries) - documents_succeeded
         return IngestionRunSummary(
+            run_id=correlation_id,
             input_path=str(input_path),
             output_path=str(self._writer.output_path),
             write_mode=self._writer.write_mode,
