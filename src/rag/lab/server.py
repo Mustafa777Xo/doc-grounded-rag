@@ -224,6 +224,8 @@ def make_server(
                     result = service.import_document(
                         params.get("name", [""])[0], content
                     ).model_dump()
+                    # A re-upload may rebuild a workspace that is cached here.
+                    uploaded.cache_clear()
                     self._json(200, result)
                     return
                 if not 0 < length <= 65536:
