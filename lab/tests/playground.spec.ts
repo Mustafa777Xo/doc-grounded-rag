@@ -193,6 +193,8 @@ async function mock(
       (path === "/api/review" ? reviews : assessments).push(result);
     }
     if (path === "/api/export") result = { reviews, assessments };
+    // Unhandled endpoints (such as health) fall through to test-specific routes.
+    if (result === undefined) return route.fallback();
     await route.fulfill({ json: result });
   });
   await page.goto("/");
@@ -273,6 +275,18 @@ test("saves source review independently and restores it after reload", async ({
   expect(reviews[0].query_id).toBe("benefits-01");
   await page.reload();
   await page.getByRole("tab", { name: /Label review/ }).click();
+  // The saved decision is shown with its author; a new review starts empty.
+  await expect(
+    page.getByText("Latest decision: Changes requested"),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Manual reviewer", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Corrections or notes")).toHaveValue("");
+  await expect(page.getByRole("radio", { name: "Pending" })).toBeChecked();
+  await page
+    .getByRole("button", { name: "Copy into the form to revise" })
+    .click();
   await expect(page.getByLabel("Corrections or notes")).toHaveValue(
     "Check missing evidence before acceptance.",
   );
@@ -290,6 +304,9 @@ test("records an assessment for the saved run and exports reviews", async ({
     .getByRole("button", { name: "Record a manual assessment" })
     .click();
   await page.getByLabel("Assessor name").fill("Tester");
+  // No verdict is preselected; the assessor must choose one.
+  await expect(page.getByLabel("Manual verdict")).toHaveValue("");
+  await page.getByLabel("Manual verdict").selectOption("pass");
   await page
     .getByLabel("Observation and follow-up")
     .fill("Correct passage, check other methods next.");
@@ -376,6 +393,8 @@ test("traces the same passage across different method ranks and missing results"
   const passage = page
     .locator(".method-dense .evidence")
     .filter({ hasText: chunks[0].text });
+  // Results scroll into view; keep the resting pointer from hovering a card.
+  await page.mouse.move(0, 0);
   await passage.focus();
   await expect(page.locator(".evidence.traced")).toHaveCount(3);
   await passage.click();
@@ -480,5 +499,96 @@ test("keeps unlabeled PDF queries and their citation links in the selected works
   ).toHaveAttribute(
     "href",
     "/api/source.pdf?document=" + id + "#page=" + (chunks[0].page + 1),
+  );
+});
+test("surfaces an offline answer model and keeps the comparison after a failed answer", async ({
+  page,
+}) => {
+  await page.route("**/api/health", (route) =>
+    route.fulfill({
+      status: 503,
+      json: {
+        status: "degraded",
+        profile: "dev",
+        components: {
+          index: { ready: true, detail: "ready" },
+          generator: { ready: false, detail: "Connection refused" },
+        },
+      },
+    }),
+  );
+  await mock(page, { differentRanks: true });
+  await expect(page.getByText("Answer model offline")).toBeVisible();
+  await expect(
+    page.getByText(/Generate answer will fail until it is running/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Generate answer" }),
+  ).toBeEnabled();
+
+  await page.getByRole("button", { name: "Compare all 4" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Evidence comparison" }),
+  ).toBeVisible();
+  await page.route("**/api/run", (route) =>
+    route.fulfill({
+      json: {
+        id: "f".repeat(32),
+        query: route.request().postDataJSON().query,
+        label: null,
+        settings,
+        created_at: "2026-10-13T12:00:00Z",
+        timing_policy: "Test double; not a quality measurement.",
+        rows: [
+          {
+            mode: "hybrid_rerank",
+            latency_ms: 10,
+            error: null,
+            metrics: null,
+            result: { status: "ok", candidates: [] },
+          },
+        ],
+        generation: {
+          answer: {
+            status: "generation_error",
+            answer_text: "[WinError 10061] connection refused",
+            claims: [],
+          },
+          context: null,
+          reason: "ProviderError",
+          error_stage: "context_packing",
+          model: "rag-local",
+          input_tokens: null,
+          output_tokens: null,
+        },
+      },
+    }),
+  );
+  await page.getByRole("button", { name: "Generate answer" }).click();
+  const answer = page.getByRole("region", { name: "Answer inspection" });
+  await expect(
+    answer.getByText("The local answer model did not respond."),
+  ).toBeVisible();
+  // No success notice for a failed generation; raw error stays in diagnostics.
+  await expect(page.getByText("Run saved locally")).toHaveCount(0);
+  await expect(answer.getByText(/WinError/)).toBeHidden();
+  const earlier = page.getByRole("region", { name: "Earlier comparison" });
+  await expect(
+    earlier.getByRole("heading", { name: "Hybrid + reranker", exact: true }),
+  ).toBeVisible();
+
+  await earlier
+    .locator(".method-hybrid .evidence")
+    .filter({ hasText: chunks[0].text })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".trace-methods .method-hybrid")).toContainText(
+    "RRF 0.0300",
+  );
+  await expect(dialog.locator(".trace-methods .method-hybrid")).toContainText(
+    "Opened from here",
+  );
+  await expect(dialog.locator(".trace-methods .method-dense")).toContainText(
+    "Cosine 0.500",
   );
 });

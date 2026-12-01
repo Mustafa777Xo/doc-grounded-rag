@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Button,
@@ -36,7 +36,7 @@ import type {
 import "./style.css";
 import { AnswerPanel } from "./AnswerPanel";
 import { EvaluationPanel } from "./EvaluationPanel";
-import { HealthPanel } from "./HealthPanel";
+import { HealthPanel, type Readiness } from "./HealthPanel";
 import { DocumentPicker } from "./DocumentPicker";
 import { Icon } from "./Icon";
 import { apiUrl, documentId } from "./documentWorkspace";
@@ -61,6 +61,37 @@ const defaults: Budgets = {
   rerank_candidate_count: 20,
   final_result_count: 5,
 };
+
+const reviewLabels: Record<Review["review_status"], string> = {
+  pending: "Pending",
+  accepted: "Accepted",
+  changes_requested: "Changes requested",
+  uncertain: "Uncertain",
+};
+type Action = "compare" | "run" | "generate";
+const actionLabels: Record<Action, string> = {
+  compare: "Comparing 4 methods",
+  run: "Running one method",
+  generate: "Retrieving and generating an answer",
+};
+type Inspected = { candidate: Candidate; run: Run; mode: Mode };
+
+function clock(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+function fixed(value: number | null | undefined, digits: number) {
+  return value === null || value === undefined ? "—" : value.toFixed(digits);
+}
+// Each method ranks by its own score; the inspector shows that score per method.
+function methodScore(mode: Mode, c: Candidate) {
+  if (mode === "dense") return `Cosine ${fixed(c.scores.dense_score, 3)}`;
+  if (mode === "keyword") return `BM25 ${fixed(c.scores.keyword_score, 2)}`;
+  if (mode === "hybrid") return `RRF ${fixed(c.scores.fusion_score, 4)}`;
+  return `Cross-encoder ${fixed(c.scores.rerank_score, 2)}`;
+}
+function prefersReducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
 
 // PDF text extraction can put the branch labels ahead of a diagram's content.
 const diagramLabels = /^(?:(?:yes|no|and|or)+[ \t]*\r?\n){3,}/i;
@@ -98,6 +129,212 @@ function SourcePassage({
   );
 }
 
+function RunResults({
+  run,
+  title,
+  isDiagram,
+  tracedChunk,
+  onTrace,
+  onInspect,
+}: {
+  run: Run;
+  title: string;
+  isDiagram: (chunk: Chunk) => boolean;
+  tracedChunk: string | null;
+  onTrace: (chunkId: string | null) => void;
+  onInspect: (candidate: Candidate, mode: Mode) => void;
+}) {
+  const k = run.settings.final_result_count;
+  const slow = run.rows.filter((row) => row.latency_ms >= 5000);
+  return (
+    <>
+      <div className="results-heading">
+        <div>
+          <h2>{title}</h2>
+          <p className="run-query">{run.query}</p>
+        </div>
+        <Button
+          className="text-button"
+          onClick={() => download(run, `rag-run-${run.id}.json`)}
+        >
+          <Icon name="download" /> Download run
+        </Button>
+      </div>
+      {run.label && (
+        <p className="run-reference">
+          <strong>
+            {run.label.answerable
+              ? "Reference answer"
+              : "Reference · no answer in source"}
+          </strong>{" "}
+          {run.label.expected_answer}
+        </p>
+      )}
+      <p className="muted small run-reference">
+        {run.label
+          ? run.label.answerable
+            ? "Metrics use this dataset’s reference labels."
+            : "No labeled answer exists. Nearest passages do not establish answerability; ranking metrics are not applicable."
+          : "Custom query: no reference labels, so ranking metrics are not available."}{" "}
+        Interactive timings share a model cache.
+      </p>
+      <div
+        className="comparison-table-wrap"
+        role="region"
+        aria-label="Method metrics"
+        tabIndex={0}
+      >
+        <table className="comparison-table">
+          <caption className="sr-only">
+            Metrics for this query using reference labels; failed methods have
+            no score.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Precision@{k}</th>
+              <th scope="col">Recall@{k}</th>
+              <th scope="col">RR</th>
+              <th scope="col">nDCG@{k}</th>
+              <th scope="col">Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {run.rows.map((row) => (
+              <tr key={row.mode}>
+                <th scope="row">
+                  <span className={`method-name method-${row.mode}`}>
+                    <span className="method-dot" />
+                    {modes[row.mode]}
+                  </span>
+                  {row.error && <span className="failed-label">Failed</span>}
+                </th>
+                {(
+                  [
+                    "precision_at_k",
+                    "recall_at_k",
+                    "reciprocal_rank",
+                    "ndcg_at_k",
+                  ] as const
+                ).map((metric) => (
+                  <td key={metric}>
+                    {row.metrics && !row.error ? (
+                      row.metrics[metric].toFixed(3)
+                    ) : (
+                      <>
+                        <span aria-hidden="true">—</span>
+                        <span className="sr-only">Not available</span>
+                      </>
+                    )}
+                  </td>
+                ))}
+                <td>
+                  {Math.round(row.latency_ms).toLocaleString("en-US")}
+                  <span className="unit"> ms</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {slow.length > 0 && (
+        <p className="timing-note">
+          {slow.map((row) => modes[row.mode]).join(", ")} took{" "}
+          {slow
+            .map((row) => `${(row.latency_ms / 1000).toFixed(1)} s`)
+            .join(", ")}
+          . This likely includes one-time model loading; run again for warm
+          timings.
+        </p>
+      )}
+      <Disclosure>
+        <DisclosureButton className="disclosure run-details">
+          Run {run.id.slice(0, 8)} · Settings & timing
+          <Icon name="chevron" />
+        </DisclosureButton>
+        <DisclosurePanel className="run-detail-content">
+          <p className="muted small">{run.timing_policy}</p>
+          <p className="muted small">
+            Run settings: dense {run.settings.dense_top_k} · keyword{" "}
+            {run.settings.keyword_top_k} · RRF {run.settings.fusion_rrf_k} ·
+            rerank {run.settings.rerank_candidate_count} · final{" "}
+            {run.settings.final_result_count}.
+          </p>
+        </DisclosurePanel>
+      </Disclosure>
+      <div className={`results-grid ${run.rows.length === 1 ? "single" : ""}`}>
+        {run.rows.map((row) => (
+          <article className={`result-card method-${row.mode}`} key={row.mode}>
+            <div className="section-heading">
+              <h3>
+                <span className="method-dot" />
+                {modes[row.mode]}
+              </h3>
+              <span className="result-count">
+                {row.error
+                  ? "Failed"
+                  : `${row.result?.candidates.length || 0} ${row.result?.candidates.length === 1 ? "passage" : "passages"}`}
+              </span>
+            </div>
+            {row.error ? (
+              <div className="banner error">
+                <strong>Failed at {row.error.stage}</strong>
+                <p>{row.error.message}</p>
+              </div>
+            ) : (
+              <>
+                {!row.result?.candidates.length && (
+                  <p className="muted">
+                    No passages found. This is an empty retrieval result.
+                  </p>
+                )}
+                {row.result?.candidates.map((c, i) => {
+                  const relevant = !!run.label?.relevant_chunk_ids.includes(
+                    c.chunk.chunk_id,
+                  );
+                  return (
+                    <Button
+                      key={c.chunk.chunk_id}
+                      className={`evidence ${tracedChunk === c.chunk.chunk_id ? "traced" : ""}`}
+                      aria-label={`${modes[row.mode]} rank ${i + 1}, page ${c.chunk.page + 1}${run.label ? (relevant ? ", labeled relevant" : ", unlabeled") : ""}. Inspect passage & scores`}
+                      onMouseEnter={() => onTrace(c.chunk.chunk_id)}
+                      onMouseLeave={() => onTrace(null)}
+                      onFocus={() => onTrace(c.chunk.chunk_id)}
+                      onBlur={() => onTrace(null)}
+                      onClick={() => onInspect(c, row.mode)}
+                    >
+                      <span className="rank">{i + 1}</span>
+                      <span className="evidence-content">
+                        <span className="evidence-meta">
+                          <span>Page {c.chunk.page + 1}</span>
+                          {run.label &&
+                            (relevant ? (
+                              <span className="relevance relevant">
+                                <Icon name="check" /> Labeled relevant
+                              </span>
+                            ) : (
+                              <span className="relevance">Unlabeled</span>
+                            ))}
+                        </span>
+                        <span className="passage-preview">
+                          {isDiagram(c.chunk)
+                            ? "Decision diagram. Inspect the original page to follow its branches."
+                            : c.chunk.text}
+                        </span>
+                      </span>
+                      <Icon name="chevron" />
+                    </Button>
+                  );
+                })}
+              </>
+            )}
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
+
 async function api<T>(path: string, payload?: unknown): Promise<T> {
   const response = await fetch(
     apiUrl(path),
@@ -128,6 +365,14 @@ function App() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [action, setAction] = useState<Action | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [generator, setGenerator] = useState<{
+    ready: boolean;
+    detail: string;
+  } | null>(null);
+  const [comparison, setComparison] = useState<Run | null>(null);
+  const resultsRef = useRef<HTMLElement>(null);
   const [tab, setTab] = useState(0);
   const [selected, setSelected] = useState("benefits-01");
   const [query, setQuery] = useState("");
@@ -136,12 +381,13 @@ function App() {
   const [mode, setMode] = useState<Mode>("hybrid_rerank");
   const [budgets, setBudgets] = useState<Budgets>(defaults);
   const [run, setRun] = useState<Run | null>(null);
-  const [candidate, setCandidate] = useState<Candidate | null>(null);
+  const [inspected, setInspected] = useState<Inspected | null>(null);
+  const candidate = inspected?.candidate ?? null;
   const [reviewer, setReviewer] = useState("");
   const [reviewStatus, setReviewStatus] =
     useState<Review["review_status"]>("pending");
   const [reviewNotes, setReviewNotes] = useState("");
-  const [verdict, setVerdict] = useState<Assessment["verdict"]>("mixed");
+  const [verdict, setVerdict] = useState<Assessment["verdict"] | "">("");
   const [assessmentNotes, setAssessmentNotes] = useState("");
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [tracedChunk, setTracedChunk] = useState<string | null>(null);
@@ -153,8 +399,35 @@ function App() {
   }, [notice]);
 
   useEffect(() => {
+    if (!action) return;
+    setElapsed(0);
+    const started = Date.now();
+    const interval = window.setInterval(
+      () => setElapsed(Math.floor((Date.now() - started) / 1000)),
+      1000,
+    );
+    return () => window.clearInterval(interval);
+  }, [action]);
+
+  function readGenerator(report: Readiness) {
+    const component = report.components.generator;
+    setGenerator(component ?? null);
+  }
+  async function checkGenerator() {
+    // An unknown state never blocks generation; only a report can say "offline".
+    try {
+      const response = await fetch(apiUrl("health"));
+      const value = (await response.json()) as Readiness;
+      if (value?.components) readGenerator(value);
+    } catch {
+      setGenerator(null);
+    }
+  }
+
+  useEffect(() => {
     api<Bootstrap>("bootstrap")
       .then((value) => {
+        void checkGenerator();
         setData(value);
         setSelected(value.queries[0]?.query_id ?? "");
         setQuery(value.queries[0]?.query ?? "");
@@ -183,50 +456,59 @@ function App() {
   const reviewed = Object.values(reviews).filter(
     (r) => r.review_status !== "pending",
   ).length;
+  // The latest saved decision is shown read-only; a new review starts empty so
+  // nobody re-asserts another reviewer's decision or notes by accident.
+  const latestReview = reviews[selected];
+  function resetReviewForm() {
+    setReviewStatus("pending");
+    setReviewNotes("");
+  }
   function choose(q: Query) {
     setSelected(q.query_id);
     setQuery(q.query);
     setNotice("");
-    setReviewStatus(reviews[q.query_id]?.review_status || "pending");
-    setReviewNotes(reviews[q.query_id]?.notes || "");
+    resetReviewForm();
     setLibraryOpen(false);
   }
-  // Bootstrap may include reviews saved in an earlier server session.
-  useEffect(() => {
-    if (data) {
-      const saved = [...data.reviews]
-        .reverse()
-        .find((r) => r.query_id === selected);
-      setReviewStatus(saved?.review_status || "pending");
-      setReviewNotes(saved?.notes || "");
-    }
-  }, [data, selected]);
-  async function perform(action: () => Promise<void>) {
+  async function perform(task: () => Promise<void>) {
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      await action();
+      await task();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
   }
-  async function execute(compare: boolean, generate = false) {
+  async function execute(kind: Action) {
+    setAction(kind);
     await perform(async () => {
       const value = await api<Run>("run", {
         query,
-        modes: compare ? Object.keys(modes) : [mode],
-        ...(generate ? { generate_answer: true } : {}),
+        modes: kind === "compare" ? Object.keys(modes) : [mode],
+        ...(kind === "generate" ? { generate_answer: true } : {}),
         ...budgets,
       });
       setRun(value);
+      if (value.rows.length > 1) setComparison(value);
       setAssessmentNotes("");
-      setNotice(
-        "Run saved locally. Inspect the evidence, then record your assessment.",
+      setVerdict("");
+      const failed = value.generation?.answer.status === "generation_error";
+      if (failed) void checkGenerator();
+      else
+        setNotice(
+          "Run saved locally. Inspect the evidence, then record your assessment.",
+        );
+      requestAnimationFrame(() =>
+        resultsRef.current?.scrollIntoView({
+          block: "start",
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+        }),
       );
     });
+    setAction(null);
   }
   async function saveReview() {
     await perform(async () => {
@@ -238,6 +520,7 @@ function App() {
         notes: reviewNotes,
       });
       setData((d) => d && { ...d, reviews: [...d.reviews, record] });
+      resetReviewForm();
       setNotice(
         "Review saved locally. Benchmark labels have not been changed.",
       );
@@ -254,6 +537,7 @@ function App() {
       setData((d) => d && { ...d, assessments: [...d.assessments, record] });
       setNotice("Assessment saved with this run and its settings.");
       setAssessmentNotes("");
+      setVerdict("");
     });
   }
   const filtered =
@@ -278,18 +562,24 @@ function App() {
           {data?.manifest.dataset_id || "Document retrieval workspace"}
         </span>
         <div className="topmeta">
-          <span
-            className={`local-dot ${data && !data.index_ready ? "unavailable" : ""}`}
-          />
-          <span>
+          <span className={`status ${data?.index_ready ? "status-ok" : ""}`}>
+            <span
+              className={`local-dot ${data && !data.index_ready ? "unavailable" : ""}`}
+            />
             {!data
               ? "Connecting"
               : data.index_ready
                 ? "Local index ready"
                 : "Index unavailable"}
           </span>
+          {generator && !generator.ready && (
+            <span className="status">
+              <span className="local-dot unavailable" />
+              Answer model offline
+            </span>
+          )}
           <span className="divider">/</span>
-          <HealthPanel />
+          <HealthPanel onReport={readGenerator} />
         </div>
       </header>
       <div className="intro">
@@ -326,7 +616,7 @@ function App() {
         </div>
       )}
       {notice && (
-        <div className="banner success" role="status">
+        <div className="banner success toast" role="status">
           {notice}
           <Button
             className="text-button"
@@ -482,10 +772,9 @@ function App() {
                           </span>
                           <span className="question-text">{q.query}</span>
                           <span className="review-state">
-                            {reviews[q.query_id]?.review_status.replace(
-                              "_",
-                              " ",
-                            ) || "pending review"}
+                            {reviews[q.query_id]
+                              ? reviewLabels[reviews[q.query_id].review_status]
+                              : "Pending review"}
                           </span>
                         </Button>
                       ))}
@@ -539,7 +828,19 @@ function App() {
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
-                        void execute(false);
+                        void execute("run");
+                      }}
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === "Enter" &&
+                          (e.ctrlKey || e.metaKey) &&
+                          data.index_ready &&
+                          query.trim() &&
+                          !busy
+                        ) {
+                          e.preventDefault();
+                          void execute("compare");
+                        }
                       }}
                     >
                       <fieldset disabled={busy}>
@@ -566,47 +867,72 @@ function App() {
                           </p>
                         )}
                         <div className="query-actions">
-                          <Field>
-                            <Label className="sr-only">Retrieval mode</Label>
-                            <Select
-                              value={mode}
-                              onChange={(e) => setMode(e.target.value as Mode)}
-                            >
-                              {Object.entries(modes).map(([key, name]) => (
-                                <option value={key} key={key}>
-                                  {name}
-                                </option>
-                              ))}
-                            </Select>
-                          </Field>
-                          <div className="button-row">
-                            <Button
-                              type="button"
-                              className="primary compare-button"
-                              disabled={!data.index_ready || !query.trim()}
-                              onClick={() => execute(true)}
-                            >
-                              <Icon name="compare" /> Compare all 4
-                            </Button>
+                          <Button
+                            type="button"
+                            className="primary compare-button"
+                            disabled={!data.index_ready || !query.trim()}
+                            aria-keyshortcuts="Control+Enter"
+                            onClick={() => execute("compare")}
+                          >
+                            <Icon name="compare" />
+                            {action === "compare"
+                              ? `Comparing… ${clock(elapsed)}`
+                              : "Compare all 4"}
+                          </Button>
+                          <div className="single-actions">
+                            <Field className="mode-field">
+                              <Label>One method</Label>
+                              <Select
+                                value={mode}
+                                onChange={(e) =>
+                                  setMode(e.target.value as Mode)
+                                }
+                              >
+                                {Object.entries(modes).map(([key, name]) => (
+                                  <option value={key} key={key}>
+                                    {name}
+                                  </option>
+                                ))}
+                              </Select>
+                            </Field>
                             <Button
                               type="submit"
                               className="secondary"
                               disabled={!data.index_ready || !query.trim()}
                             >
                               <Icon name="search" />
-                              {busy ? "Running…" : "Run query"}
+                              {action === "run" ? "Running…" : "Run query"}
                             </Button>
                             <Button
                               type="button"
                               className="secondary"
                               disabled={!data.index_ready || !query.trim()}
-                              onClick={() => execute(false, true)}
+                              onClick={() => execute("generate")}
                             >
                               <Icon name="answer" />
-                              Generate answer
+                              {action === "generate"
+                                ? "Generating…"
+                                : "Generate answer"}
                             </Button>
                           </div>
                         </div>
+                        {generator && !generator.ready && (
+                          <p className="warning-text generator-note">
+                            The local answer model isn’t reachable, so Generate
+                            answer will fail until it is running. Retrieval is
+                            unaffected.{" "}
+                            <Button
+                              type="button"
+                              className="text-button"
+                              onClick={() => void checkGenerator()}
+                            >
+                              Check again
+                            </Button>
+                          </p>
+                        )}
+                        <p className="shortcut-hint">
+                          <kbd>Ctrl</kbd> + <kbd>Enter</kbd> compares all 4
+                        </p>
                         <Disclosure>
                           <DisclosureButton className="disclosure">
                             <span>Retrieval settings</span>
@@ -657,8 +983,18 @@ function App() {
                     </form>
                   </section>
                   <div aria-live="polite" className="run-status">
-                    {busy &&
-                      "Working locally… The first query includes loading model weights."}
+                    {action && (
+                      <>
+                        <strong>{actionLabels[action]}</strong>
+                        <span aria-hidden="true"> · {clock(elapsed)}</span>
+                        {elapsed >= 5 && (
+                          <span className="run-status-hint">
+                            The first query after the server starts loads model
+                            weights and can take a minute or more.
+                          </span>
+                        )}
+                      </>
+                    )}
                   </div>
                   {!run ? (
                     <div className="empty bench-empty">
@@ -685,6 +1021,7 @@ function App() {
                       className="results"
                       aria-label="Retrieval results"
                       aria-busy={busy}
+                      ref={resultsRef}
                     >
                       {run.generation && (
                         <AnswerPanel
@@ -694,201 +1031,54 @@ function App() {
                           pdf={data.source_pdf_doc_id}
                         />
                       )}
-                      <div className="results-heading">
-                        <div>
-                          <h2>Evidence comparison</h2>
-                          <p className="run-query">{run.query}</p>
-                        </div>
-                        <Button
-                          className="text-button"
-                          onClick={() =>
-                            download(run, `rag-run-${run.id}.json`)
-                          }
-                        >
-                          <Icon name="download" /> Download run
-                        </Button>
-                      </div>
-                      {run.label && (
-                        <p className="run-reference">
-                          <strong>
-                            {run.label.answerable
-                              ? "Reference answer"
-                              : "Reference · no answer in source"}
-                          </strong>{" "}
-                          {run.label.expected_answer}
-                        </p>
-                      )}
-                      <p className="muted small run-reference">
-                        {run.label
-                          ? run.label.answerable
-                            ? "Metrics use this dataset’s reference labels."
-                            : "No labeled answer exists. Nearest passages do not establish answerability; ranking metrics are not applicable."
-                          : "Custom query: no reference labels, so ranking metrics are not available."}{" "}
-                        Interactive timings share a model cache.
-                      </p>
-                      <div
-                        className="comparison-table-wrap"
-                        role="region"
-                        aria-label="Method metrics"
-                        tabIndex={0}
-                      >
-                        <table className="comparison-table">
-                          <caption className="sr-only">
-                            Metrics for this query using reference labels;
-                            failed methods have no score.
-                          </caption>
-                          <thead>
-                            <tr>
-                              <th scope="col">Method</th>
-                              <th scope="col">
-                                Precision@{run.settings.final_result_count}
-                              </th>
-                              <th scope="col">
-                                Recall@{run.settings.final_result_count}
-                              </th>
-                              <th scope="col">RR</th>
-                              <th scope="col">
-                                nDCG@{run.settings.final_result_count}
-                              </th>
-                              <th scope="col">Time</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {run.rows.map((row) => (
-                              <tr key={row.mode}>
-                                <th scope="row">
-                                  <span
-                                    className={`method-name method-${row.mode}`}
-                                  >
-                                    <span className="method-dot" />
-                                    {modes[row.mode]}
-                                  </span>
-                                  {row.error && (
-                                    <span className="failed-label">Failed</span>
-                                  )}
-                                </th>
-                                {[
-                                  "precision_at_k",
-                                  "recall_at_k",
-                                  "reciprocal_rank",
-                                  "ndcg_at_k",
-                                ].map((metric) => (
-                                  <td key={metric}>
-                                    {row.metrics && !row.error ? (
-                                      row.metrics[
-                                        metric as keyof typeof row.metrics
-                                      ].toFixed(3)
-                                    ) : (
-                                      <span aria-label="Not available">—</span>
-                                    )}
-                                  </td>
-                                ))}
-                                <td>
-                                  {Math.round(row.latency_ms)}
-                                  <span className="unit"> ms</span>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                      <Disclosure>
-                        <DisclosureButton className="disclosure run-details">
-                          Run {run.id.slice(0, 8)} · Settings & timing
-                          <Icon name="chevron" />
-                        </DisclosureButton>
-                        <DisclosurePanel className="run-detail-content">
-                          <p className="muted small">{run.timing_policy}</p>
-                          <p className="muted small">
-                            Run settings: dense {run.settings.dense_top_k} ·
-                            keyword {run.settings.keyword_top_k} · RRF{" "}
-                            {run.settings.fusion_rrf_k} · rerank{" "}
-                            {run.settings.rerank_candidate_count} · final{" "}
-                            {run.settings.final_result_count}.
-                          </p>
-                        </DisclosurePanel>
-                      </Disclosure>
-                      <div
-                        className={`results-grid ${run.rows.length === 1 ? "single" : ""}`}
-                      >
-                        {run.rows.map((row) => (
-                          <article
-                            className={`result-card method-${row.mode}`}
-                            key={row.mode}
-                          >
-                            <div className="section-heading">
-                              <h3>
-                                <span className="method-dot" />
-                                {modes[row.mode]}
-                              </h3>
-                              <span className="result-count">
-                                {row.error
-                                  ? "Failed"
-                                  : `${row.result?.candidates.length || 0} ${row.result?.candidates.length === 1 ? "passage" : "passages"}`}
-                              </span>
-                            </div>
-                            {row.error ? (
-                              <div className="banner error">
-                                <strong>Failed at {row.error.stage}</strong>
-                                <p>{row.error.message}</p>
-                              </div>
-                            ) : (
-                              <>
-                                {!row.result?.candidates.length && (
-                                  <p className="muted">
-                                    No passages found. This is an empty
-                                    retrieval result.
-                                  </p>
-                                )}
-                                {row.result?.candidates.map((c, i) => (
-                                  <Button
-                                    key={c.chunk.chunk_id}
-                                    className={`evidence ${tracedChunk === c.chunk.chunk_id ? "traced" : ""}`}
-                                    onMouseEnter={() =>
-                                      setTracedChunk(c.chunk.chunk_id)
-                                    }
-                                    onMouseLeave={() => setTracedChunk(null)}
-                                    onFocus={() =>
-                                      setTracedChunk(c.chunk.chunk_id)
-                                    }
-                                    onBlur={() => setTracedChunk(null)}
-                                    onClick={() => setCandidate(c)}
-                                  >
-                                    <span className="rank">{i + 1}</span>
-                                    <span className="evidence-content">
-                                      <span className="evidence-meta">
-                                        Page {c.chunk.page + 1}{" "}
-                                        <span>
-                                          {run.label?.relevant_chunk_ids.includes(
-                                            c.chunk.chunk_id,
-                                          )
-                                            ? "Labeled relevant"
-                                            : "Unlabeled"}
-                                        </span>
-                                      </span>
-                                      <span className="passage-preview">
-                                        {isDiagram(c.chunk)
-                                          ? "Decision diagram. Inspect the original page to follow its branches."
-                                          : c.chunk.text}
-                                      </span>
-                                      <span className="inspect-link">
-                                        Inspect passage & scores{" "}
-                                        <Icon name="chevron" />
-                                      </span>
-                                    </span>
-                                  </Button>
-                                ))}
-                              </>
-                            )}
-                          </article>
-                        ))}
-                      </div>
+                      <RunResults
+                        run={run}
+                        title={
+                          run.rows.length > 1
+                            ? "Evidence comparison"
+                            : `Evidence · ${modes[run.rows[0]?.mode] ?? ""}`
+                        }
+                        isDiagram={isDiagram}
+                        tracedChunk={tracedChunk}
+                        onTrace={setTracedChunk}
+                        onInspect={(c, m) =>
+                          setInspected({ candidate: c, run, mode: m })
+                        }
+                      />
                       <Button
                         className="secondary assess-link"
                         onClick={() => setTab(2)}
                       >
                         Record a manual assessment
                       </Button>
+                      {comparison && comparison !== run && (
+                        <section
+                          className="earlier-comparison"
+                          aria-label="Earlier comparison"
+                        >
+                          <p className="earlier-note">
+                            Kept from your last Compare all 4
+                            {comparison.query === run.query
+                              ? " for this question"
+                              : ""}
+                            . Settings and timings are those of that run.
+                          </p>
+                          <RunResults
+                            run={comparison}
+                            title="Earlier comparison"
+                            isDiagram={isDiagram}
+                            tracedChunk={tracedChunk}
+                            onTrace={setTracedChunk}
+                            onInspect={(c, m) =>
+                              setInspected({
+                                candidate: c,
+                                run: comparison,
+                                mode: m,
+                              })
+                            }
+                          />
+                        </section>
+                      )}
                     </section>
                   )}
                 </TabPanel>
@@ -986,6 +1176,38 @@ function App() {
                             Are the answer, passages, and relevance grades
                             correct and complete?
                           </p>
+                          {latestReview ? (
+                            <div className="latest-review">
+                              <p>
+                                <strong>
+                                  Latest decision:{" "}
+                                  {reviewLabels[latestReview.review_status]}
+                                </strong>{" "}
+                                · {latestReview.reviewer || "Unnamed reviewer"}{" "}
+                                ·{" "}
+                                {new Date(
+                                  latestReview.created_at,
+                                ).toLocaleString()}
+                              </p>
+                              {latestReview.notes && (
+                                <p className="preserve">{latestReview.notes}</p>
+                              )}
+                              <Button
+                                type="button"
+                                className="text-button"
+                                onClick={() => {
+                                  setReviewStatus(latestReview.review_status);
+                                  setReviewNotes(latestReview.notes);
+                                }}
+                              >
+                                Copy into the form to revise
+                              </Button>
+                            </div>
+                          ) : (
+                            <p className="latest-review muted small">
+                              No saved decision for this question yet.
+                            </p>
+                          )}
                           <Field>
                             <Label>Reviewer name</Label>
                             <Input
@@ -1014,7 +1236,7 @@ function App() {
                                 value={status}
                                 className="radio"
                               >
-                                {status.replace("_", " ")}
+                                {reviewLabels[status]}
                               </Radio>
                             ))}
                           </RadioGroup>
@@ -1096,12 +1318,16 @@ function App() {
                               <Label>Manual verdict</Label>
                               <Select
                                 value={verdict}
+                                required
                                 onChange={(e) =>
                                   setVerdict(
                                     e.target.value as Assessment["verdict"],
                                   )
                                 }
                               >
+                                <option value="" disabled>
+                                  Choose your verdict
+                                </option>
                                 <option value="pass">Pass</option>
                                 <option value="mixed">Mixed</option>
                                 <option value="fail">Fail</option>
@@ -1184,8 +1410,8 @@ function App() {
         </>
       )}
       <Dialog
-        open={candidate !== null}
-        onClose={() => setCandidate(null)}
+        open={inspected !== null}
+        onClose={() => setInspected(null)}
         className="dialog"
       >
         <DialogBackdrop className="backdrop" />
@@ -1193,46 +1419,90 @@ function App() {
           <DialogPanel className="dialog-panel">
             <div className="section-heading">
               <DialogTitle>Evidence inspector</DialogTitle>
-              <Button className="secondary" onClick={() => setCandidate(null)}>
+              <Button className="secondary" onClick={() => setInspected(null)}>
                 <Icon name="close" /> Close
               </Button>
             </div>
-            {candidate && (
+            {inspected && candidate && (
               <>
                 <p className="inspector-source">
                   <Icon name="file" />
                   {candidate.chunk.source_file} · Page{" "}
                   {candidate.chunk.page + 1}
                 </p>
-                {run && (
-                  <div className="passage-trace">
-                    <h3>This passage across methods</h3>
-                    <div className="trace-methods">
-                      {run.rows.map((row) => {
-                        const rank =
-                          row.result?.candidates.findIndex(
-                            (c) =>
-                              c.chunk.chunk_id === candidate.chunk.chunk_id,
-                          ) ?? -1;
-                        return (
-                          <div className={`method-${row.mode}`} key={row.mode}>
-                            <span className="method-name">
-                              <span className="method-dot" />
-                              {modes[row.mode]}
+                <div className="passage-trace">
+                  <h3>This passage across methods</h3>
+                  <p className="muted small">
+                    Each method ranks by its own score; the scales are not
+                    comparable, and a reranker score is not a confidence
+                    probability.
+                  </p>
+                  <div className="trace-methods">
+                    {inspected.run.rows.map((row) => {
+                      const found = row.result?.candidates.findIndex(
+                        (c) => c.chunk.chunk_id === candidate.chunk.chunk_id,
+                      );
+                      const rank = found ?? -1;
+                      const hit =
+                        rank >= 0 ? row.result!.candidates[rank] : null;
+                      const hybridRank =
+                        row.mode === "hybrid_rerank"
+                          ? inspected.run.rows
+                              .find((r) => r.mode === "hybrid")
+                              ?.result?.candidates.findIndex(
+                                (c) =>
+                                  c.chunk.chunk_id === candidate.chunk.chunk_id,
+                              )
+                          : undefined;
+                      const opened = row.mode === inspected.mode;
+                      return (
+                        <div
+                          className={`method-${row.mode} ${opened ? "opened" : ""}`}
+                          key={row.mode}
+                        >
+                          <span className="method-name">
+                            <span className="method-dot" />
+                            {modes[row.mode]}
+                          </span>
+                          <strong>
+                            {row.error
+                              ? "Failed"
+                              : rank >= 0
+                                ? `Rank ${rank + 1}`
+                                : "Not in results"}
+                          </strong>
+                          {hit && (
+                            <span className="trace-score">
+                              {methodScore(row.mode, hit)}
                             </span>
-                            <strong>
-                              {row.error
-                                ? "Failed"
-                                : rank >= 0
-                                  ? `Rank ${rank + 1}`
-                                  : "Not in results"}
-                            </strong>
-                          </div>
-                        );
-                      })}
-                    </div>
+                          )}
+                          {hit &&
+                            row.mode === "hybrid" &&
+                            hit.fusion_diagnostics && (
+                              <span className="trace-detail">
+                                Dense #
+                                {hit.fusion_diagnostics.dense_rank ?? "—"} ·
+                                Keyword #
+                                {hit.fusion_diagnostics.keyword_rank ?? "—"}
+                              </span>
+                            )}
+                          {hit && hybridRank !== undefined && (
+                            <span className="trace-detail">
+                              {hybridRank >= 0
+                                ? hybridRank === rank
+                                  ? `Same as hybrid (#${hybridRank + 1})`
+                                  : `Hybrid #${hybridRank + 1} → #${rank + 1}`
+                                : "Not in hybrid results"}
+                            </span>
+                          )}
+                          {opened && (
+                            <span className="opened-tag">Opened from here</span>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-                )}
+                </div>
                 <SourcePassage
                   chunk={candidate.chunk}
                   pdf={data?.source_pdf_doc_id === candidate.chunk.doc_id}
@@ -1252,22 +1522,22 @@ function App() {
                     {candidate.chunk.char_start}–{candidate.chunk.char_end}
                   </dd>
                 </dl>
-                <h3>Scores and diagnostics</h3>
-                <p className="muted small">
-                  Scores use different scales. A reranker score is not a
-                  confidence probability.
-                </p>
-                <pre>
-                  {JSON.stringify(
-                    {
-                      scores: candidate.scores,
-                      channel_ranks: candidate.fusion_diagnostics,
-                      reranking: candidate.rerank_diagnostics,
-                    },
-                    null,
-                    2,
-                  )}
-                </pre>
+                <details className="raw-diagnostics">
+                  <summary>
+                    Raw diagnostics · {modes[inspected.mode]} candidate
+                  </summary>
+                  <pre>
+                    {JSON.stringify(
+                      {
+                        scores: candidate.scores,
+                        channel_ranks: candidate.fusion_diagnostics,
+                        reranking: candidate.rerank_diagnostics,
+                      },
+                      null,
+                      2,
+                    )}
+                  </pre>
+                </details>
               </>
             )}
           </DialogPanel>

@@ -53,16 +53,18 @@ export function AnswerPanel({
             .map(reference)}
         </p>
       ))}
-      {answer.status !== "grounded_answer" && (
-        <p
-          className={
-            answer.status === "generation_error"
-              ? "banner warning"
-              : "full-passage"
-          }
-        >
-          {answer.answer_text}
-        </p>
+      {answer.status === "generation_error" ? (
+        <div className="banner warning">
+          <strong>The local answer model did not respond.</strong>
+          <p>
+            Start the llama.cpp server, confirm it in System health, then
+            generate again. The retrieved evidence below is unaffected.
+          </p>
+        </div>
+      ) : (
+        answer.status !== "grounded_answer" && (
+          <p className="full-passage">{answer.answer_text}</p>
+        )
       )}
       <details>
         <summary>Packed context and diagnostics ({passages.length})</summary>
@@ -70,6 +72,9 @@ export function AnswerPanel({
           {run.model} · {run.input_tokens ?? "—"} input tokens ·{" "}
           {run.output_tokens ?? "—"} output tokens
         </p>
+        {answer.status === "generation_error" && (
+          <p className="diagnostic-text">{answer.answer_text}</p>
+        )}
         {run.reason && (
           <p>{[run.error_stage, run.reason].filter(Boolean).join(" · ")}</p>
         )}

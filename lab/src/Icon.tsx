@@ -58,6 +58,7 @@ const symbols = {
   chevron: <path d="m8.5 5 7 7-7 7" />,
   download: <path d="M12 3v12m-4-4 4 4 4-4M4 16v4.5h16V16" />,
   close: <path d="m6 6 12 12M6 18 18 6" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
 };
 
 export function Icon({ name }: { name: keyof typeof symbols }) {
