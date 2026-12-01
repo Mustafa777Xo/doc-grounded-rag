@@ -271,7 +271,7 @@ def http(
     port: int,
     method: str,
     path: str,
-    body: str = "",
+    body: str | bytes = "",
     headers: dict[str, str] | None = None,
 ) -> tuple[int, bytes]:
     connection = HTTPConnection("127.0.0.1", port, timeout=10)
@@ -303,6 +303,61 @@ def test_http_serves_only_assets_and_same_origin_api(server: int) -> None:
     status, body = http(server, "GET", "/api/bootstrap")
     assert status == 200
     assert len(json.loads(body)["queries"]) == 28
+
+
+def test_uploaded_pdf_is_queryable_and_isolated(server: int, lab: LabService) -> None:
+    pdf = (FIXTURE.parents[1] / "pdfs/sample_policy.pdf").read_bytes()
+    headers = {"Content-Type": "application/pdf", "X-RAG-Lab": "1"}
+    upload = "/api/documents?name=Employee%20Policy.pdf"
+    assert (
+        http(server, "POST", upload, pdf, {**headers, "Origin": "http://example.org"})[
+            0
+        ]
+        == 403
+    )
+    assert http(server, "POST", upload, b"%PDF-invalid", headers)[0] == 400
+    assert (
+        http(server, "POST", "/api/documents?name=..%2Fevil.pdf", pdf, headers)[0]
+        == 400
+    )
+    status, body = http(server, "POST", upload, pdf, headers)
+    assert status == 200, body
+    manifest = json.loads(body)
+    scope = "?document=" + manifest["document_sha256"]
+    assert http(server, "POST", upload, pdf, headers) == (status, body)
+    assert http(server, "GET", "/api/source.pdf" + scope) == (200, pdf)
+    info = json.loads(http(server, "GET", "/api/bootstrap" + scope)[1])
+    assert info["index_ready"] and not info["queries"]
+    assert info["documents"] == [manifest]
+    assert {c["source_file"] for c in info["chunks"]} == {"Employee Policy.pdf"}
+    assert info["source_pdf_doc_id"] == info["chunks"][0]["doc_id"]
+    request_headers = {"Content-Type": "application/json", "X-RAG-Lab": "1"}
+    question = lab.dataset.queries[0].query
+    status, body = http(
+        server,
+        "POST",
+        "/api/run" + scope,
+        json.dumps({"query": question, "modes": ["keyword"]}),
+        request_headers,
+    )
+    assert status == 200
+    run = json.loads(body)
+    assert run["label"] is None and run["rows"][0]["metrics"] is None
+    assert run["rows"][0]["error"] is None
+    note = json.dumps(
+        {
+            "run_id": run["id"],
+            "reviewer": "Tester",
+            "verdict": "pass",
+            "notes": "Matched source page",
+        }
+    )
+    assert (
+        http(server, "POST", "/api/assessment" + scope, note, request_headers)[0] == 200
+    )
+    assert http(server, "POST", "/api/assessment", note, request_headers)[0] == 400
+    assert len(json.loads(http(server, "GET", "/api/bootstrap")[1])["queries"]) == 28
+    assert not lab.records("runs")
 
 
 def test_http_validates_requests_and_exports_reviews(

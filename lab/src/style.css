@@ -1408,3 +1408,43 @@ pre {
   margin: 4px 0 0;
   overflow-wrap: anywhere;
 }
+.intro > button {
+  flex-shrink: 0;
+}
+.tabs .benchmark-only {
+  display: none;
+}
+.document-picker form,
+.upload-source {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.document-picker form {
+  margin: 24px 0;
+}
+.document-picker input {
+  max-width: 100%;
+}
+.document-picker form > button {
+  justify-self: start;
+}
+.document-picker ul {
+  padding-inline-start: 1.2rem;
+}
+.document-picker li {
+  margin-block: 8px;
+}
+.upload-source {
+  overflow-wrap: anywhere;
+}
+.upload-source details {
+  max-height: 55vh;
+  overflow: auto;
+}
+.upload-source details section {
+  margin-block: 1rem;
+}
+.upload-source summary {
+  cursor: pointer;
+}

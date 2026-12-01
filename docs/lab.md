@@ -301,3 +301,19 @@ The owner requested this workflow from Sprint 3 onward:
 For Sprint 3, the owner accepted the agent-run live lab check and waived a
 separate human assessment after the FMLA profile passed held-out validation.
 See [Sprint 3 sign-off](sprint3-validation.md).
+
+## Try your own PDF
+
+Open **Upload PDF**, choose a text-based PDF up to 25 MiB and select **Index
+and open**. The lab extracts passages and builds a local index using the
+configured embedding model. Ask a question, choose **Compare all 4** or
+**Generate answer**, then open a passage or citation to check its original
+PDF page. Use **Assessments** to save your verdict against the run.
+
+Refresh the page or reopen a previously indexed file from **Upload PDF →
+Local workspaces**. Uploading identical bytes reopens the first copy. Each
+document has its own original PDF, index, runs and assessments under
+`documents/` inside the lab storage directory. **Back to benchmark** opens
+the configured labeled corpus and its evaluation tools. Uploaded documents
+have no reference labels, so automatic ranking metrics require a separate
+labeled evaluation dataset.

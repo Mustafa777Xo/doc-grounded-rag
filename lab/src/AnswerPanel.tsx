@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiUrl } from "./documentWorkspace";
 import {
   Button,
   Dialog,
@@ -99,7 +100,11 @@ export function AnswerPanel({
               {pdf === selected.citation.doc_id && (
                 <p>
                   <a
-                    href={`/api/source.pdf#page=${selected.citation.page + 1}`}
+                    href={
+                      apiUrl("source.pdf") +
+                      "#page=" +
+                      (selected.citation.page + 1)
+                    }
                     target="_blank"
                     rel="noreferrer"
                   >

@@ -72,13 +72,16 @@ Replace `--query "..."` with `--batch questions.txt` for a UTF-8 file containing
 one question per line. In the playground, choose **Generate answer** and click
 a citation to read the exact packed passage. [Generation setup, output and limits](docs/grounded-generation-and-citations.md#run-the-answer-pipeline)
 
-### Local Sprint 3 playground
+### Local playground
 
 The local [Headless UI](https://headlessui.com/react/tabs) playground supports
 single-query retrieval, four-mode comparisons, evidence inspection, the
 28-question label review, and saved manual assessments. It uses the existing
 Python pipeline and cached models. Node.js 24.21.0 (see `.node-version`) is
 required to build the UI, in addition to the Python setup below.
+
+Choose **Upload PDF** to index your own document, compare retrieval methods
+and check a generated answer against the original page. [PDF walkthrough](docs/lab.md#try-your-own-pdf)
 
 ```sh
 uv run --locked --extra dev python scripts/dev.py lab-build

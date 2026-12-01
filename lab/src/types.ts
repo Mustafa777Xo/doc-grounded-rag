@@ -43,10 +43,16 @@ export type Assessment = {
   notes: string;
   created_at: string;
 };
+export type LabDocument = {
+  dataset_id: string;
+  document_sha256: string;
+  pages: number;
+};
 export type Bootstrap = {
+  documents?: LabDocument[];
   source_pdf_doc_id?: string | null;
   dataset_sha256: string;
-  manifest: { dataset_id: string; label_provenance: string };
+  manifest: { dataset_id: string; label_provenance: string; pages?: number };
   queries: Query[];
   chunks: Chunk[];
   settings: Budgets & {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiUrl } from "./documentWorkspace";
 import {
   Button,
   Dialog,
@@ -30,7 +31,7 @@ export function HealthPanel() {
     setReport(undefined);
     setError("");
     try {
-      const response = await fetch("/api/health");
+      const response = await fetch(apiUrl("health"));
       const value = await response.json();
       if (
         !value.components ||

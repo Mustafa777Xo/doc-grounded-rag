@@ -37,6 +37,9 @@ import "./style.css";
 import { AnswerPanel } from "./AnswerPanel";
 import { EvaluationPanel } from "./EvaluationPanel";
 import { HealthPanel } from "./HealthPanel";
+import { DocumentPicker } from "./DocumentPicker";
+import { Icon } from "./Icon";
+import { apiUrl, documentId } from "./documentWorkspace";
 
 const modes: Record<Mode, string> = {
   dense: "Dense",
@@ -76,7 +79,7 @@ function SourcePassage({
     <>
       {pdf && (
         <a
-          href={`/api/source.pdf#page=${chunk.page + 1}`}
+          href={apiUrl("source.pdf") + "#page=" + (chunk.page + 1)}
           target="_blank"
           rel="noreferrer"
         >
@@ -95,46 +98,9 @@ function SourcePassage({
   );
 }
 
-function Icon({
-  name,
-}: {
-  name:
-    | "lab"
-    | "search"
-    | "compare"
-    | "file"
-    | "chevron"
-    | "download"
-    | "close";
-}) {
-  const paths = {
-    lab: "M5 3h9v14H5z M9 7h8v14H9 M8 7h3 M8 10h3 M12 12h2 M12 15h2",
-    search: "M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",
-    compare: "M4 5h6v14H4z M14 5h6v14h-6z M7 9v6 M17 9v6",
-    file: "M14 2H5v20h14V7z M14 2v5h5 M8 12h8 M8 16h6",
-    chevron: "m8 5 7 7-7 7",
-    download: "M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5",
-    close: "m6 6 12 12 M6 18 18 6",
-  };
-  return (
-    <svg
-      className="icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
-}
-
 async function api<T>(path: string, payload?: unknown): Promise<T> {
   const response = await fetch(
-    `/api/${path}`,
+    apiUrl(path),
     payload === undefined
       ? undefined
       : {
@@ -190,8 +156,8 @@ function App() {
     api<Bootstrap>("bootstrap")
       .then((value) => {
         setData(value);
-        setSelected(value.queries[0].query_id);
-        setQuery(value.queries[0].query);
+        setSelected(value.queries[0]?.query_id ?? "");
+        setQuery(value.queries[0]?.query ?? "");
         setBudgets(
           Object.fromEntries(
             Object.keys(defaults).map((key) => [
@@ -303,7 +269,7 @@ function App() {
       </a>
       <header className="topbar">
         <a className="brand" href="/">
-          <Icon name="lab" />
+          <img src="/favicon.svg?v=2" className="icon" alt="" />
           <span>
             RAG <strong>Lab</strong>
           </span>
@@ -349,6 +315,7 @@ function App() {
             }
           </p>
         </div>
+        <DocumentPicker documents={data?.documents ?? []} disabled={busy} />
       </div>
       {error && (
         <div className="banner error" role="alert">
@@ -382,20 +349,30 @@ function App() {
             <div className="navline">
               <TabList className="tabs" aria-label="Lab views">
                 <Tab>
-                  <Icon name="compare" />
+                  <Icon name="playground" />
                   <span>Playground</span>
                 </Tab>
-                <Tab>
-                  <Icon name="file" />
+                <Tab
+                  disabled={!!documentId}
+                  className={documentId ? "benchmark-only" : ""}
+                >
+                  <Icon name="review" />
                   <span>Label review</span>
                   <span className="count">
                     {reviewed}/{data.queries.length}
                   </span>
                 </Tab>
                 <Tab>
+                  <Icon name="assess" />
                   <span>Assessments</span>
                 </Tab>
-                <Tab>Evaluations</Tab>
+                <Tab
+                  disabled={!!documentId}
+                  className={documentId ? "benchmark-only" : ""}
+                >
+                  <Icon name="evaluate" />
+                  Evaluations
+                </Tab>
               </TabList>
               <Button
                 className="text-button"
@@ -410,7 +387,34 @@ function App() {
               </Button>
             </div>
             <div className={`workspace ${tab >= 2 ? "wide" : ""}`}>
-              {tab < 2 && (
+              {documentId && tab === 0 && (
+                <aside className="upload-source card">
+                  <h2>Source document</h2>
+                  <a
+                    href={apiUrl("source.pdf")}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {data.manifest.dataset_id}
+                  </a>
+                  <p className="muted">
+                    {data.manifest.pages} pages · {data.chunks.length} passages
+                  </p>
+                  <details>
+                    <summary>Inspect extracted text</summary>
+                    {data.chunks.map((c) => (
+                      <section key={c.chunk_id}>
+                        <h3>
+                          Page {c.page + 1} · passage {c.chunk_index + 1}
+                        </h3>
+                        <p className="full-passage">{c.text}</p>
+                      </section>
+                    ))}
+                  </details>
+                  <a href="/">Back to benchmark</a>
+                </aside>
+              )}
+              {!documentId && tab < 2 && (
                 <aside
                   className={`library ${libraryOpen ? "expanded" : ""}`}
                   aria-label="Benchmark questions"
@@ -503,7 +507,14 @@ function App() {
                 tabIndex={-1}
               >
                 <TabPanel>
-                  {!data.index_ready && (
+                  {!data.index_ready && documentId && (
+                    <div className="banner warning">
+                      <strong>This document’s index is unavailable.</strong>
+                      <p>{data.index_error}</p>
+                      <p>Open System health to inspect this workspace.</p>
+                    </div>
+                  )}
+                  {!data.index_ready && !documentId && (
                     <div className="banner warning">
                       <strong>Build the lab index to start querying.</strong>
                       <p>{data.index_error}</p>
@@ -536,6 +547,11 @@ function App() {
                           <Label className="sr-only">Query</Label>
                           <Textarea
                             className="query-input"
+                            placeholder={
+                              documentId
+                                ? "Ask a question about this PDF…"
+                                : undefined
+                            }
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             maxLength={4000}
@@ -577,6 +593,7 @@ function App() {
                               className="secondary"
                               disabled={!data.index_ready || !query.trim()}
                             >
+                              <Icon name="search" />
                               {busy ? "Running…" : "Run query"}
                             </Button>
                             <Button
@@ -585,6 +602,7 @@ function App() {
                               disabled={!data.index_ready || !query.trim()}
                               onClick={() => execute(false, true)}
                             >
+                              <Icon name="answer" />
                               Generate answer
                             </Button>
                           </div>

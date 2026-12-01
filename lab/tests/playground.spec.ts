@@ -425,3 +425,60 @@ test("component failure and recovery are visible through the health dialog", asy
     page.getByRole("button", { name: "System health" }),
   ).toBeFocused();
 });
+test("keeps unlabeled PDF queries and their citation links in the selected workspace", async ({
+  page,
+}) => {
+  await mock(page);
+  const id = "c".repeat(64);
+  const manifest = { dataset_id: "policy.pdf", document_sha256: id, pages: 2 };
+  await page.route("**/api/documents?*", async (route) => {
+    expect(route.request().headers()["content-type"]).toBe("application/pdf");
+    await route.fulfill({ json: manifest });
+  });
+  await page.route("**/api/bootstrap?document=" + id, (route) =>
+    route.fulfill({
+      json: {
+        manifest,
+        documents: [manifest],
+        queries: [],
+        chunks,
+        settings,
+        dataset_sha256: id,
+        source_pdf_doc_id: chunks[0].doc_id,
+        index_ready: true,
+        reviews: [],
+        assessments: [],
+      },
+    }),
+  );
+  await page.getByRole("button", { name: "Upload PDF" }).click();
+  await page.getByLabel("Upload a text-based PDF").setInputFiles({
+    name: "policy.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-fixture"),
+  });
+  await page.getByRole("button", { name: "Index and open" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Source document" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Query", { exact: true })).toHaveValue("");
+  await expect(page.getByRole("tab", { name: /Label review/ })).toHaveCount(0);
+  await page
+    .getByLabel("Query", { exact: true })
+    .fill("What does the policy cover?");
+  const requested = page.waitForRequest(
+    (r) => new URL(r.url()).pathname === "/api/run",
+  );
+  await page.getByRole("button", { name: "Generate answer" }).click();
+  expect(new URL((await requested).url()).searchParams.get("document")).toBe(
+    id,
+  );
+  await page.getByRole("button", { name: /Inspect c1/ }).click();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: /original PDF/ }),
+  ).toHaveAttribute(
+    "href",
+    "/api/source.pdf?document=" + id + "#page=" + (chunks[0].page + 1),
+  );
+});
