@@ -66,6 +66,9 @@ repository; user-home installations are not required.
 | jupyter-notebook | Experiment notebooks |
 | gh-fix-ci | Failing GitHub Actions PR checks; needs gh and its own authentication |
 | security-best-practices | Requested security review or secure coding work |
+| deslop | Requested cleanup of AI-generated slop in a branch diff, behavior unchanged |
+| thermo-nuclear-code-quality-review | Explicitly requested strict maintainability review of a branch; user-invoked only |
+| migrate-oxlint-config | Owner-requested adoption of @cloudflare/oxlint-config in lab/ (no linter today) |
 
 Open Codex inside this repository so it can discover .agents/skills. If the host
 does not support automatic skill discovery, read the relevant files explicitly.
