@@ -207,6 +207,10 @@ Sprint 6 adds `scripts/dev.py health`, `demo` and `release`. Use the
 demo and agent assessment](docs/benchmarks/s6-release/README.md) when
 validating changes to readiness, reliability or the release gates.
 
+The post-Sprint-6 lab work (PDF upload, redesigned bench, upload chunking)
+was closed out on 2026-12-05 with an owner-authorized agent assessment; see
+the [close-out record](docs/benchmarks/post-s6-lab/README.md) and issues #53–59.
+
 The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
 retrieval-method comparison and evidence inspection. Read
 `.agents/skills/impeccable/SKILL.md` for UI work, plus `PRODUCT.md`, `DESIGN.md`,

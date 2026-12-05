@@ -73,7 +73,7 @@ it never silently substitutes hash embeddings or a no-op reranker.
 
 The 28 questions cover 14 synthetic employee-benefits text pages, with no
 corresponding PDF. The separate `sample_policy.pdf` fixture has different
-policy values. The UI does not yet upload PDFs or generate answers. The CLI
+policy values. To query your own document, see [Try your own PDF](#try-your-own-pdf). The CLI
 remains available for ingestion and indexing other corpora. Advanced lab runs
 can supply `--manifest`, `--index`, and `--collection` to the server; the index
 must exactly match the chosen validated dataset.
@@ -297,6 +297,7 @@ The owner requested this workflow from Sprint 3 onward:
 | 4 | Generated answer, packed context, clickable citations, abstention state | Supported claims, correct citations, insufficient evidence |
 | 5 | Dataset/run comparisons and error analysis | Regressions, answer and citation quality, reproducibility |
 | 6 | System health in the header, with per-component details and retry | Check a healthy setup, point a second lab at an unused generation port, then verify the degraded component, recovery hint and keyboard focus after closing |
+| Post-6 | PDF upload workspaces and the redesigned bench | Upload passages, source-page links, re-upload, failure states and a narrow screen ([close-out](benchmarks/post-s6-lab/README.md)) |
 
 For Sprint 3, the owner accepted the agent-run live lab check and waived a
 separate human assessment after the FMLA profile passed held-out validation.
