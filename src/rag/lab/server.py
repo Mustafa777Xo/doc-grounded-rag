@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from rag.config import Settings
 from rag.eval.quality_report import Baseline, QualityReport, compare
 from rag.health import readiness
-from rag.lab.documents import MAX_PDF_BYTES, document_folder, read_manifest
+from rag.lab.documents import MAX_PDF_BYTES, document_folder, list_documents
 from rag.lab.service import AssessmentRequest, LabService, ReviewRequest, RunRequest
 
 
@@ -117,8 +117,7 @@ def make_server(
                             if document_id
                             else pdf_doc_id,
                             "documents": [
-                                read_manifest(p.parent).model_dump()
-                                for p in sorted(documents.glob("*/document.json"))
+                                m.model_dump() for m in list_documents(documents)
                             ],
                         },
                     )
@@ -224,8 +223,6 @@ def make_server(
                     result = service.import_document(
                         params.get("name", [""])[0], content
                     ).model_dump()
-                    # A re-upload may rebuild a workspace that is cached here.
-                    uploaded.cache_clear()
                     self._json(200, result)
                     return
                 if not 0 < length <= 65536:

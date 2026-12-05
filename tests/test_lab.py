@@ -386,29 +386,33 @@ def test_http_validates_requests_and_exports_reviews(
     assert json.loads(body)["rows"][0]["result"]["candidates"]
 
 
-def test_reupload_rebuilds_old_chunking_and_keeps_records(lab: LabService) -> None:
+def test_reupload_reopens_existing_workspace_unchanged(lab: LabService) -> None:
     from rag.lab.documents import UPLOAD_CHUNKING, document_folder
 
     pdf = (FIXTURE.parents[1] / "pdfs/sample_policy.pdf").read_bytes()
     manifest = lab.import_document("Employee Policy.pdf", pdf)
     assert manifest.chunking == UPLOAD_CHUNKING
     folder = document_folder(lab.storage / "documents", manifest.document_sha256)
-    chunks = (folder / "chunks.jsonl").read_bytes()
-    # The same upload is reused while its chunking is current.
     assert lab.import_document("Renamed.pdf", pdf) == manifest
 
-    # Simulate a workspace built before upload chunking was versioned.
+    # A workspace built before chunking was versioned is reopened, not rebuilt:
+    # rebuilding would change its dataset hash and hide its saved records.
     legacy = manifest.model_copy(update={"chunking": None})
     (folder / "document.json").write_text(legacy.model_dump_json(), "utf-8")
-    (folder / "chunks.jsonl").write_text("stale", "utf-8")
-    for name in ("runs", "assessments"):
-        (folder / name).mkdir()
-        (folder / name / "record.json").write_text('{"kept": true}', "utf-8")
+    (folder / "chunks.jsonl").write_text("legacy", "utf-8")
 
-    rebuilt = lab.import_document("Renamed.pdf", pdf)
-
-    assert rebuilt == manifest  # original name, current chunking
-    assert (folder / "chunks.jsonl").read_bytes() == chunks
-    for name in ("runs", "assessments"):
-        assert (folder / name / "record.json").read_text("utf-8") == '{"kept": true}'
+    assert lab.import_document("Renamed.pdf", pdf) == legacy
+    assert (folder / "chunks.jsonl").read_text("utf-8") == "legacy"
     assert sorted(p.name for p in folder.parent.iterdir()) == [folder.name]
+
+
+def test_bootstrap_skips_damaged_upload_manifest(server: int, lab: LabService) -> None:
+    damaged = lab.storage / "documents" / ("d" * 64)
+    damaged.mkdir(parents=True)
+    (damaged / "document.json").write_text("{truncated", "utf-8")
+
+    status, body = http(server, "GET", "/api/bootstrap")
+
+    assert status == 200
+    info = json.loads(body)
+    assert info["documents"] == [] and len(info["queries"]) == 28

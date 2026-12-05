@@ -2,7 +2,6 @@
 
 import hashlib
 import re
-import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
@@ -26,8 +25,6 @@ MAX_PDF_BYTES = 25 * 1024 * 1024
 # and drop passages that hold only running headers or footers.
 UPLOAD_MIN_CHUNK_SIZE = 160
 UPLOAD_CHUNKING = "sentences+min160+drop-repeated-lines.v1"
-# Human and run records that survive a re-chunked rebuild of the same PDF.
-PRESERVED_RECORDS = ("runs", "assessments", "reviews")
 
 
 class DocumentManifest(BaseModel):
@@ -60,6 +57,17 @@ def read_manifest(folder: Path) -> DocumentManifest:
     return DocumentManifest.model_validate_json(path.read_bytes())
 
 
+def list_documents(root: Path) -> list[DocumentManifest]:
+    """Readable upload manifests; one damaged workspace must not hide the rest."""
+    manifests = []
+    for path in sorted(root.glob("*/document.json")):
+        try:
+            manifests.append(read_manifest(path.parent))
+        except (OSError, ValueError):
+            continue
+    return manifests
+
+
 def import_pdf(
     root: Path,
     name: str,
@@ -78,12 +86,9 @@ def import_pdf(
         raise ValueError("The selected file does not contain a PDF header.")
     digest = hashlib.sha256(content).hexdigest()
     target = document_folder(root, digest)
-    existing = read_manifest(target) if target.is_dir() else None
-    if existing is not None:
-        if existing.chunking == UPLOAD_CHUNKING:
-            return existing
-        # Re-chunk under the original name so sources and links stay stable.
-        name = existing.dataset_id
+    # Identical bytes reopen the first copy, whatever chunking built it.
+    if target.is_dir():
+        return read_manifest(target)
     root.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=root) as tmp:
         stage = Path(tmp) / "workspace"
@@ -124,9 +129,6 @@ def import_pdf(
         (stage / "document.json").write_text(
             manifest.model_dump_json(), encoding="utf-8"
         )
-        if existing is not None:
-            _replace_workspace(target, stage, Path(tmp) / "previous")
-            return manifest
         try:
             stage.rename(target)
         except OSError:
@@ -134,22 +136,6 @@ def import_pdf(
                 raise
             return read_manifest(target)
         return manifest
-
-
-def _replace_workspace(target: Path, stage: Path, previous: Path) -> None:
-    """Swap in a re-chunked workspace, keeping saved runs and human records.
-
-    Earlier runs keep their original passages and IDs as historical snapshots.
-    """
-    for name in PRESERVED_RECORDS:
-        if (target / name).is_dir():
-            shutil.copytree(target / name, stage / name)
-    target.rename(previous)
-    try:
-        stage.rename(target)
-    except OSError:
-        previous.rename(target)
-        raise
 
 
 def load_document(folder: Path) -> DocumentDataset:

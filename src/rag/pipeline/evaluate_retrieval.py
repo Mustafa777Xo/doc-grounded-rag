@@ -76,12 +76,6 @@ def _environment() -> dict[str, object]:
     }
 
 
-def validate_snapshot(
-    dataset: EvaluationDataset, snapshot: VectorIndexSnapshot
-) -> None:
-    validate_snapshot_chunks(dataset.chunks, snapshot)
-
-
 def validate_snapshot_chunks(
     chunks: Sequence[Chunk], snapshot: VectorIndexSnapshot
 ) -> None:
@@ -121,7 +115,7 @@ def run_comparison(
     snapshot = SQLiteVectorStore(
         settings.vector_index_path, collection_name=settings.vector_collection_name
     ).read_snapshot()
-    validate_snapshot(dataset, snapshot)
+    validate_snapshot_chunks(dataset.chunks, snapshot)
     setup_ms = (time.perf_counter() - started) * 1000
     index_hash = canonical_sha256(
         {
