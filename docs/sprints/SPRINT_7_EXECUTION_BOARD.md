@@ -23,7 +23,7 @@ Suggested GitHub labels: `sprint-7`, `evaluation`, `generalization`, `lab`
 | --- | --- | --- | --- |
 | S7-01 | #61 | Predeclared protocol, metrics and reporting rules | [Protocol](../generalization-evaluation.md) committed before any question; `exception` category and per-category report table |
 | S7-02–03 | #62, #63 | Public-domain source document and versioned corpus | DOI PB 25-01 [fixture and provenance](../../tests/fixtures/evaluation/doi_telework_v1/README.md); 65 chunks rebuilt byte-identically by `scripts/build_generalization_fixture.py`; manifest and pin follow with the frozen questions |
-| S7-04–05 | #64, #65 | Source-only questions, owner review and frozen pin | Pending |
+| S7-04–05 | #64, #65 | Source-only questions, owner review and frozen pin | 30 held-out + 3 dev questions drafted without any system run; [review worksheet](../benchmarks/s7-doi-telework/README.md) awaiting owner decisions |
 | S7-06 | #66 | Pinned answer model on the macOS arm64 host | llama.cpp `b12857-2f94007cc`, GGUF SHA-256 `6a1a2eb6…9407e`, CPU only on Apple M2 8 GiB; `health` all ready; benefits dev replay `c3ba8e0e65d7453f8a9955646d28c416` passed `compare` against the Sprint 5 baseline with no regressions |
 | S7-07–08 | #67, #68 | Single frozen evaluation run and error analysis | Pending |
 | S7-09 | #53 | Repeated header and footer lines stripped from uploads | Pending |

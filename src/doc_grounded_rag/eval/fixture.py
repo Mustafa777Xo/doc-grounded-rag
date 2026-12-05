@@ -39,7 +39,7 @@ def label_queries(
                 )
             chunk_id = matches[0].chunk_id
             if chunk_id in labels:
-                raise ValueError("duplicate source label")
+                raise ValueError(f"{question['query_id']}: duplicate source label")
             labels[chunk_id] = label["grade"]
             evidence[chunk_id] = label["quote"]
         payload = {key: value for key, value in question.items() if key != "labels"}
