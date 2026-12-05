@@ -28,7 +28,9 @@ from doc_grounded_rag.eval.dataset import (
 )
 from doc_grounded_rag.eval.quality_report import (
     Baseline,
+    Case,
     QualityReport,
+    by_category,
     compare,
     diagnose,
 )
@@ -117,9 +119,18 @@ def test_ci_pipeline_matches_pinned_floor(tmp_path: Path) -> None:
         == 2
     )
     assert len(json.loads((directory / "answers.json").read_bytes())) == 16
-    assert "Priority investigations" in (directory / "report.md").read_text(
-        encoding="utf-8"
-    )
+    markdown = (directory / "report.md").read_text(encoding="utf-8")
+    assert "Priority investigations" in markdown
+    dev = [
+        q for q in load_dataset(FIXTURE / "manifest.json").queries if q.split == "dev"
+    ]
+    assert [c.category for c in report.cases] == [q.category for q in dev]
+    groups = by_category(report.cases)
+    assert set(groups) == {q.category for q in dev}
+    assert groups["ambiguous"]["ambiguous_questions"] == 2
+    assert "## By category" in markdown and "| no_answer | 2 |" in markdown
+    legacy = report.cases[0].model_dump(exclude={"category"})
+    assert by_category([Case.model_validate(legacy)]).keys() == {"uncategorized"}
     assert (
         main(
             [

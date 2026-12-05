@@ -170,6 +170,7 @@ def evaluate(
         cases.append(
             Case(
                 query_id=q.query_id,
+                category=q.category,
                 question=q.query,
                 expected=q.expected_answer,
                 observed=answer.answer.answer_text,
