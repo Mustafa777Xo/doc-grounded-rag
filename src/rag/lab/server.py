@@ -7,6 +7,7 @@ import hashlib
 import json
 import mimetypes
 import re
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any, cast
@@ -15,6 +16,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from rag.config import Settings
 from rag.eval.quality_report import Baseline, QualityReport, compare
 from rag.health import readiness
+from rag.lab.documents import MAX_PDF_BYTES, document_folder, list_documents
 from rag.lab.service import AssessmentRequest, LabService, ReviewRequest, RunRequest
 
 
@@ -28,6 +30,11 @@ def make_server(
 ) -> HTTPServer:
     root = assets.resolve()
     runs = evaluation_runs.resolve()
+    documents = service.storage / "documents"
+
+    @lru_cache(maxsize=1)
+    def uploaded(document_id: str) -> LabService:
+        return service.document_workspace(document_folder(documents, document_id))
 
     def run_file(run_id: str, name: str) -> Path:
         if not re.fullmatch("[0-9a-f]{32}", run_id):
@@ -48,6 +55,8 @@ def make_server(
         raise ValueError("The source PDF must match a document in the lab corpus")
 
     class Handler(BaseHTTPRequestHandler):
+        timeout = 30
+
         def _send(self, status: int, body: bytes, content_type: str) -> None:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
@@ -76,22 +85,52 @@ def make_server(
             if self.headers.get("Host") not in hosts or (
                 origin is not None and origin not in {f"http://{h}" for h in hosts}
             ):
-                self._json(403, {"error": "Use the local playground origin"})
+                self._forbidden("Use the local playground origin")
                 return False
             return True
+
+        def _forbidden(self, message: str) -> None:
+            # An unread small POST can reset a Windows socket before its 403 arrives.
+            length = self.headers.get("Content-Length", "")
+            if self.command == "POST" and length.isdecimal() and len(length) <= 5:
+                size = int(length)
+                if size <= 65536:
+                    self.rfile.read(size)
+            self._json(403, {"error": message})
 
         def do_GET(self) -> None:
             if not self._local():
                 return
             route = urlsplit(self.path).path
             try:
+                params = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                document_id = params["document"][0] if "document" in params else None
+                workspace = (
+                    uploaded(document_id) if document_id is not None else service
+                )
                 if route == "/api/bootstrap":
                     self._json(
-                        200, {**service.bootstrap(), "source_pdf_doc_id": pdf_doc_id}
+                        200,
+                        {
+                            **workspace.bootstrap(),
+                            "source_pdf_doc_id": document_id[:16]
+                            if document_id
+                            else pdf_doc_id,
+                            "documents": [
+                                m.model_dump() for m in list_documents(documents)
+                            ],
+                        },
                     )
                 elif route == "/api/health":
-                    health = readiness(service.settings, service.storage)
+                    health = readiness(workspace.settings, workspace.storage)
                     self._json(200 if health["status"] == "ready" else 503, health)
+                elif route == "/api/source.pdf" and document_id:
+                    pdf = (
+                        workspace.storage
+                        / "source"
+                        / workspace.dataset.manifest.dataset_id
+                    )
+                    self._send(200, pdf.read_bytes(), "application/pdf")
                 elif route == "/api/source.pdf" and pdf_bytes is not None:
                     self._send(200, pdf_bytes, "application/pdf")
                 elif route == "/api/evaluations":
@@ -133,10 +172,10 @@ def make_server(
                         200,
                         {
                             "schema_version": "lab_review_export.v1",
-                            "manifest": service.dataset.manifest.model_dump(),
-                            "dataset_sha256": service.dataset_hash,
-                            "reviews": service.records("reviews"),
-                            "assessments": service.records("assessments"),
+                            "manifest": workspace.dataset.manifest.model_dump(),
+                            "dataset_sha256": workspace.dataset_hash,
+                            "reviews": workspace.records("reviews"),
+                            "assessments": workspace.records("assessments"),
                         },
                     )
                 else:
@@ -162,23 +201,44 @@ def make_server(
         def do_POST(self) -> None:
             if not self._local():
                 return
+            url = urlsplit(self.path)
+            importing = url.path == "/api/documents"
+            expected = "application/pdf" if importing else "application/json"
             if (
                 self.headers.get("X-RAG-Lab") != "1"
-                or self.headers.get_content_type() != "application/json"
+                or self.headers.get_content_type() != expected
             ):
-                self._json(403, {"error": "Expected a playground JSON request"})
+                self._forbidden("Expected a same-origin playground request")
                 return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
+                params = parse_qs(url.query, keep_blank_values=True)
+                if importing:
+                    if not 0 < length <= MAX_PDF_BYTES:
+                        self._json(413, {"error": "Choose a PDF up to 25 MiB."})
+                        return
+                    content = self.rfile.read(length)
+                    if len(content) != length:
+                        raise ValueError("Incomplete PDF upload. Try again.")
+                    result = service.import_document(
+                        params.get("name", [""])[0], content
+                    ).model_dump()
+                    self._json(200, result)
+                    return
                 if not 0 < length <= 65536:
                     raise ValueError("Request must contain 1 to 65536 bytes")
                 payload = self.rfile.read(length)
-                if self.path == "/api/run":
-                    result = service.run(RunRequest.model_validate_json(payload))
-                elif self.path == "/api/review":
-                    result = service.review(ReviewRequest.model_validate_json(payload))
-                elif self.path == "/api/assessment":
-                    result = service.assess(
+                workspace = (
+                    uploaded(params["document"][0]) if "document" in params else service
+                )
+                if url.path == "/api/run":
+                    result = workspace.run(RunRequest.model_validate_json(payload))
+                elif url.path == "/api/review":
+                    result = workspace.review(
+                        ReviewRequest.model_validate_json(payload)
+                    )
+                elif url.path == "/api/assessment":
+                    result = workspace.assess(
                         AssessmentRequest.model_validate_json(payload)
                     )
                 else:

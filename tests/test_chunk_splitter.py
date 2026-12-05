@@ -234,3 +234,69 @@ def test_chunking_policy_rejects_invalid_values() -> None:
         ChunkingPolicy(hard_max_size=0)
     with pytest.raises(ValueError, match="target_size"):
         ChunkingPolicy(target_size=20, overlap=5, hard_max_size=10)
+
+
+def test_min_size_merges_short_header_and_footer_blocks_on_a_page() -> None:
+    body = "Members may enroll within thirty days of hire. " * 2
+    text = f"3 | Header\n\nSection title\n\n{body.strip()}\n\nPage footer"
+    document = _make_document((text,))
+    policy = ChunkingPolicy(target_size=60, overlap=0, hard_max_size=140)
+
+    original = ChunkSplitter(policy).split_document(document)
+    merged = ChunkSplitter(
+        ChunkingPolicy(target_size=60, overlap=0, hard_max_size=140, min_size=40)
+    ).split_document(document)
+
+    # Without min_size the short header and footer become their own passages.
+    assert [c.text for c in original][0] == "3 | Header\n\nSection title"
+    assert original[-1].text == "Page footer"
+    assert len(merged) == 1
+    assert merged[0].text == text
+    assert (merged[0].char_start, merged[0].char_end) == (0, len(text))
+
+
+def test_min_size_never_exceeds_hard_max_size() -> None:
+    text = "Short\n\n" + "x" * 50
+    policy = ChunkingPolicy(target_size=40, overlap=0, hard_max_size=50, min_size=20)
+    chunks = ChunkSplitter(policy).split_document(_make_document((text,)))
+
+    assert [c.text for c in chunks] == ["Short", "x" * 50]
+    assert all(len(c.text) <= policy.hard_max_size for c in chunks)
+
+
+def test_repeated_running_lines_alone_are_dropped_with_stable_offsets() -> None:
+    pages = (
+        "1 | Example College\n\nCore values are excellence and integrity.",
+        "2 | Example College",
+        "3 | Example College\n\nStaff follow the code of conduct.",
+        "4 | Example College",
+    )
+    document = _make_document(pages)
+    policy = ChunkingPolicy(target_size=20, overlap=0, hard_max_size=60)
+
+    kept = ChunkSplitter(policy).split_document(document)
+    dropped = ChunkSplitter(policy, drop_repeated_lines=True).split_document(document)
+
+    assert "2 | Example College" in [c.text for c in kept]
+    assert [c.text for c in dropped] == [
+        "Core values are excellence and integrity.",
+        "Staff follow the code of conduct.",
+    ]
+    assert [c.chunk_index for c in dropped] == [0, 1]
+    for chunk in dropped:
+        page_text = pages[chunk.page]
+        assert page_text[chunk.char_start : chunk.char_end] == chunk.text
+
+
+def test_repeated_lines_need_three_text_pages() -> None:
+    document = _make_document(("Header", "Header"))
+    chunks = ChunkSplitter(drop_repeated_lines=True).split_document(document)
+
+    assert [c.text for c in chunks] == ["Header", "Header"]
+
+
+def test_chunking_policy_rejects_invalid_min_size() -> None:
+    with pytest.raises(ValueError, match="min_size"):
+        ChunkingPolicy(target_size=20, overlap=5, hard_max_size=30, min_size=21)
+    with pytest.raises(ValueError, match="min_size"):
+        ChunkingPolicy(min_size=-1)

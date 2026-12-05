@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import TextIO
 
 from rag.config import Settings
-from rag.contracts import RetrievalResult
+from rag.contracts import Chunk, RetrievalResult
 from rag.contracts.retrieval import RetrievalMode
 from rag.embed import EmbeddingProvider, SentenceTransformerEmbeddingProvider
 from rag.embed.sentence_transformer import DEFAULT_EMBEDDING_DIMENSION
@@ -76,10 +76,10 @@ def _environment() -> dict[str, object]:
     }
 
 
-def validate_snapshot(
-    dataset: EvaluationDataset, snapshot: VectorIndexSnapshot
+def validate_snapshot_chunks(
+    chunks: Sequence[Chunk], snapshot: VectorIndexSnapshot
 ) -> None:
-    expected = {c.chunk_id: c for c in dataset.chunks}
+    expected = {c.chunk_id: c for c in chunks}
     actual = {c.chunk_id: c for c in _chunks(snapshot)}
     if len(actual) != len(snapshot.rows) or actual != expected:
         raise ValueError("index corpus does not exactly match the evaluation dataset")
@@ -115,7 +115,7 @@ def run_comparison(
     snapshot = SQLiteVectorStore(
         settings.vector_index_path, collection_name=settings.vector_collection_name
     ).read_snapshot()
-    validate_snapshot(dataset, snapshot)
+    validate_snapshot_chunks(dataset.chunks, snapshot)
     setup_ms = (time.perf_counter() - started) * 1000
     index_hash = canonical_sha256(
         {

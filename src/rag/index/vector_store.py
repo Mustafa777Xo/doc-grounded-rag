@@ -3,7 +3,8 @@ from __future__ import annotations
 import json
 import math
 import sqlite3
-from contextlib import closing
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, Sequence, cast
@@ -268,10 +269,11 @@ class SQLiteVectorStore:
                 for row in cursor.fetchall()
             )
 
-    def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.path)
-        connection.execute("PRAGMA foreign_keys = ON")
-        return connection
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            yield connection
 
     def _create_tables(self, connection: sqlite3.Connection) -> None:
         connection.execute(

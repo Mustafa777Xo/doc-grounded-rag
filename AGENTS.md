@@ -66,6 +66,9 @@ repository; user-home installations are not required.
 | jupyter-notebook | Experiment notebooks |
 | gh-fix-ci | Failing GitHub Actions PR checks; needs gh and its own authentication |
 | security-best-practices | Requested security review or secure coding work |
+| deslop | Requested cleanup of AI-generated slop in a branch diff, behavior unchanged |
+| thermo-nuclear-code-quality-review | Explicitly requested strict maintainability review of a branch; user-invoked only |
+| migrate-oxlint-config | Owner-requested adoption of @cloudflare/oxlint-config in lab/ (no linter today) |
 
 Open Codex inside this repository so it can discover .agents/skills. If the host
 does not support automatic skill discovery, read the relevant files explicitly.
@@ -203,6 +206,10 @@ Sprint 6 adds `scripts/dev.py health`, `demo` and `release`. Use the
 [operations runbook](docs/operations-runbook.md) and the [clean-checkout
 demo and agent assessment](docs/benchmarks/s6-release/README.md) when
 validating changes to readiness, reliability or the release gates.
+
+The post-Sprint-6 lab work (PDF upload, redesigned bench, upload chunking)
+was closed out on 2026-12-05 with an owner-authorized agent assessment; see
+the [close-out record](docs/benchmarks/post-s6-lab/README.md) and issues #53–59.
 
 The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
 retrieval-method comparison and evidence inspection. Read

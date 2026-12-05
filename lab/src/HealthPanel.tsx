@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiUrl } from "./documentWorkspace";
 import {
   Button,
   Dialog,
@@ -7,7 +8,7 @@ import {
   DialogTitle,
 } from "@headlessui/react";
 
-type Readiness = {
+export type Readiness = {
   profile: string;
   status: "ready" | "degraded" | "failed";
   components: Record<string, { ready: boolean; detail: string }>;
@@ -20,7 +21,11 @@ const hints: Record<string, string> = {
   storage: "Choose a writable run directory.",
 };
 
-export function HealthPanel() {
+export function HealthPanel({
+  onReport,
+}: {
+  onReport?: (report: Readiness) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<Readiness>();
@@ -30,7 +35,7 @@ export function HealthPanel() {
     setReport(undefined);
     setError("");
     try {
-      const response = await fetch("/api/health");
+      const response = await fetch(apiUrl("health"));
       const value = await response.json();
       if (
         !value.components ||
@@ -38,6 +43,7 @@ export function HealthPanel() {
       )
         throw new Error(value.error || "Readiness report unavailable.");
       setReport(value);
+      onReport?.(value);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -80,17 +86,22 @@ export function HealthPanel() {
                   · {report.profile} profile
                 </p>
                 <dl className="health-list">
-                  {Object.entries(report.components).map(([name, c]) => (
-                    <div key={name}>
-                      <dt>
-                        {name} · {c.ready ? "Ready" : "Unavailable"}
-                      </dt>
-                      <dd>
-                        {c.detail}
-                        {!c.ready && <p>{hints[name]}</p>}
-                      </dd>
-                    </div>
-                  ))}
+                  {Object.entries(report.components)
+                    .sort(([, a], [, b]) => Number(a.ready) - Number(b.ready))
+                    .map(([name, c]) => (
+                      <div
+                        key={name}
+                        className={c.ready ? "ready" : "unavailable"}
+                      >
+                        <dt>
+                          {name} · {c.ready ? "Ready" : "Unavailable"}
+                        </dt>
+                        <dd>
+                          {c.detail}
+                          {!c.ready && <p>{hints[name]}</p>}
+                        </dd>
+                      </div>
+                    ))}
                 </dl>
               </>
             )}

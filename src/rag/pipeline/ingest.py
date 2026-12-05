@@ -5,7 +5,7 @@ import json
 import logging
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal, TextIO
 
@@ -236,6 +236,8 @@ def build_ingestion_pipeline(
     output_path: Path,
     write_mode: WriteMode,
     sentence_boundaries: bool = False,
+    min_chunk_size: int = 0,
+    drop_repeated_lines: bool = False,
     logger: logging.Logger | None = None,
 ) -> IngestionPipeline:
     settings = Settings(
@@ -245,8 +247,11 @@ def build_ingestion_pipeline(
     )
     return IngestionPipeline(
         splitter=ChunkSplitter(
-            policy=ChunkingPolicy.from_settings(settings),
+            policy=replace(
+                ChunkingPolicy.from_settings(settings), min_size=min_chunk_size
+            ),
             sentence_boundaries=sentence_boundaries,
+            drop_repeated_lines=drop_repeated_lines,
         ),
         writer=JsonlChunkWriter.from_settings(settings),
         logger=logger,

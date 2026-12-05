@@ -17,9 +17,15 @@ from rag.eval.dataset import canonical_sha256, load_dataset
 from rag.eval.retrieval_metrics import ranking_metrics
 from rag.index import SQLiteVectorStore
 from rag.index.vector_store import VectorIndexSnapshot
+from rag.lab.documents import (
+    DocumentDataset,
+    DocumentManifest,
+    import_pdf,
+    load_document,
+)
 from rag.logging import current_run_id, run_scope
 from rag.pipeline.answer_service import AnswerReport, answer_retrieval
-from rag.pipeline.evaluate_retrieval import _environment, validate_snapshot
+from rag.pipeline.evaluate_retrieval import _environment, validate_snapshot_chunks
 from rag.pipeline.retrieval_service import RetrievalService
 from rag.rerank import CrossEncoderReranker, Reranker
 
@@ -72,14 +78,18 @@ def now() -> str:
 class LabService:
     def __init__(
         self,
-        manifest: Path,
+        manifest: Path | DocumentDataset,
         settings: Settings,
         storage: Path,
         *,
         provider_factory: Callable[[], EmbeddingProvider] | None = None,
         reranker: Reranker | None = None,
     ) -> None:
-        self.dataset = load_dataset(manifest, allow_dev_only=True)
+        self.dataset = (
+            load_dataset(manifest, allow_dev_only=True)
+            if isinstance(manifest, Path)
+            else manifest
+        )
         self.settings = settings
         self.storage = storage
         self.dataset_hash = canonical_sha256(self.dataset.manifest.model_dump())
@@ -102,12 +112,34 @@ class LabService:
             )
         return self._provider
 
+    def import_document(self, name: str, content: bytes) -> DocumentManifest:
+        return import_pdf(
+            self.storage / "documents", name, content, self.settings, self._get_provider
+        )
+
+    def document_workspace(self, folder: Path) -> "LabService":
+        settings = self.settings.model_copy(
+            update={
+                "vector_index_path": folder / "index.sqlite",
+                "vector_collection_name": "uploaded",
+            }
+        )
+        workspace = LabService(
+            load_document(folder),
+            settings,
+            folder,
+            provider_factory=self._get_provider,
+            reranker=self._reranker,
+        )
+        workspace._injected = self._injected
+        return workspace
+
     def _snapshot(self) -> VectorIndexSnapshot:
         snapshot = SQLiteVectorStore(
             self.settings.vector_index_path,
             collection_name=self.settings.vector_collection_name,
         ).read_snapshot()
-        validate_snapshot(self.dataset, snapshot)
+        validate_snapshot_chunks(self.dataset.chunks, snapshot)
         return snapshot
 
     def _save(self, kind: str, record: dict[str, Any]) -> dict[str, Any]:

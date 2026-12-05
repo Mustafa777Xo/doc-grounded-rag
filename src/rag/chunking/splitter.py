@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import math
 import re
+from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from rag.chunking.ids import ChunkIdFactory, ChunkIdGenerator, ensure_unique_chunk_ids
@@ -20,6 +23,10 @@ class ChunkingPolicy:
     target_size: int = 512
     overlap: int = 64
     hard_max_size: int = 768
+    # Blocks shorter than this (e.g. a running header plus a section title) join
+    # a neighbouring block on the same page when the result fits hard_max_size.
+    # Zero keeps the original packing.
+    min_size: int = 0
 
     def __post_init__(self) -> None:
         if self.target_size <= 0:
@@ -32,6 +39,8 @@ class ChunkingPolicy:
             raise ValueError("overlap must be less than target_size")
         if self.target_size > self.hard_max_size:
             raise ValueError("target_size must be less than or equal to hard_max_size")
+        if not 0 <= self.min_size <= self.target_size:
+            raise ValueError("min_size must be between zero and target_size")
 
     @classmethod
     def from_settings(cls, settings: Settings) -> ChunkingPolicy:
@@ -49,20 +58,28 @@ class ChunkSplitter:
         id_generator: ChunkIdFactory | None = None,
         *,
         sentence_boundaries: bool = False,
+        drop_repeated_lines: bool = False,
     ) -> None:
         self._policy = policy if policy is not None else ChunkingPolicy()
         self._sentence_boundaries = sentence_boundaries
+        self._drop_repeated_lines = drop_repeated_lines
         self._id_generator = (
             id_generator if id_generator is not None else ChunkIdGenerator()
         )
 
     def split_document(self, document: Document) -> tuple[Chunk, ...]:
         chunks: list[Chunk] = []
+        repeated = (
+            repeated_page_lines(document.pages) if self._drop_repeated_lines else None
+        )
         for page in document.pages:
             page_spans = self._split_page(page)
             for span in page_spans:
                 chunk_index = len(chunks)
                 text = page.text[span.start : span.end]
+                if repeated and is_repeated_only(text, repeated):
+                    # Running headers/footers alone carry no evidence.
+                    continue
                 chunks.append(
                     Chunk(
                         chunk_id=self._id_generator.generate(
@@ -110,10 +127,12 @@ class ChunkSplitter:
                 proposed_end = span.end
                 proposed_len = proposed_end - current_start
                 current_len = current_end - current_start
-                if (
-                    proposed_len <= self._policy.hard_max_size
-                    and current_len < self._policy.target_size
-                    and proposed_len <= self._policy.target_size
+                if proposed_len <= self._policy.hard_max_size and (
+                    (
+                        current_len < self._policy.target_size
+                        and proposed_len <= self._policy.target_size
+                    )
+                    or current_len < self._policy.min_size
                 ):
                     current_end = proposed_end
                 else:
@@ -122,7 +141,16 @@ class ChunkSplitter:
                     current_end = span.end
 
         if current_start is not None and current_end is not None:
-            spans.append(TextSpan(start=current_start, end=current_end))
+            if (
+                spans
+                and current_end - current_start < self._policy.min_size
+                and current_end - spans[-1].start <= self._policy.hard_max_size
+            ):
+                # A short trailing block (such as a page footer) joins the
+                # previous passage instead of standing alone.
+                spans[-1] = TextSpan(start=spans[-1].start, end=current_end)
+            else:
+                spans.append(TextSpan(start=current_start, end=current_end))
         return spans
 
     def _paragraph_blocks(self, text: str) -> list[TextSpan]:
@@ -206,3 +234,30 @@ class ChunkSplitter:
         while start < end and text[start].isspace():
             start += 1
         return start
+
+
+def _line_key(line: str) -> str:
+    # Page numbers vary between otherwise identical running headers.
+    return re.sub(r"\s+", " ", re.sub(r"\d+", "#", line)).strip().casefold()
+
+
+def repeated_page_lines(pages: Sequence[ParsedPage]) -> frozenset[str]:
+    """Return normalized lines that recur on at least a third of a document's pages.
+
+    A third also catches running headers that alternate between odd and even
+    pages. Documents with fewer than three text pages have no reliable running
+    lines.
+    """
+    texts = [page.text for page in pages if page.text.strip()]
+    if len(texts) < 3:
+        return frozenset()
+    counts: Counter[str] = Counter()
+    for text in texts:
+        counts.update({_line_key(line) for line in text.splitlines()} - {""})
+    threshold = max(3, math.ceil(len(texts) / 3))
+    return frozenset(key for key, count in counts.items() if count >= threshold)
+
+
+def is_repeated_only(text: str, repeated: frozenset[str]) -> bool:
+    keys = {_line_key(line) for line in text.splitlines()} - {""}
+    return bool(keys) and keys <= repeated
