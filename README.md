@@ -44,6 +44,11 @@ The pipeline follows these steps.
 The local playground lets you compare retrieval methods, inspect cited source
 passages, review evaluation runs and diagnose unavailable dependencies.
 
+## Status
+
+Closed at **v0.1.0** (2026-12-07). See the [changelog](CHANGELOG.md) for what
+the release includes, its evidence, and what it does not show.
+
 ## Quick Start
 
 For a complete local demonstration, follow the [demo guide](docs/demo-guide.md).

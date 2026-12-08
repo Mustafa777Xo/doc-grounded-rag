@@ -1,0 +1,65 @@
+# Changelog
+
+## v0.1.0 — 2026-12-07
+
+First tagged release. It closes the project at the end of Sprint 6 and the
+post-Sprint-6 lab close-out. Sprint 7 (generalization to an unseen document)
+was not run; see [What this release does not show](#what-this-release-does-not-show).
+
+### What it is
+
+A local, single-user RAG pipeline for text-based PDFs in one domain. It answers
+questions only from retrieved passages and cites the source page and character
+range of every claim. Retrieval and generation run on the local machine after
+the pinned models are downloaded.
+
+### Included
+
+- **Ingestion and chunking (Sprints 1, post-6).** Page-level PDF extraction,
+  deterministic chunks whose text equals `page.text[char_start:char_end]`, and
+  stable chunk IDs. Uploaded PDFs use sentence boundaries, a 160-character
+  minimum and drop passages made only of running headers or footers.
+- **Indexing (Sprint 2).** Pinned local SentenceTransformer embeddings in
+  SQLite with idempotent writes; reindexing unchanged sources writes nothing.
+- **Retrieval (Sprint 3).** Dense, BM25 keyword, RRF hybrid fusion and a local
+  cross-encoder reranker, with per-channel rank provenance and an explicit
+  fallback when the reranker is unavailable. Defaults: 20/20/60/20/5.
+- **Grounded answers (Sprint 4).** A loopback llama.cpp server
+  (Qwen2.5-1.5B-Instruct Q4_K_M, alias `rag-local`) generates claims; each
+  claim is checked against its cited passage. Insufficient evidence, requests
+  for clarification and generation failures are reported as distinct outcomes.
+- **Evaluation (Sprints 3, 5).** Strict dataset validation, Precision@k,
+  Recall@k, MRR, nDCG@k, latency percentiles, paired baseline deltas, pinned
+  datasets and versioned reports.
+- **Operations (Sprint 6).** `scripts/dev.py health`, `demo` and `release`,
+  stage deadlines, component readiness probes and an
+  [operations runbook](docs/operations-runbook.md).
+- **Lab.** A loopback React/Headless UI playground: retrieval-method
+  comparison, passage inspection, answer generation with citations, evaluation
+  runs, label review, manual assessments and PDF upload workspaces.
+
+### Evidence
+
+- Release replay on the benefits development set (Sprint 6, `deee96a`,
+  Windows reference laptop): 16 questions, 12 grounded answers, two
+  clarifications, two correct abstentions, zero operational errors; median
+  query 9.73 s, p95 12.34 s. See [Sprint 6 release evidence](docs/benchmarks/s6-release/README.md).
+- Post-Sprint-6 lab close-out and agent assessment:
+  [close-out record](docs/benchmarks/post-s6-lab/README.md).
+- v0.1.0 release gate (`scripts/dev.py release`) and benchmark replay
+  (`scripts/dev.py demo`) at the tagged commit: see
+  [v0.1.0 release check](docs/benchmarks/v0.1.0-release/README.md).
+
+### What this release does not show
+
+- **Generalization.** All answer-quality numbers come from questions that were
+  available during development. The system has not been measured on a
+  document it has never seen. The draft protocol for that measurement is kept
+  at [docs/benchmarks/s7-generalization/protocol.md](docs/benchmarks/s7-generalization/protocol.md);
+  it was not approved or frozen.
+- **Scope.** Text PDFs only (no OCR), one domain, single-turn questions, one
+  local user. The lab binds to loopback and is not a hosted application.
+- **Self-contained install.** Model weights, the llama.cpp runtime and indexes
+  stay machine-local. Follow the [demo guide](docs/demo-guide.md) to set them up.
+
+See [limitations and roadmap](docs/limitations-and-roadmap.md).

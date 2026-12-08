@@ -211,6 +211,15 @@ The post-Sprint-6 lab work (PDF upload, redesigned bench, upload chunking)
 was closed out on 2026-12-05 with an owner-authorized agent assessment; see
 the [close-out record](docs/benchmarks/post-s6-lab/README.md) and issues #53–59.
 
+The owner closed the project at v0.1.0 on 2026-12-07; see
+[CHANGELOG.md](CHANGELOG.md) and the [release check](docs/benchmarks/v0.1.0-release/README.md).
+Sprint 7 (generalization on a new public-domain document) is deferred and
+nothing on its board ran. If it resumes, start from the draft
+[protocol](docs/benchmarks/s7-generalization/protocol.md), get the owner's
+approval, and follow the measurement rules in
+[the Sprint 7 board](docs/sprints/SPRINT_7_EXECUTION_BOARD.md); never tune
+against or rerun the frozen set except for a recorded operational failure.
+
 The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
 retrieval-method comparison and evidence inspection. Read
 `.agents/skills/impeccable/SKILL.md` for UI work, plus `PRODUCT.md`, `DESIGN.md`,
