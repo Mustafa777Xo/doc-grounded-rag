@@ -6,8 +6,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from rag.config import Settings
-from rag.contracts import (
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts import (
     Chunk,
     PackedContext,
     PackedSegment,
@@ -17,15 +17,19 @@ from rag.contracts import (
     RetrieverSource,
     ScoreProvenance,
 )
-from rag.contracts.answer import AnswerWithCitations, Citation, Claim
-from rag.eval.faithfulness_checks import check_claims
-from rag.generate import InvalidModelReply, LocalChatProvider, ProviderError
-from rag.generate.quote_selection import (
+from doc_grounded_rag.contracts.answer import AnswerWithCitations, Citation, Claim
+from doc_grounded_rag.eval.faithfulness_checks import check_claims
+from doc_grounded_rag.generate import (
+    InvalidModelReply,
+    LocalChatProvider,
+    ProviderError,
+)
+from doc_grounded_rag.generate.quote_selection import (
     clarify_contrasting_rules,
     select_responsive_quote,
 )
-from rag.pipeline.answer_pipeline import main
-from rag.pipeline.answer_service import answer_retrieval
+from doc_grounded_rag.pipeline.answer_pipeline import main
+from doc_grounded_rag.pipeline.answer_service import answer_retrieval
 
 
 def result() -> RetrievalResult:

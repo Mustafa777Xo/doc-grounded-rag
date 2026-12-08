@@ -13,18 +13,18 @@ from typing import Any
 
 import pytest
 
-from rag.config import Settings
-from rag.contracts import Chunk, QueryFilters
-from rag.embed import HashEmbeddingProvider
-from rag.index import SQLiteVectorStore, VectorStoreError
-from rag.logging import JsonFormatter, StageError
-from rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
-from rag.pipeline.retrieval_service import RetrievalService
-from rag.pipeline.retrieve_rerank_pipeline import main
-from rag.rerank import CrossEncoderReranker, NoOpReranker
-from rag.rerank.cross_encoder import PairScore, RerankerUnavailableError
-from rag.retrieve import RRFFusion
-from rag.storage import ChunkRecord
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts import Chunk, QueryFilters
+from doc_grounded_rag.embed import HashEmbeddingProvider
+from doc_grounded_rag.index import SQLiteVectorStore, VectorStoreError
+from doc_grounded_rag.logging import JsonFormatter, StageError
+from doc_grounded_rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
+from doc_grounded_rag.pipeline.retrieval_service import RetrievalService
+from doc_grounded_rag.pipeline.retrieve_rerank_pipeline import main
+from doc_grounded_rag.rerank import CrossEncoderReranker, NoOpReranker
+from doc_grounded_rag.rerank.cross_encoder import PairScore, RerankerUnavailableError
+from doc_grounded_rag.retrieve import RRFFusion
+from doc_grounded_rag.storage import ChunkRecord
 
 
 @pytest.fixture
@@ -229,7 +229,7 @@ def test_unbootstrapped_and_corrupt_indexes_report_index_stage(
 def test_default_model_mismatch_fails_before_loading(
     indexed: tuple[Settings, tuple[Chunk, ...]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import rag.pipeline.retrieval_service as module
+    import doc_grounded_rag.pipeline.retrieval_service as module
 
     settings, _ = indexed
 
@@ -264,7 +264,7 @@ def test_stage_failures_are_identified(
     monkeypatch: pytest.MonkeyPatch,
     component: str,
 ) -> None:
-    import rag.pipeline.retrieval_service as module
+    import doc_grounded_rag.pipeline.retrieval_service as module
 
     settings, _ = indexed
 
@@ -383,7 +383,12 @@ def test_cli_failures_have_structured_errors(
 
 def test_module_help_and_error_exit_work_as_subprocess(tmp_path: Path) -> None:
     help_result = subprocess.run(
-        [sys.executable, "-m", "rag.pipeline.retrieve_rerank_pipeline", "--help"],
+        [
+            sys.executable,
+            "-m",
+            "doc_grounded_rag.pipeline.retrieve_rerank_pipeline",
+            "--help",
+        ],
         capture_output=True,
         text=True,
     )
@@ -393,7 +398,7 @@ def test_module_help_and_error_exit_work_as_subprocess(tmp_path: Path) -> None:
         [
             sys.executable,
             "-m",
-            "rag.pipeline.retrieve_rerank_pipeline",
+            "doc_grounded_rag.pipeline.retrieve_rerank_pipeline",
             "--query",
             "policy",
             "--index",
@@ -447,7 +452,7 @@ def test_cli_empty_success_and_help_ignore_model_availability(
         [
             sys.executable,
             "-m",
-            "rag.pipeline.retrieve_rerank_pipeline",
+            "doc_grounded_rag.pipeline.retrieve_rerank_pipeline",
             "--query",
             "policy",
             "--index",
@@ -466,7 +471,7 @@ def test_cli_empty_success_and_help_ignore_model_availability(
         [
             sys.executable,
             "-m",
-            "rag.pipeline.retrieve_rerank_pipeline",
+            "doc_grounded_rag.pipeline.retrieve_rerank_pipeline",
             "--help",
         ],
         env={**os.environ, "FINAL_RESULT_COUNT": "invalid"},
@@ -480,7 +485,7 @@ def test_cli_strict_flag_disables_unavailable_fallback(
     indexed: tuple[Settings, tuple[Chunk, ...]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import rag.pipeline.retrieval_service as module
+    import doc_grounded_rag.pipeline.retrieval_service as module
 
     settings, _ = indexed
 

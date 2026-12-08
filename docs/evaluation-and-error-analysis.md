@@ -53,8 +53,8 @@ index built, the second command exercises the development split without loading
 a model. Use a new output path for each run.
 
 ```sh
-uv run --locked --extra dev python -m rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
-uv run --locked --extra dev python -m rag.pipeline.evaluate_retrieval --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --split dev --mode keyword --output data/eval/s5-dev-keyword.json
+uv run --locked --extra dev python -m doc_grounded_rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluate_retrieval --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --split dev --mode keyword --output data/eval/s5-dev-keyword.json
 ```
 
 Every new retrieval comparison records `configuration.dataset_pin` and
@@ -73,7 +73,7 @@ declared runtime alongside the retrieval model revisions and index fingerprint.
 [Local model setup](grounded-generation-and-citations.md#run-the-answer-pipeline)
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file data/s4-runtime/qwen.gguf --runtime-version b12857-2f94007cc
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file data/s4-runtime/qwen.gguf --runtime-version b12857-2f94007cc
 ```
 
 All four retrieval methods see one verified index snapshot. Every development
@@ -160,7 +160,7 @@ rule-based explanations; source review can establish a different cause.
 Replace RUN_ID with the directory printed by the runner.
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev-quality.baseline.json --candidate eval/runs/RUN_ID/baseline.json
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev-quality.baseline.json --candidate eval/runs/RUN_ID/baseline.json
 ```
 
 The comparison requires the same dataset pin, ordered queries, split, answer

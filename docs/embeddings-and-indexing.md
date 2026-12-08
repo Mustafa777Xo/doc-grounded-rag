@@ -255,7 +255,7 @@ Build or re-sync the local vector index from Sprint 1 chunk artifacts:
 Prefetch the revision-pinned model once while network access is available:
 
 ```sh
-python scripts/benchmark_retrieval_stack.py prefetch
+uv run --locked --extra dev dgrag-ops prefetch
 ```
 
 Normal indexing loads `sentence-transformers/all-MiniLM-L6-v2` on CPU from the

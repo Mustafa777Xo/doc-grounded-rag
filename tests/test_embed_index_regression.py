@@ -4,21 +4,21 @@ from pathlib import Path
 
 import pytest
 
-from rag.contracts.chunk import Chunk
-from rag.contracts.retrieval import RetrievalQuery
-from rag.embed import (
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.retrieval import RetrievalQuery
+from doc_grounded_rag.embed import (
     EmbeddingBatcher,
     EmbeddingPreparationPolicy,
     EmbeddingService,
     EmbeddingTextPreparer,
     HashEmbeddingProvider,
 )
-from rag.index import ContentHasher, SemanticIndexReader, SQLiteVectorStore
-from rag.pipeline.embed_index_pipeline import (
+from doc_grounded_rag.index import ContentHasher, SemanticIndexReader, SQLiteVectorStore
+from doc_grounded_rag.pipeline.embed_index_pipeline import (
     EmbedIndexPipeline,
     build_embed_index_pipeline,
 )
-from rag.storage import ChunkRecord
+from doc_grounded_rag.storage import ChunkRecord
 
 POLICY_TEXT = "Policy coverage applies to full-time employees."
 CLAIMS_TEXT = "Claims must be filed within 30 days."

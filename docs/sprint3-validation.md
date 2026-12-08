@@ -46,10 +46,10 @@ authentication is not needed by any of these application commands.
 To exercise the PDF ingestion/query path with real models:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.ingest --input tests/fixtures/pdfs/sample_policy.pdf --output data/sprint3/chunks.jsonl --mode overwrite
-uv run --locked --extra dev python -m rag.pipeline.embed_index_pipeline --chunks data/sprint3/chunks.jsonl --index data/sprint3/policy.sqlite --collection policy
-uv run --locked --extra dev python -m rag.pipeline.embed_index_pipeline --chunks data/sprint3/chunks.jsonl --index data/sprint3/policy.sqlite --collection policy
-uv run --locked --extra dev python -m rag.pipeline.retrieve_rerank_pipeline --query "When must claims be filed?" --index data/sprint3/policy.sqlite --collection policy --strict-rerank
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.ingest --input tests/fixtures/pdfs/sample_policy.pdf --output data/sprint3/chunks.jsonl --mode overwrite
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.embed_index_pipeline --chunks data/sprint3/chunks.jsonl --index data/sprint3/policy.sqlite --collection policy
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.embed_index_pipeline --chunks data/sprint3/chunks.jsonl --index data/sprint3/policy.sqlite --collection policy
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.retrieve_rerank_pipeline --query "When must claims be filed?" --index data/sprint3/policy.sqlite --collection policy --strict-rerank
 ```
 
 The second indexing pass must report zero writes. Query stdout is JSON; logs
@@ -58,8 +58,8 @@ go to stderr. The sample claims passage is on zero-based page 1.
 For dataset evaluation and the fixed tuning experiment:
 
 ```sh
-uv run --locked --extra dev python -m rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
-uv run --locked --extra dev python -m rag.pipeline.embed_index_pipeline --chunks tests/fixtures/evaluation/benefits_v1/chunks.jsonl --index data/eval/benefits.sqlite --collection benefits-v1
+uv run --locked --extra dev python -m doc_grounded_rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.embed_index_pipeline --chunks tests/fixtures/evaluation/benefits_v1/chunks.jsonl --index data/eval/benefits.sqlite --collection benefits-v1
 uv run --locked --extra dev python scripts/tune_retrieval.py --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --index data/eval/benefits.sqlite --collection benefits-v1 --output-dir data/eval/tuning-run
 ```
 

@@ -12,23 +12,35 @@ from typing import Any, cast
 
 import pytest
 
-from rag.config import Settings
-from rag.contracts import RetrievalCandidate, RetrievalQuery, RetrievalResult
-from rag.contracts.retrieval import RetrievalMode, RetrieverSource, ScoreProvenance
-from rag.embed import HashEmbeddingProvider
-from rag.eval.dataset import (
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts import (
+    RetrievalCandidate,
+    RetrievalQuery,
+    RetrievalResult,
+)
+from doc_grounded_rag.contracts.retrieval import (
+    RetrievalMode,
+    RetrieverSource,
+    ScoreProvenance,
+)
+from doc_grounded_rag.embed import HashEmbeddingProvider
+from doc_grounded_rag.eval.dataset import (
     EvaluationDataset,
     EvaluationQuery,
     canonical_sha256,
     load_dataset,
 )
-from rag.eval.retrieval_runner import aggregate, compare_to_dense, evaluate_queries
-from rag.index import SQLiteVectorStore
-from rag.logging import StageError
-from rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
-from rag.pipeline.evaluate_retrieval import main, run_comparison
-from rag.rerank import CrossEncoderReranker
-from rag.rerank.cross_encoder import PairScore, RerankerUnavailableError
+from doc_grounded_rag.eval.retrieval_runner import (
+    aggregate,
+    compare_to_dense,
+    evaluate_queries,
+)
+from doc_grounded_rag.index import SQLiteVectorStore
+from doc_grounded_rag.logging import StageError
+from doc_grounded_rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
+from doc_grounded_rag.pipeline.evaluate_retrieval import main, run_comparison
+from doc_grounded_rag.rerank import CrossEncoderReranker
+from doc_grounded_rag.rerank.cross_encoder import PairScore, RerankerUnavailableError
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/evaluation/benefits_v1"
@@ -250,7 +262,8 @@ def test_wrong_model_fails_dense_modes_before_model_loading(
         pytest.fail("incompatible index must be rejected before model loading")
 
     monkeypatch.setattr(
-        "rag.pipeline.evaluate_retrieval.SentenceTransformerEmbeddingProvider", fail
+        "doc_grounded_rag.pipeline.evaluate_retrieval.SentenceTransformerEmbeddingProvider",
+        fail,
     )
     report = _report(dataset, settings)
     assert report["aggregates"]["keyword"]["succeeded"] == 16
@@ -425,7 +438,7 @@ def test_keyword_cli_subprocess_runs_without_models(
         [
             sys.executable,
             "-m",
-            "rag.pipeline.evaluate_retrieval",
+            "doc_grounded_rag.pipeline.evaluate_retrieval",
             "--manifest",
             str(FIXTURE / "manifest.json"),
             "--dataset-pin",

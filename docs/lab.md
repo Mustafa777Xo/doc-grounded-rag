@@ -15,7 +15,7 @@ From the repository root, in PowerShell, bash, or zsh:
 uv sync --locked --extra dev
 uv run --locked --extra dev python scripts/dev.py setup
 uv run --locked --extra dev python scripts/dev.py lab-build
-uv run --locked --extra dev python scripts/benchmark_retrieval_stack.py prefetch
+uv run --locked --extra dev dgrag-ops prefetch
 uv run --locked --extra dev python scripts/dev.py lab-index
 uv run --locked --extra dev python scripts/dev.py lab
 ```
@@ -97,8 +97,8 @@ After normal lab setup and model prefetch, copy the two files in
 if needed). Run from the checkout root:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.ingest --input data/pdfs/fmla-employee-guide.pdf --output data/eval/fmla-v1/chunks.jsonl --mode overwrite
-uv run --locked --extra dev python -m rag.pipeline.embed_index_pipeline --chunks data/eval/fmla-v1/chunks.jsonl --index data/eval/fmla-v1/retrieval.sqlite --collection fmla-v1
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.ingest --input data/pdfs/fmla-employee-guide.pdf --output data/eval/fmla-v1/chunks.jsonl --mode overwrite
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.embed_index_pipeline --chunks data/eval/fmla-v1/chunks.jsonl --index data/eval/fmla-v1/retrieval.sqlite --collection fmla-v1
 uv run --locked --extra dev python scripts/dev.py lab --port 8766 --manifest data/eval/fmla-v1/dev-manifest.json --index data/eval/fmla-v1/retrieval.sqlite --collection fmla-v1 --storage data/lab/fmla-dev-v1
 ```
 
@@ -138,8 +138,8 @@ export RERANKER_QUERY_ALIASES='{"pays for":"is responsible for the cost of"}'
 Run from the repository root after lab setup and model prefetch:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.ingest --input data/pdfs/fmla-employee-guide.pdf --sentence-boundaries --output data/eval/fmla-v2/chunks.jsonl
-uv run --locked --extra dev python -m rag.pipeline.embed_index_pipeline --chunks data/eval/fmla-v2/chunks.jsonl --index data/eval/fmla-v2/retrieval.sqlite --collection fmla-v2
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.ingest --input data/pdfs/fmla-employee-guide.pdf --sentence-boundaries --output data/eval/fmla-v2/chunks.jsonl
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.embed_index_pipeline --chunks data/eval/fmla-v2/chunks.jsonl --index data/eval/fmla-v2/retrieval.sqlite --collection fmla-v2
 uv run --locked --extra dev python scripts/dev.py lab --port 8768 --manifest data/eval/fmla-v2/dev-manifest.json --index data/eval/fmla-v2/retrieval.sqlite --collection fmla-v2 --source-pdf data/pdfs/fmla-employee-guide.pdf --storage data/lab/fmla-dev-v2
 ```
 

@@ -5,8 +5,8 @@ from collections.abc import Sequence
 
 import pytest
 
-from rag.contracts.indexing import EMBEDDING_SCHEMA_VERSION
-from rag.embed import (
+from doc_grounded_rag.contracts.indexing import EMBEDDING_SCHEMA_VERSION
+from doc_grounded_rag.embed import (
     EmbeddingRequest,
     EmbeddingService,
     EmbeddingServiceError,

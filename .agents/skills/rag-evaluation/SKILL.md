@@ -6,7 +6,7 @@ description: Build or run retrieval and grounded-answer evaluations for doc-grou
 # Evaluate doc-grounded-rag
 
 Locate the repository and read the relevant Sprint 3, 4, or 5 execution board.
-Inspect `src/rag/eval`, the retrieval/generation contracts, and existing fixtures
+Inspect `src/doc_grounded_rag/eval`, the retrieval/generation contracts, and existing fixtures
 before choosing an evaluation interface. The initial evaluator is a no-op; do
 not interpret its counters as measured answer quality.
 

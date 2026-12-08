@@ -11,14 +11,19 @@ from uuid import UUID
 
 import pytest
 
-from rag.config import Settings
-from rag.contracts.retrieval import RetrievalMode
-from rag.embed import HashEmbeddingProvider
-from rag.lab.server import make_server
-from rag.lab.service import AssessmentRequest, LabService, ReviewRequest, RunRequest
-from rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
-from rag.rerank import CrossEncoderReranker
-from rag.rerank.cross_encoder import PairScore
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts.retrieval import RetrievalMode
+from doc_grounded_rag.embed import HashEmbeddingProvider
+from doc_grounded_rag.lab.server import make_server
+from doc_grounded_rag.lab.service import (
+    AssessmentRequest,
+    LabService,
+    ReviewRequest,
+    RunRequest,
+)
+from doc_grounded_rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
+from doc_grounded_rag.rerank import CrossEncoderReranker
+from doc_grounded_rag.rerank.cross_encoder import PairScore
 
 FIXTURE = Path(__file__).parent / "fixtures/evaluation/benefits_v1"
 
@@ -121,9 +126,11 @@ def test_review_is_append_only_and_survives_restart(
 ) -> None:
     # Coarse clocks can assign both saves the same timestamp. UUIDs deliberately
     # sort in the opposite order so the test cannot pass by chance.
-    monkeypatch.setattr("rag.lab.service.now", lambda: "2026-10-14T06:00:00+00:00")
+    monkeypatch.setattr(
+        "doc_grounded_rag.lab.service.now", lambda: "2026-10-14T06:00:00+00:00"
+    )
     ids = iter([UUID(int=2), UUID(int=1)])
-    monkeypatch.setattr("rag.lab.service.uuid4", lambda: next(ids))
+    monkeypatch.setattr("doc_grounded_rag.lab.service.uuid4", lambda: next(ids))
     before = (FIXTURE / "queries.jsonl").read_bytes()
     request = ReviewRequest(
         query_id="benefits-01",
@@ -158,7 +165,7 @@ def test_saved_order_survives_restart_clock_changes_and_legacy_records(
             "2026-10-14T06:00:00+00:00",
         ]
     )
-    monkeypatch.setattr("rag.lab.service.now", lambda: next(timestamps))
+    monkeypatch.setattr("doc_grounded_rag.lab.service.now", lambda: next(timestamps))
     legacy = lab._save(kind, {"notes": "Original event"})
     del legacy["sequence"]
     legacy_path = lab.storage / kind / f"{legacy['id']}.json"
@@ -387,7 +394,7 @@ def test_http_validates_requests_and_exports_reviews(
 
 
 def test_reupload_reopens_existing_workspace_unchanged(lab: LabService) -> None:
-    from rag.lab.documents import UPLOAD_CHUNKING, document_folder
+    from doc_grounded_rag.lab.documents import UPLOAD_CHUNKING, document_folder
 
     pdf = (FIXTURE.parents[1] / "pdfs/sample_policy.pdf").read_bytes()
     manifest = lab.import_document("Employee Policy.pdf", pdf)

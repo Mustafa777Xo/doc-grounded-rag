@@ -7,7 +7,7 @@ import uuid
 
 import pytest
 
-from rag.logging import StageError, get_logger, stage_transition
+from doc_grounded_rag.logging import StageError, get_logger, stage_transition
 
 
 def _parse_json_lines(buffer: io.StringIO) -> list[dict[str, object]]:
@@ -24,7 +24,7 @@ def _run_noop_pipeline(*, logger: logging.Logger, correlation_id: str) -> None:
 
 def test_noop_pipeline_emits_structured_logs_for_stage_transitions() -> None:
     stream = io.StringIO()
-    logger = get_logger(name=f"rag.test.{uuid.uuid4().hex}", stream=stream)
+    logger = get_logger(name=f"doc_grounded_rag.test.{uuid.uuid4().hex}", stream=stream)
     correlation_id = "req-123"
     _run_noop_pipeline(logger=logger, correlation_id=correlation_id)
     logs = _parse_json_lines(stream)
@@ -40,7 +40,7 @@ def test_noop_pipeline_emits_structured_logs_for_stage_transitions() -> None:
 
 def test_error_path_emits_actionable_stage_aware_message() -> None:
     stream = io.StringIO()
-    logger = get_logger(name=f"rag.test.{uuid.uuid4().hex}", stream=stream)
+    logger = get_logger(name=f"doc_grounded_rag.test.{uuid.uuid4().hex}", stream=stream)
     correlation_id = "req-err-1"
     with pytest.raises(StageError, match="stage=retrieve"):
         with stage_transition(

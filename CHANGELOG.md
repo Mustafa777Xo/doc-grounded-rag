@@ -1,5 +1,44 @@
 # Changelog
 
+## v0.2.0 — 2026-12-08
+
+Packages the project as a reusable Python library. Pipeline behavior,
+models, defaults and evaluation results are unchanged from v0.1.0.
+
+### Breaking
+
+- **The import package is renamed from `rag` to `doc_grounded_rag`**, so it
+  matches the distribution name and cannot collide with the unrelated `rag`
+  project on PyPI. Update imports (`from doc_grounded_rag.retrieve import …`)
+  and module commands (`python -m doc_grounded_rag.pipeline.ingest`). Logger
+  names move from `rag.*` to `doc_grounded_rag.*`.
+
+### Added
+
+- MIT [license](LICENSE).
+- Package metadata: description, README as the long description, author,
+  SPDX license expression, keywords, classifiers and project URLs.
+- Console commands: `dgrag-ingest`, `dgrag-index`, `dgrag-retrieve`,
+  `dgrag-answer`, `dgrag-evaluate`, `dgrag-evaluate-retrieval`,
+  `dgrag-validate-dataset` and `dgrag-ops`.
+- `dgrag-ops prefetch` downloads the configured embedding and reranker
+  revisions, and only the files the offline loaders read. It replaces the
+  development script as the documented way to populate the model cache; the
+  script's `prefetch` now delegates to it. Model-loading and readiness errors
+  point to it, so they no longer name a script missing from installed copies.
+- `huggingface-hub` is declared as a direct dependency (it was imported but
+  only installed transitively).
+- `py.typed`, so type checkers use the package's annotations.
+- README section on installing the wheel and downloading the pinned models.
+
+### Verified
+
+- `scripts/dev.py check` and `noop` pass on Windows after the rename.
+- The wheel installed into a clean Python 3.12 environment outside the
+  repository; all eight commands start, and `dgrag-ingest` → `dgrag-index`
+  → `dgrag-retrieve` returned the correct top passage on the sample policy
+  PDF with the cached real models.
+
 ## v0.1.0 — 2026-12-07
 
 First tagged release. It closes the project at the end of Sprint 6 and the

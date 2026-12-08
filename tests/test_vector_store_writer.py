@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from rag.contracts.indexing import (
+from doc_grounded_rag.contracts.indexing import (
     CHUNK_SCHEMA_VERSION,
     EMBEDDING_SCHEMA_VERSION,
     VECTOR_INDEX_SCHEMA_VERSION,
@@ -12,8 +12,8 @@ from rag.contracts.indexing import (
     VectorIndexMetadata,
     VectorIndexRow,
 )
-from rag.contracts.retrieval import QueryFilters
-from rag.index import (
+from doc_grounded_rag.contracts.retrieval import QueryFilters
+from doc_grounded_rag.index import (
     SQLiteVectorStore,
     VectorQueryResult,
     VectorStoreSchema,

@@ -1,15 +1,46 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.26"]
 build-backend = "hatchling.build"
 
 [project]
 name = "doc-grounded-rag"
-version = "0.1.0"
-description = "Document-grounded RAG system"
+dynamic = ["version"]
+description = "Local, citation-grounded question answering over PDF documents with hybrid retrieval, cross-encoder reranking and claim-checked answers."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mustafa Abdo" }]
+keywords = [
+    "rag",
+    "retrieval-augmented-generation",
+    "question-answering",
+    "citations",
+    "pdf",
+    "hybrid-search",
+    "bm25",
+    "reranking",
+    "sentence-transformers",
+    "llama-cpp",
+    "local-llm",
+    "evaluation",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing :: Indexing",
+    "Typing :: Typed",
+]
 requires-python = ">=3.11,<3.13"
 dependencies = [
 # core ML/RAG dependencies
  "bm25s==0.3.10",
+ "huggingface-hub>=0.34,<1.0",
  "numpy==2.2.6",
  "pydantic-settings>=2.0",
  "pypdf>=5.0",
@@ -28,12 +59,30 @@ dev = [
     "psutil>=7.2.2",
 ]
 
-# tell hatchling we are using modern '/src' dir layout
-[tool.hatch.build.targets.wheel]
-packages = ["src/rag"]
+[project.urls]
+Homepage = "https://github.com/Mustafa777Xo/doc-grounded-rag"
+Documentation = "https://github.com/Mustafa777Xo/doc-grounded-rag/tree/main/docs"
+Repository = "https://github.com/Mustafa777Xo/doc-grounded-rag"
+Issues = "https://github.com/Mustafa777Xo/doc-grounded-rag/issues"
+Changelog = "https://github.com/Mustafa777Xo/doc-grounded-rag/blob/main/CHANGELOG.md"
 
-[tool.hatch.build.targets.wheel.sources]
-"src" = ""
+# Command-line entry points. The lab server is not listed: it needs the
+# frontend build from a checkout (scripts/dev.py lab-build).
+[project.scripts]
+dgrag-ingest = "doc_grounded_rag.pipeline.ingest:main"
+dgrag-index = "doc_grounded_rag.pipeline.embed_index_pipeline:main"
+dgrag-retrieve = "doc_grounded_rag.pipeline.retrieve_rerank_pipeline:main"
+dgrag-answer = "doc_grounded_rag.pipeline.answer_pipeline:main"
+dgrag-evaluate = "doc_grounded_rag.pipeline.evaluation_pipeline:main"
+dgrag-evaluate-retrieval = "doc_grounded_rag.pipeline.evaluate_retrieval:main"
+dgrag-validate-dataset = "doc_grounded_rag.eval.dataset:main"
+dgrag-ops = "doc_grounded_rag.ops:main"
+
+[tool.hatch.version]
+path = "src/doc_grounded_rag/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/doc_grounded_rag"]
 
 # Hatch reads .gitignore but not .git/info/exclude, where per-machine Claude
 # Code settings are excluded. Keep them out of source archives.
@@ -67,7 +116,7 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source = ["rag"]
+source = ["doc_grounded_rag"]
 
 [tool.coverage.report]
 show_missing = true

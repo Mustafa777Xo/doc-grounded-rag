@@ -6,23 +6,36 @@ from pathlib import Path
 
 import pytest
 
-from rag.config import Settings
-from rag.contracts import (
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts import (
     AnswerWithCitations,
     PackedContext,
     PackedSegment,
     RetrievalResult,
 )
-from rag.contracts.answer import Citation, Claim
-from rag.contracts.retrieval import RetrievalMode
-from rag.embed import HashEmbeddingProvider
-from rag.eval.answer_metrics import reference_f1, rejected_claim_counts, score_answer
-from rag.eval.dataset import DatasetPin, DatasetValidationError, load_dataset
-from rag.eval.quality_report import Baseline, QualityReport, compare, diagnose
-from rag.generate import GroundedPrompt
-from rag.pipeline.answer_service import AnswerReport, answer_retrieval
-from rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
-from rag.pipeline.evaluation_pipeline import evaluate, main
+from doc_grounded_rag.contracts.answer import Citation, Claim
+from doc_grounded_rag.contracts.retrieval import RetrievalMode
+from doc_grounded_rag.embed import HashEmbeddingProvider
+from doc_grounded_rag.eval.answer_metrics import (
+    reference_f1,
+    rejected_claim_counts,
+    score_answer,
+)
+from doc_grounded_rag.eval.dataset import (
+    DatasetPin,
+    DatasetValidationError,
+    load_dataset,
+)
+from doc_grounded_rag.eval.quality_report import (
+    Baseline,
+    QualityReport,
+    compare,
+    diagnose,
+)
+from doc_grounded_rag.generate import GroundedPrompt
+from doc_grounded_rag.pipeline.answer_service import AnswerReport, answer_retrieval
+from doc_grounded_rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
+from doc_grounded_rag.pipeline.evaluation_pipeline import evaluate, main
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/evaluation/benefits_v1"

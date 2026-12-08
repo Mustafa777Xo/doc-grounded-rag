@@ -13,11 +13,11 @@ from dataclasses import asdict, dataclass, replace
 from importlib import import_module
 from pathlib import Path
 
-from rag.config import Settings
-from rag.contracts import Chunk, RetrievalCandidate, RetrievalQuery
-from rag.eval.dataset import load_dataset
-from rag.pipeline.evaluate_retrieval import run_comparison
-from rag.rerank import CrossEncoderReranker
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts import Chunk, RetrievalCandidate, RetrievalQuery
+from doc_grounded_rag.eval.dataset import load_dataset
+from doc_grounded_rag.pipeline.evaluate_retrieval import run_comparison
+from doc_grounded_rag.rerank import CrossEncoderReranker
 
 
 @dataclass(frozen=True)

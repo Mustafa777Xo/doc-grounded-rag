@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from rag.ingest.parser import PdfParseError, PdfParser
+from doc_grounded_rag.ingest.parser import PdfParseError, PdfParser
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures" / "pdfs"
 

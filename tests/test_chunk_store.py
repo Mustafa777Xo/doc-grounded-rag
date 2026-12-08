@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from rag.config import Settings
-from rag.contracts.chunk import Chunk
-from rag.storage import (
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.storage import (
     CHUNK_RECORD_SCHEMA_VERSION,
     ChunkRecord,
     ChunkStoreDuplicateError,

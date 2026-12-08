@@ -4,11 +4,19 @@ import math
 
 import pytest
 
-from rag.contracts.chunk import Chunk
-from rag.contracts.retrieval import QueryFilters, RetrievalQuery, RetrieverSource
-from rag.errors import RetrievalError
-from rag.retrieve import BM25KeywordRetriever, KeywordIndexError, QueryNormalizer
-from rag.retrieve.keyword import KeywordScoreEngine, tokenize_lexical_text
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.retrieval import (
+    QueryFilters,
+    RetrievalQuery,
+    RetrieverSource,
+)
+from doc_grounded_rag.errors import RetrievalError
+from doc_grounded_rag.retrieve import (
+    BM25KeywordRetriever,
+    KeywordIndexError,
+    QueryNormalizer,
+)
+from doc_grounded_rag.retrieve.keyword import KeywordScoreEngine, tokenize_lexical_text
 
 
 def _chunk(

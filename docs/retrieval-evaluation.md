@@ -35,7 +35,7 @@ fixtures before drawing broad quality conclusions.
 
 Each UTF-8 JSONL line is one object. Blank lines, duplicate JSON keys, unknown
 fields, missing required fields, and coerced field types are rejected.
-`EvaluationQuery` in `src/rag/eval/dataset.py` defines the schema; its
+`EvaluationQuery` in `src/doc_grounded_rag/eval/dataset.py` defines the schema; its
 `model_json_schema()` method exposes a machine-readable JSON Schema.
 
 | Field | Meaning |
@@ -88,9 +88,9 @@ validation. Manifest file paths must stay inside the dataset directory.
 Run from the repository root using the pinned environment:
 
 ```sh
-uv run --locked --extra dev python -m rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
+uv run --locked --extra dev python -m doc_grounded_rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
 uv run --locked --extra dev python scripts/build_eval_fixture.py --output-dir data/eval/benefits-rebuilt
-uv run --locked --extra dev python -m rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --chunks data/eval/benefits-rebuilt/chunks.jsonl
+uv run --locked --extra dev python -m doc_grounded_rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --chunks data/eval/benefits-rebuilt/chunks.jsonl
 ```
 
 Validation prints one JSON result and exits nonzero on failure. `--chunks`
@@ -104,7 +104,7 @@ To index this fixture for future model comparisons, with the pinned embedding
 weights already cached:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.embed_index_pipeline --chunks tests/fixtures/evaluation/benefits_v1/chunks.jsonl --index data/eval/benefits.sqlite --collection benefits-v1
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.embed_index_pipeline --chunks tests/fixtures/evaluation/benefits_v1/chunks.jsonl --index data/eval/benefits.sqlite --collection benefits-v1
 ```
 
 This indexing command requires the real model; dataset validation and rebuilding
@@ -123,7 +123,7 @@ before using it to select production quality thresholds.
 After building the fixture index above and caching the selected models, run:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.evaluate_retrieval --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --index data/eval/benefits.sqlite --collection benefits-v1 --split dev --k 5 --output data/eval/benefits-dev-v1.json
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluate_retrieval --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --index data/eval/benefits.sqlite --collection benefits-v1 --split dev --k 5 --output data/eval/benefits-dev-v1.json
 ```
 
 The default mode order is `dense`, `keyword`, `hybrid`, `hybrid_rerank`.

@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from rag.contracts import AnswerWithCitations, Citation, Claim
+from doc_grounded_rag.contracts import AnswerWithCitations, Citation, Claim
 
 
 def grounded_payload() -> dict[str, Any]:

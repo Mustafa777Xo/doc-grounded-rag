@@ -9,15 +9,18 @@ from pathlib import Path
 
 import pytest
 
-from rag.contracts.chunk import Chunk
-from rag.contracts.retrieval import RetrievalCandidate, RetrievalQuery
-from rag.generate.interfaces import NoOpGenerator
-from rag.index.interfaces import NoOpIndexer
-from rag.ingest.interfaces import NoOpIngestor
-from rag.logging import StageError, get_logger
-from rag.pipeline.orchestrator import NoOpPipeline, documents_to_noop_chunks
-from rag.rerank.interfaces import NoOpReranker
-from rag.retrieve.interfaces import NoOpRetriever, Retriever
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.retrieval import RetrievalCandidate, RetrievalQuery
+from doc_grounded_rag.generate.interfaces import NoOpGenerator
+from doc_grounded_rag.index.interfaces import NoOpIndexer
+from doc_grounded_rag.ingest.interfaces import NoOpIngestor
+from doc_grounded_rag.logging import StageError, get_logger
+from doc_grounded_rag.pipeline.orchestrator import (
+    NoOpPipeline,
+    documents_to_noop_chunks,
+)
+from doc_grounded_rag.rerank.interfaces import NoOpReranker
+from doc_grounded_rag.retrieve.interfaces import NoOpRetriever, Retriever
 
 RetrieverFactory = Callable[[Sequence[Chunk]], Retriever]
 
@@ -40,7 +43,7 @@ def _build_pipeline(
         correlation_id_factory=lambda: "test-correlation-id",
         logger=logger
         if logger is not None
-        else get_logger(name=f"rag.pipeline.test.{uuid.uuid4().hex}"),
+        else get_logger(name=f"doc_grounded_rag.pipeline.test.{uuid.uuid4().hex}"),
     )
 
 
@@ -95,7 +98,9 @@ def test_noop_pipeline_constructs_a_normalized_retrieval_query() -> None:
 
 def test_noop_pipeline_logs_each_stage_start_finish_and_duration() -> None:
     stream = io.StringIO()
-    logger = get_logger(name=f"rag.pipeline.test.{uuid.uuid4().hex}", stream=stream)
+    logger = get_logger(
+        name=f"doc_grounded_rag.pipeline.test.{uuid.uuid4().hex}", stream=stream
+    )
     pipeline = _build_pipeline(logger=logger)
     pipeline.run(
         question="What does the mock document say?",

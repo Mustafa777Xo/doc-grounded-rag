@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from rag.contracts.document import Document, ParsedPage
-from rag.ingest.normalize import NormalizationPolicy, TextNormalizer
+from doc_grounded_rag.contracts.document import Document, ParsedPage
+from doc_grounded_rag.ingest.normalize import NormalizationPolicy, TextNormalizer
 
 
 def _make_document(*, page_texts: tuple[str, ...]) -> Document:

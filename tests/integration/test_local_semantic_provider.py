@@ -6,19 +6,19 @@ from pathlib import Path
 
 import pytest
 
-from rag.contracts.chunk import Chunk
-from rag.contracts.retrieval import QueryFilters
-from rag.embed import EmbeddingService
-from rag.embed.sentence_transformer import (
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.retrieval import QueryFilters
+from doc_grounded_rag.embed import EmbeddingService
+from doc_grounded_rag.embed.sentence_transformer import (
     DEFAULT_EMBEDDING_DIMENSION,
     DEFAULT_EMBEDDING_MODEL,
     DEFAULT_EMBEDDING_MODEL_REVISION,
     SentenceTransformerEmbeddingProvider,
 )
-from rag.index import SemanticIndexReader, SQLiteVectorStore
-from rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
-from rag.retrieve import QueryNormalizer
-from rag.storage import ChunkRecord
+from doc_grounded_rag.index import SemanticIndexReader, SQLiteVectorStore
+from doc_grounded_rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
+from doc_grounded_rag.retrieve import QueryNormalizer
+from doc_grounded_rag.storage import ChunkRecord
 
 pytestmark = pytest.mark.integration
 

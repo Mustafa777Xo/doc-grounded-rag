@@ -14,17 +14,17 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any, cast
 
-from rag.config import Settings
-from rag.contracts.retrieval import RetrievalMode
-from rag.eval.dataset import load_dataset
-from rag.eval.retrieval_metrics import percentile
-from rag.eval.tuning import (
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts.retrieval import RetrievalMode
+from doc_grounded_rag.eval.dataset import load_dataset
+from doc_grounded_rag.eval.retrieval_metrics import percentile
+from doc_grounded_rag.eval.tuning import (
     TuningMeasurement,
     held_out_gates,
     quality_gates,
     selection_key,
 )
-from rag.pipeline.evaluate_retrieval import run_comparison
+from doc_grounded_rag.pipeline.evaluate_retrieval import run_comparison
 
 # Fixed before examining held-out results. Only development scores select a row.
 GRID = (

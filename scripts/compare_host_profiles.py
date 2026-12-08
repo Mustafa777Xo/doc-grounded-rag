@@ -18,11 +18,11 @@ from typing import Any
 import psutil
 from tune_retrieval import calibrated_latency_budget, measurement, write_json
 
-from rag.config import Settings
-from rag.contracts.retrieval import RetrievalMode
-from rag.eval.dataset import canonical_sha256, load_dataset
-from rag.eval.tuning import TuningMeasurement, quality_gates
-from rag.pipeline.evaluate_retrieval import run_comparison
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts.retrieval import RetrievalMode
+from doc_grounded_rag.eval.dataset import canonical_sha256, load_dataset
+from doc_grounded_rag.eval.tuning import TuningMeasurement, quality_gates
+from doc_grounded_rag.pipeline.evaluate_retrieval import run_comparison
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path("data/eval/fmla-v2")

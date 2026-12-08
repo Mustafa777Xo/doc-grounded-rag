@@ -58,7 +58,10 @@ def static_checks() -> None:
 def check() -> None:
     static_checks()
     run_module(
-        "pytest", "--cov=rag", "--cov-report=term-missing", "--cov-fail-under=60"
+        "pytest",
+        "--cov=doc_grounded_rag",
+        "--cov-report=term-missing",
+        "--cov-fail-under=60",
     )
 
 
@@ -77,21 +80,24 @@ def feedback(base: str) -> None:
     )
     paths = changes.stdout.splitlines() if changes and changes.returncode == 0 else []
     groups = {
-        "src/rag/generate/": [
+        "src/doc_grounded_rag/generate/": [
             "tests/test_answer_pipeline.py",
             "tests/test_llm_client.py",
             "tests/test_quality_evaluation.py",
         ],
-        "src/rag/eval/": [
+        "src/doc_grounded_rag/eval/": [
             "tests/test_quality_evaluation.py",
             "tests/test_retrieval_metrics.py",
         ],
-        "src/rag/pipeline/answer": [
+        "src/doc_grounded_rag/pipeline/answer": [
             "tests/test_answer_pipeline.py",
             "tests/test_quality_evaluation.py",
         ],
-        "src/rag/index/": ["tests/test_embed_index_pipeline.py"],
-        "src/rag/config.py": ["tests/test_config.py", "tests/test_operations.py"],
+        "src/doc_grounded_rag/index/": ["tests/test_embed_index_pipeline.py"],
+        "src/doc_grounded_rag/config.py": [
+            "tests/test_config.py",
+            "tests/test_operations.py",
+        ],
     }
     tests: set[str] = set()
     for path in paths:
@@ -116,7 +122,7 @@ def feedback(base: str) -> None:
 def smoke() -> None:
     (ROOT / "data" / "smoke").mkdir(parents=True, exist_ok=True)
     run_module(
-        "rag.pipeline.ingest",
+        "doc_grounded_rag.pipeline.ingest",
         "--input",
         "tests/fixtures/pdfs/sample_policy.pdf",
         "--output",
@@ -135,8 +141,8 @@ def smoke() -> None:
     # Production indexing uses cached SentenceTransformer weights on dev.
     # Inject the deterministic provider only into this plumbing smoke test.
     driver = (
-        "from rag.embed import HashEmbeddingProvider; "
-        "from rag.pipeline.embed_index_pipeline import main; "
+        "from doc_grounded_rag.embed import HashEmbeddingProvider; "
+        "from doc_grounded_rag.pipeline.embed_index_pipeline import main; "
         "raise SystemExit(main(provider=HashEmbeddingProvider()))"
     )
     run_python("-c", driver, *index_args)
@@ -147,9 +153,9 @@ def smoke() -> None:
     if not summary["succeeded"] or summary["sync"]["written"] != 0:
         raise RuntimeError("Second indexing pass must succeed with zero writes")
     retrieval_driver = (
-        "from rag.embed import HashEmbeddingProvider; "
-        "from rag.rerank import NoOpReranker; "
-        "from rag.pipeline.retrieve_rerank_pipeline import main; "
+        "from doc_grounded_rag.embed import HashEmbeddingProvider; "
+        "from doc_grounded_rag.rerank import NoOpReranker; "
+        "from doc_grounded_rag.pipeline.retrieve_rerank_pipeline import main; "
         "raise SystemExit(main(provider_factory=HashEmbeddingProvider, "
         "reranker=NoOpReranker()))"
     )
@@ -206,7 +212,7 @@ def lab_build(*, release: bool = False) -> None:
 def lab_index() -> None:
     """Index the lab fixture using cached real weights; repeated runs are safe."""
     run_module(
-        "rag.pipeline.embed_index_pipeline",
+        "doc_grounded_rag.pipeline.embed_index_pipeline",
         "--chunks",
         "tests/fixtures/evaluation/benefits_v1/chunks.jsonl",
         "--index",
@@ -248,11 +254,11 @@ def main() -> int:
         elif task == "feedback":
             feedback(extra[0] if len(extra) == 1 else "")
         elif task in {"health", "demo"}:
-            run_module("rag.ops", task, *extra)
+            run_module("doc_grounded_rag.ops", task, *extra)
         elif task == "check":
             check()
         elif task == "noop":
-            run_module("rag.pipeline.orchestrator")
+            run_module("doc_grounded_rag.pipeline.orchestrator")
         elif task == "models":
             models()
         elif task == "lab-build":
@@ -260,7 +266,7 @@ def main() -> int:
         elif task == "lab-index":
             lab_index()
         elif task == "lab":
-            run_module("rag.lab.server", *extra)
+            run_module("doc_grounded_rag.lab.server", *extra)
         else:
             smoke()
     except subprocess.CalledProcessError as exc:

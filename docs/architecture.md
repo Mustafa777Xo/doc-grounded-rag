@@ -132,7 +132,7 @@ No circular dependencies permitted.
 ## Development playground
 
 The owner-authorized `lab/` React/Headless UI frontend is a local inspection and
-manual-assessment tool. `rag.lab` serves static assets and adapts typed requests
+manual-assessment tool. `doc_grounded_rag.lab` serves static assets and adapts typed requests
 to existing retrieval/evaluation stages on loopback. Inference remains local;
 the UI adds no dependency from pipeline stages back into the lab. Dataset
 labels remain immutable during review; local review events and run artifacts

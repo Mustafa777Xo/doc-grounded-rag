@@ -11,7 +11,7 @@ performs dense and BM25 retrieval, fuses candidates, and reranks evidence.
 Use an index built with the configured semantic embedding model and revision:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.retrieve_rerank_pipeline --query "Who is eligible for benefits?" --index data/index/vector_store.sqlite --collection default
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.retrieve_rerank_pipeline --query "Who is eligible for benefits?" --index data/index/vector_store.sqlite --collection default
 ```
 
 The same command works in PowerShell, bash, and zsh. The existing POSIX make
@@ -37,7 +37,7 @@ the usual candidate-budget validation still applies.
 For example, restrict evidence to one source file and page:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.retrieve_rerank_pipeline --query "What is the claims deadline?" --source-file policy.pdf --page 2 --limit 3
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.retrieve_rerank_pipeline --query "What is the claims deadline?" --source-file policy.pdf --page 2 --limit 3
 ```
 
 Stdout contains exactly one JSON response. Structured stage logs go to stderr
@@ -54,7 +54,7 @@ Failures exit with code 1 and return `succeeded=false`, `query_id`, and an
 `normalization`, `index`, `dense`, `keyword`, `fusion`, and `reranking`. Argument
 syntax errors use argparse's standard stderr help and exit code 2.
 
-`RetrievalService` lives in `rag.pipeline.retrieval_service` so stage ordering,
+`RetrievalService` lives in `doc_grounded_rag.pipeline.retrieval_service` so stage ordering,
 logging, and errors remain in the orchestration layer. Python callers receive
 a `RetrievalResult` whose `query` and `candidates` can be passed directly to the
 generation interface. This command returns evidence; answer generation belongs
@@ -201,9 +201,9 @@ and output budget must be positive. No models, network access, or additional
 dependencies are needed by fusion.
 
 ```python
-from rag.retrieve import RRFFusion
+from doc_grounded_rag.retrieve import RRFFusion
 
-# settings is the existing rag.config.Settings instance; query is normalized.
+# settings is the existing doc_grounded_rag.config.Settings instance; query is normalized.
 fused = RRFFusion(rrf_k=settings.fusion_rrf_k).fuse(
     query,
     dense_candidates=dense_reader.retrieve(query, limit=settings.dense_top_k),
@@ -235,7 +235,7 @@ existing dense/keyword/fusion scores, lexical diagnostics, channel ranks, and
 complete chunk citation metadata remain intact.
 
 ```python
-from rag.rerank import CrossEncoderReranker
+from doc_grounded_rag.rerank import CrossEncoderReranker
 
 reranker = CrossEncoderReranker(settings)
 results = reranker.rerank(query, fused, limit=settings.final_result_count)
@@ -274,7 +274,7 @@ uv run --locked --extra dev python -m pytest tests/test_reranker.py -q
 Prefetch the ADR's model artifacts once when network access is available:
 
 ```sh
-uv run --locked --extra dev python scripts/benchmark_retrieval_stack.py prefetch
+uv run --locked --extra dev dgrag-ops prefetch
 ```
 
 Then run the marked integration test using cached weights. It enables offline
@@ -413,7 +413,7 @@ the same bytes regardless of set iteration order.
 
 ## Retrieval Configuration
 
-The balanced CPU defaults are centralized in `rag.config.Settings` and can be
+The balanced CPU defaults are centralized in `doc_grounded_rag.config.Settings` and can be
 overridden with environment variables.
 
 | Environment variable | Default | Purpose |

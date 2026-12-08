@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from rag.eval.retrieval_metrics import percentile, ranking_metrics
+from doc_grounded_rag.eval.retrieval_metrics import percentile, ranking_metrics
 
 
 def test_hand_calculated_binary_ranking_and_mrr_beyond_k() -> None:

@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from rag.chunking.ids import ChunkIdCollisionError
-from rag.chunking.splitter import ChunkingPolicy, ChunkSplitter
-from rag.config import Settings
-from rag.contracts.document import Document, ParsedPage
+from doc_grounded_rag.chunking.ids import ChunkIdCollisionError
+from doc_grounded_rag.chunking.splitter import ChunkingPolicy, ChunkSplitter
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts.document import Document, ParsedPage
 
 
 def _make_document(page_texts: tuple[str, ...]) -> Document:

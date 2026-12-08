@@ -5,17 +5,17 @@ from typing import Sequence
 
 import pytest
 
-from rag.contracts.chunk import Chunk
-from rag.contracts.indexing import VectorIndexRow
-from rag.contracts.retrieval import QueryFilters
-from rag.embed import (
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.indexing import VectorIndexRow
+from doc_grounded_rag.contracts.retrieval import QueryFilters
+from doc_grounded_rag.embed import (
     EmbeddingBatcher,
     EmbeddingPreparationPolicy,
     EmbeddingService,
     EmbeddingTextPreparer,
     MockEmbeddingProvider,
 )
-from rag.index import (
+from doc_grounded_rag.index import (
     ContentHasher,
     IndexedChunkState,
     IndexSyncError,
@@ -24,7 +24,7 @@ from rag.index import (
     VectorQueryResult,
     VectorStoreSchema,
 )
-from rag.index.sync import ChunkChangeDetector
+from doc_grounded_rag.index.sync import ChunkChangeDetector
 
 
 def _chunk(

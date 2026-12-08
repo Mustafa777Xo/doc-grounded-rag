@@ -4,7 +4,10 @@ from typing import Any
 
 import pytest
 
-from rag.embed import EmbeddingProviderError, SentenceTransformerEmbeddingProvider
+from doc_grounded_rag.embed import (
+    EmbeddingProviderError,
+    SentenceTransformerEmbeddingProvider,
+)
 
 
 class FakeSentenceTransformer:

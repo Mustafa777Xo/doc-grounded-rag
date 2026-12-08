@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from rag.eval.dataset import (
+from doc_grounded_rag.eval.dataset import (
     DatasetValidationError,
     EvaluationQuery,
     canonical_sha256,
@@ -275,7 +275,7 @@ def test_validation_cli_reports_success_and_failure(tmp_path: Path) -> None:
     args = [
         sys.executable,
         "-m",
-        "rag.eval.dataset",
+        "doc_grounded_rag.eval.dataset",
         "--manifest",
         str(FIXTURE / "manifest.json"),
     ]

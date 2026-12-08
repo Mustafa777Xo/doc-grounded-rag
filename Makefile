@@ -32,23 +32,23 @@ test:
 
 # Runs tests with a modest coverage threshold
 coverage:
-	PYTHONPATH=src pytest --cov=rag --cov-report=term-missing --cov-fail-under=60
+	PYTHONPATH=src pytest --cov=doc_grounded_rag --cov-report=term-missing --cov-fail-under=60
 
 # Runs the Sprint 0 no-op end-to-end pipeline
 run-noop:
-	PYTHONPATH=src python -m rag.pipeline.orchestrator
+	PYTHONPATH=src python -m doc_grounded_rag.pipeline.orchestrator
 
 # Runs the Sprint 1 PDF ingestion pipeline
 ingest:
-	PYTHONPATH=src python -m rag.pipeline.ingest --input "$(INPUT)" --output "$(OUTPUT)" --mode "$(MODE)"
+	PYTHONPATH=src python -m doc_grounded_rag.pipeline.ingest --input "$(INPUT)" --output "$(OUTPUT)" --mode "$(MODE)"
 
 # Runs the Sprint 2 embed+index pipeline
 embed-index:
-	PYTHONPATH=src python -m rag.pipeline.embed_index_pipeline --chunks "$(CHUNKS)" --index "$(INDEX)" --collection "$(COLLECTION)"
+	PYTHONPATH=src python -m doc_grounded_rag.pipeline.embed_index_pipeline --chunks "$(CHUNKS)" --index "$(INDEX)" --collection "$(COLLECTION)"
 
 # Query the existing index; QUERY is passed through the environment for quoting.
 query:
-	PYTHONPATH=src python -m rag.pipeline.retrieve_rerank_pipeline --query "$$QUERY" --index "$(INDEX)" --collection "$(COLLECTION)"
+	PYTHONPATH=src python -m doc_grounded_rag.pipeline.retrieve_rerank_pipeline --query "$$QUERY" --index "$(INDEX)" --collection "$(COLLECTION)"
 
 # The ultimate pre-commit / CI gate: runs all verifications
 check: lint typecheck coverage
