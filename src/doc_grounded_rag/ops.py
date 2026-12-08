@@ -1,4 +1,4 @@
-"""Inspect local readiness and run the pinned benefits release demonstration."""
+"""Prefetch pinned models, inspect readiness and run the release demonstration."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from typing import Any
 from doc_grounded_rag.config import Settings
 from doc_grounded_rag.eval.quality_report import Baseline, compare
 from doc_grounded_rag.eval.retrieval_metrics import percentile
-from doc_grounded_rag.health import readiness
+from doc_grounded_rag.health import prefetch, readiness
 from doc_grounded_rag.logging import current_run_id, run_scope
 
 BASELINE = Path("configs/evaluation/benefits-qwen-dev-quality.baseline.json")
@@ -24,6 +24,9 @@ BASELINE = Path("configs/evaluation/benefits-qwen-dev-quality.baseline.json")
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser(
+        "prefetch", help="Download the pinned embedding and reranker models."
+    )
     health = commands.add_parser("health")
     demo = commands.add_parser("demo")
     for cmd in (health, demo):
@@ -40,6 +43,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
+        if args.command == "prefetch":
+            models = prefetch(Settings(docs_dir=Path(".")))
+            print(
+                json.dumps(
+                    {"run_id": current_run_id(), "status": "ready", "models": models}
+                )
+            )
+            return 0
         overrides: dict[str, Any] = (
             {"generation_port": args.port} if args.port is not None else {}
         )

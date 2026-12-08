@@ -274,7 +274,7 @@ uv run --locked --extra dev python -m pytest tests/test_reranker.py -q
 Prefetch the ADR's model artifacts once when network access is available:
 
 ```sh
-uv run --locked --extra dev python scripts/benchmark_retrieval_stack.py prefetch
+uv run --locked --extra dev dgrag-ops prefetch
 ```
 
 Then run the marked integration test using cached weights. It enables offline

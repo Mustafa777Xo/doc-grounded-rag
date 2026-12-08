@@ -40,6 +40,7 @@ requires-python = ">=3.11,<3.13"
 dependencies = [
 # core ML/RAG dependencies
  "bm25s==0.3.10",
+ "huggingface-hub>=0.34,<1.0",
  "numpy==2.2.6",
  "pydantic-settings>=2.0",
  "pypdf>=5.0",

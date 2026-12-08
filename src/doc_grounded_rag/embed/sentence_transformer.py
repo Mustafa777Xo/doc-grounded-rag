@@ -58,7 +58,7 @@ class SentenceTransformerEmbeddingProvider:
             raise EmbeddingProviderError(
                 "failed to load cached embedding model "
                 f"{model_name!r} at revision {model_version!r}: {exc}. "
-                "Run `python scripts/benchmark_retrieval_stack.py prefetch` "
+                "Run `dgrag-ops prefetch` "
                 "before offline use."
             ) from exc
 

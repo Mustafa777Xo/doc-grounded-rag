@@ -204,6 +204,7 @@ name = "doc-grounded-rag"
 source = { editable = "." }
 dependencies = [
     { name = "bm25s" },
+    { name = "huggingface-hub" },
     { name = "numpy" },
     { name = "pydantic-settings" },
     { name = "pypdf" },
@@ -224,6 +225,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "bm25s", specifier = "==0.3.10" },
+    { name = "huggingface-hub", specifier = ">=0.34,<1.0" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.0.0" },
     { name = "numpy", specifier = "==2.2.6" },
     { name = "psutil", marker = "extra == 'dev'", specifier = ">=7.2.2" },

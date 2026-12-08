@@ -64,7 +64,7 @@ class LocalCrossEncoderScorer:
         except Exception as exc:
             raise RerankerUnavailableError(
                 f"Cannot load cached reranker {model_name!r} at {model_revision!r}. "
-                "Run `uv run python scripts/benchmark_retrieval_stack.py prefetch` "
+                "Run `dgrag-ops prefetch` "
                 "before offline use."
             ) from exc
 

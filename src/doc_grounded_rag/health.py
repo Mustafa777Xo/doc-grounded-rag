@@ -1,18 +1,68 @@
-"""Readiness checks for local retrieval and grounded generation."""
+"""Readiness checks and model prefetch for local retrieval and generation."""
 
 import json
+import os
 from collections.abc import Callable
 from http.client import HTTPConnection
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
 
-from huggingface_hub import try_to_load_from_cache
+from huggingface_hub import snapshot_download, try_to_load_from_cache
 
 from doc_grounded_rag.config import Settings
 from doc_grounded_rag.embed.sentence_transformer import DEFAULT_EMBEDDING_DIMENSION
 from doc_grounded_rag.index import SQLiteVectorStore
 from doc_grounded_rag.logging import current_run_id
+
+# Files the offline loaders read; prefetch downloads nothing else.
+EMBEDDING_FILES = (
+    "1_Pooling/config.json",
+    "config.json",
+    "config_sentence_transformers.json",
+    "model.safetensors",
+    "modules.json",
+    "sentence_bert_config.json",
+    "special_tokens_map.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.txt",
+)
+RERANKER_FILES = (
+    "config.json",
+    "pytorch_model.bin",
+    "special_tokens_map.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.txt",
+)
+
+
+def prefetch(
+    settings: Settings, download: Callable[..., str] = snapshot_download
+) -> list[dict[str, str]]:
+    """Download the configured embedding and reranker revisions into the cache."""
+    return [
+        {
+            "model_id": model,
+            "revision": revision,
+            "path": download(
+                repo_id=model,
+                revision=revision,
+                allow_patterns=list(files),
+                # Avoid racing Hub symlink-capability detection on first Windows use.
+                max_workers=1 if os.name == "nt" else 8,
+            ),
+        }
+        for model, revision, files in (
+            (
+                settings.embedding_model,
+                settings.embedding_model_revision,
+                EMBEDDING_FILES,
+            ),
+            (settings.reranker_model, settings.reranker_model_revision, RERANKER_FILES),
+        )
+    ]
 
 
 def _cache(model: str, revision: str, *, binary_only: bool) -> str:
@@ -31,7 +81,7 @@ def _cache(model: str, revision: str, *, binary_only: bool) -> str:
         and any(cached(w) for w in weights)
     ):
         raise ValueError(
-            f"Missing pinned files for {model}@{revision}. Run model prefetch."
+            f"Missing pinned files for {model}@{revision}. Run `dgrag-ops prefetch`."
         )
     return f"Cached {model}@{revision[:8]}"
 

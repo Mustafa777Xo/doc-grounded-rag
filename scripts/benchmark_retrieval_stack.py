@@ -27,26 +27,6 @@ TRANSITIVE_PACKAGES = ("numpy", "scipy")
 DEFAULT_QUERY = "Who is eligible for policy coverage?"
 WARMUP_ITERATIONS = 3
 MEASURED_ITERATIONS = 20
-EMBEDDING_MODEL_FILE_PATTERNS = (
-    "1_Pooling/config.json",
-    "config.json",
-    "config_sentence_transformers.json",
-    "model.safetensors",
-    "modules.json",
-    "sentence_bert_config.json",
-    "special_tokens_map.json",
-    "tokenizer.json",
-    "tokenizer_config.json",
-    "vocab.txt",
-)
-RERANKER_MODEL_FILE_PATTERNS = (
-    "config.json",
-    "pytorch_model.bin",
-    "special_tokens_map.json",
-    "tokenizer.json",
-    "tokenizer_config.json",
-    "vocab.txt",
-)
 
 
 def _package_version(name: str) -> str:
@@ -348,29 +328,12 @@ def _run_benchmark(chunks_path: Path) -> dict[str, object]:
 
 
 def _prefetch() -> None:
-    from huggingface_hub import snapshot_download
+    from doc_grounded_rag.config import Settings
+    from doc_grounded_rag.health import prefetch
 
     _assert_selected_versions()
-    for model_id, revision, allow_patterns in (
-        (
-            EMBEDDING_MODEL_ID,
-            EMBEDDING_MODEL_REVISION,
-            EMBEDDING_MODEL_FILE_PATTERNS,
-        ),
-        (
-            RERANKER_MODEL_ID,
-            RERANKER_MODEL_REVISION,
-            RERANKER_MODEL_FILE_PATTERNS,
-        ),
-    ):
-        path = snapshot_download(
-            repo_id=model_id,
-            revision=revision,
-            allow_patterns=allow_patterns,
-            # Avoid racing Hub symlink-capability detection on first Windows use.
-            max_workers=1 if os.name == "nt" else 8,
-        )
-        print(json.dumps({"model_id": model_id, "revision": revision, "path": path}))
+    for model in prefetch(Settings(docs_dir=Path("."))):
+        print(json.dumps(model))
 
 
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

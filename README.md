@@ -63,7 +63,7 @@ The package loads its embedding and reranker models from the local Hugging
 Face cache only. Download the pinned revisions once:
 
 ```sh
-python -c "from huggingface_hub import snapshot_download as d; d('sentence-transformers/all-MiniLM-L6-v2', revision='c9745ed1d9f207416be6d2e6f8de32d1f16199bf'); d('cross-encoder/ms-marco-MiniLM-L6-v2', revision='c5ee24cb16019beea0893ab7796b1df96625c6b8')"
+dgrag-ops prefetch
 ```
 
 Then ingest a PDF, index it and retrieve cited passages:
@@ -81,7 +81,7 @@ dgrag-retrieve --query "When must claims be filed?" --index data/index.sqlite --
 | `dgrag-retrieve` | Hybrid (dense + BM25) retrieval with cross-encoder reranking and per-channel rank provenance |
 | `dgrag-answer` | Grounded, claim-checked answers via a local llama.cpp server ([setup](docs/grounded-generation-and-citations.md#run-the-answer-pipeline)) |
 | `dgrag-evaluate`, `dgrag-evaluate-retrieval`, `dgrag-validate-dataset` | Evaluation runs, retrieval comparisons and dataset validation |
-| `dgrag-ops` | `health` readiness check and the `demo` benchmark replay (needs a checkout) |
+| `dgrag-ops` | `prefetch` pinned models, `health` readiness check, and the `demo` benchmark replay (needs a checkout) |
 
 Each command accepts `--help`. In Python, import `doc_grounded_rag`; the
 stage packages (`ingest`, `chunking`, `embed`, `index`, `retrieve`, `rerank`,
@@ -135,7 +135,7 @@ uv run --locked --extra dev python scripts/dev.py lab
 ```
 
 Open http://127.0.0.1:8765. If weights are missing, first run
-`uv run --locked --extra dev python scripts/benchmark_retrieval_stack.py prefetch`.
+`uv run --locked --extra dev dgrag-ops prefetch`.
 Label review also works without an index or model weights. Local runs and
 reviews are stored in ignored `data/lab/`; use the UI export buttons to share.
 See [setup, manual testing, and the recurring sprint checkpoint](docs/lab.md).

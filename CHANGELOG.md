@@ -21,6 +21,13 @@ models, defaults and evaluation results are unchanged from v0.1.0.
 - Console commands: `dgrag-ingest`, `dgrag-index`, `dgrag-retrieve`,
   `dgrag-answer`, `dgrag-evaluate`, `dgrag-evaluate-retrieval`,
   `dgrag-validate-dataset` and `dgrag-ops`.
+- `dgrag-ops prefetch` downloads the configured embedding and reranker
+  revisions, and only the files the offline loaders read. It replaces the
+  development script as the documented way to populate the model cache; the
+  script's `prefetch` now delegates to it. Model-loading and readiness errors
+  point to it, so they no longer name a script missing from installed copies.
+- `huggingface-hub` is declared as a direct dependency (it was imported but
+  only installed transitively).
 - `py.typed`, so type checkers use the package's annotations.
 - README section on installing the wheel and downloading the pinned models.
 

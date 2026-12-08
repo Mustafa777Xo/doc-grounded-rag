@@ -12,7 +12,7 @@ macOS or Linux.
    ```sh
    uv sync --locked --extra dev
    uv run --locked --extra dev python scripts/dev.py setup
-   uv run --locked --extra dev python scripts/benchmark_retrieval_stack.py prefetch
+   uv run --locked --extra dev dgrag-ops prefetch
    uv run --locked --extra dev python scripts/dev.py lab-index
    ```
 
