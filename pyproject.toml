@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "doc-grounded-rag"
-version = "0.2.0"
+dynamic = ["version"]
 description = "Local, citation-grounded question answering over PDF documents with hybrid retrieval, cross-encoder reranking and claim-checked answers."
 readme = "README.md"
 license = "MIT"
@@ -77,12 +77,11 @@ dgrag-evaluate-retrieval = "doc_grounded_rag.pipeline.evaluate_retrieval:main"
 dgrag-validate-dataset = "doc_grounded_rag.eval.dataset:main"
 dgrag-ops = "doc_grounded_rag.ops:main"
 
-# tell hatchling we are using modern '/src' dir layout
+[tool.hatch.version]
+path = "src/doc_grounded_rag/__init__.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/doc_grounded_rag"]
-
-[tool.hatch.build.targets.wheel.sources]
-"src" = ""
 
 # Hatch reads .gitignore but not .git/info/exclude, where per-machine Claude
 # Code settings are excluded. Keep them out of source archives.

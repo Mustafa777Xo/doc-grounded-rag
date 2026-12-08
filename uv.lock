@@ -201,7 +201,6 @@ toml = [
 
 [[package]]
 name = "doc-grounded-rag"
-version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "bm25s" },
