@@ -10,7 +10,7 @@ from typing import Any
 
 from tune_retrieval import write_json
 
-from rag.eval.retrieval_metrics import ranking_metrics
+from doc_grounded_rag.eval.retrieval_metrics import ranking_metrics
 
 
 def replay(report: dict[str, Any]) -> dict[str, Any]:

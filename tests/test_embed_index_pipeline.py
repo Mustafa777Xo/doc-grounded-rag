@@ -7,19 +7,19 @@ from pathlib import Path
 
 import pytest
 
-import rag.pipeline.embed_index_pipeline as embed_index_module
-from rag.config import Settings
-from rag.contracts.chunk import Chunk
-from rag.embed import HashEmbeddingProvider
-from rag.index import SQLiteVectorStore
-from rag.logging import get_logger
-from rag.pipeline.embed_index_pipeline import (
+import doc_grounded_rag.pipeline.embed_index_pipeline as embed_index_module
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.embed import HashEmbeddingProvider
+from doc_grounded_rag.index import SQLiteVectorStore
+from doc_grounded_rag.logging import get_logger
+from doc_grounded_rag.pipeline.embed_index_pipeline import (
     EmbedIndexPipelineError,
     build_embed_index_pipeline,
     load_chunk_records,
     main,
 )
-from rag.storage import ChunkRecord
+from doc_grounded_rag.storage import ChunkRecord
 
 
 def _chunk(
@@ -242,7 +242,7 @@ def test_embed_index_pipeline_emits_structured_stage_logs(tmp_path: Path) -> Non
     _write_chunks(chunk_path, (_chunk("chunk-a"),))
     stream = io.StringIO()
     logger = get_logger(
-        name=f"rag.embed_index.test.{uuid.uuid4().hex}",
+        name=f"doc_grounded_rag.embed_index.test.{uuid.uuid4().hex}",
         stream=stream,
     )
     pipeline = build_embed_index_pipeline(

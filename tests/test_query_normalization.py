@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from rag.contracts.retrieval import QueryFilters
-from rag.errors import RetrievalError
-from rag.retrieve import QueryNormalizer
+from doc_grounded_rag.contracts.retrieval import QueryFilters
+from doc_grounded_rag.errors import RetrievalError
+from doc_grounded_rag.retrieve import QueryNormalizer
 
 
 def test_query_normalizer_preserves_original_and_collapses_unicode_whitespace() -> None:

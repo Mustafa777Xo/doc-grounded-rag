@@ -15,12 +15,12 @@ import psutil
 from compare_host_profiles import BASE, hardware
 from tune_retrieval import write_json
 
-from rag.config import Settings
-from rag.contracts import RetrievalCandidate, RetrievalQuery
-from rag.eval.dataset import load_dataset
-from rag.eval.tuning import TuningMeasurement, held_out_gates
-from rag.pipeline.evaluate_retrieval import run_comparison
-from rag.rerank import CrossEncoderReranker
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts import RetrievalCandidate, RetrievalQuery
+from doc_grounded_rag.eval.dataset import load_dataset
+from doc_grounded_rag.eval.tuning import TuningMeasurement, held_out_gates
+from doc_grounded_rag.pipeline.evaluate_retrieval import run_comparison
+from doc_grounded_rag.rerank import CrossEncoderReranker
 
 
 def summarize(report: dict[str, Any], budget: float) -> dict[str, Any]:

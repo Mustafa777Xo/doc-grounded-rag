@@ -51,14 +51,14 @@ to the appropriate source. The older payload alone lacks document and chunk IDs.
 
 ## Pack evidence from a retrieval result
 
-`rag.generate.pack_context` takes the candidates from `RetrievalService.run()`.
+`doc_grounded_rag.generate.pack_context` takes the candidates from `RetrievalService.run()`.
 Supply the downstream tokenizer's character offsets and the budget available for
 the evidence block. The caller reserves room for the query, instructions, model
 special tokens and output. For a local fast tokenizer, already loaded as
 `tokenizer`, the following packs up to five passages into 256 evidence tokens.
 
 ```python
-from rag.generate import pack_context
+from doc_grounded_rag.generate import pack_context
 
 
 def token_offsets(text):
@@ -100,7 +100,7 @@ map. When allocating a model window, count the complete messages with the
 provider's chat template, including JSON framing and the reserved reply budget.
 
 ```python
-from rag.generate import AnswerStyle, build_grounded_prompt
+from doc_grounded_rag.generate import AnswerStyle, build_grounded_prompt
 
 prompt = build_grounded_prompt(result.query, context, style=AnswerStyle.CONCISE)
 messages = [
@@ -139,7 +139,7 @@ llama-server -m path/to/model.gguf --alias rag-local --host 127.0.0.1 --port 808
 Using the prompt built above, request a reply and inspect its status and claims.
 
 ```python
-from rag.generate import LocalChatProvider, generate_reply
+from doc_grounded_rag.generate import LocalChatProvider, generate_reply
 
 provider = LocalChatProvider(model="rag-local", port=8080, max_tokens=512)
 reply = generate_reply(prompt, provider, timeout_seconds=60, max_attempts=2)
@@ -179,8 +179,8 @@ environment or local `.env` for the lab. The CLI also accepts `--model` and
 `--port`. The retrieval index must match the configured embedding model.
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.answer_pipeline --index data/eval/benefits.sqlite --collection benefits-v1 --query "What is the minimum weekly schedule for employee medical eligibility?"
-uv run --locked --extra dev python -m rag.pipeline.answer_pipeline --index data/eval/benefits.sqlite --collection benefits-v1 --batch questions.txt
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.answer_pipeline --index data/eval/benefits.sqlite --collection benefits-v1 --query "What is the minimum weekly schedule for employee medical eligibility?"
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.answer_pipeline --index data/eval/benefits.sqlite --collection benefits-v1 --batch questions.txt
 ```
 
 Batch input is UTF-8 plain text with one question per line. Blank lines are

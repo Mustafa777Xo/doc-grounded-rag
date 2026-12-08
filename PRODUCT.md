@@ -50,7 +50,7 @@ Headless UI remains the accessible component foundation.
 
 ## Evidence on Hand
 
-Existing implementation in `lab/` and `src/rag/lab/`; benchmark fixtures under
+Existing implementation in `lab/` and `src/doc_grounded_rag/lab/`; benchmark fixtures under
 `tests/fixtures/evaluation/benefits_v1/`; quality findings and review protocol in
 `docs/sprint3-validation.md` and `docs/lab.md`.
 

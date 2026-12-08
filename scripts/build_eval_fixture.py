@@ -6,10 +6,14 @@ import argparse
 import json
 from pathlib import Path
 
-from rag.chunking import ChunkingPolicy, ChunkSplitter
-from rag.contracts import Document, ParsedPage
-from rag.eval.dataset import EvaluationQuery, canonical_sha256, load_dataset
-from rag.storage import ChunkRecord
+from doc_grounded_rag.chunking import ChunkingPolicy, ChunkSplitter
+from doc_grounded_rag.contracts import Document, ParsedPage
+from doc_grounded_rag.eval.dataset import (
+    EvaluationQuery,
+    canonical_sha256,
+    load_dataset,
+)
+from doc_grounded_rag.storage import ChunkRecord
 
 FIXTURE = Path(__file__).resolve().parents[1] / "tests/fixtures/evaluation/benefits_v1"
 

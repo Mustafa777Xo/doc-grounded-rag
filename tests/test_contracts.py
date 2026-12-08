@@ -6,10 +6,10 @@ import math
 
 import pytest
 
-from rag.contracts.answer import AnswerWithCitations, Citation, Claim
-from rag.contracts.chunk import Chunk
-from rag.contracts.document import Document, ParsedPage
-from rag.contracts.indexing import (
+from doc_grounded_rag.contracts.answer import AnswerWithCitations, Citation, Claim
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.document import Document, ParsedPage
+from doc_grounded_rag.contracts.indexing import (
     CHUNK_SCHEMA_VERSION,
     EMBEDDING_SCHEMA_VERSION,
     VECTOR_INDEX_SCHEMA_VERSION,
@@ -17,7 +17,7 @@ from rag.contracts.indexing import (
     VectorIndexMetadata,
     VectorIndexRow,
 )
-from rag.contracts.retrieval import (
+from doc_grounded_rag.contracts.retrieval import (
     RETRIEVAL_CANDIDATE_SCHEMA_VERSION,
     RETRIEVAL_QUERY_SCHEMA_VERSION,
     KeywordDiagnostics,

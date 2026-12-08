@@ -46,8 +46,48 @@ passages, review evaluation runs and diagnose unavailable dependencies.
 
 ## Status
 
-Closed at **v0.1.0** (2026-12-07). See the [changelog](CHANGELOG.md) for what
-the release includes, its evidence, and what it does not show.
+Closed at **v0.1.0** (2026-12-07); **v0.2.0** packages it as a reusable Python
+library. See the [changelog](CHANGELOG.md) for what each release includes, its
+evidence, and what it does not show. MIT licensed.
+
+## Install as a package
+
+Download the wheel from the [latest release](https://github.com/Mustafa777Xo/doc-grounded-rag/releases/latest)
+and install it with Python 3.11 or 3.12:
+
+```sh
+pip install doc_grounded_rag-0.2.0-py3-none-any.whl
+```
+
+The package loads its embedding and reranker models from the local Hugging
+Face cache only. Download the pinned revisions once:
+
+```sh
+python -c "from huggingface_hub import snapshot_download as d; d('sentence-transformers/all-MiniLM-L6-v2', revision='c9745ed1d9f207416be6d2e6f8de32d1f16199bf'); d('cross-encoder/ms-marco-MiniLM-L6-v2', revision='c5ee24cb16019beea0893ab7796b1df96625c6b8')"
+```
+
+Then ingest a PDF, index it and retrieve cited passages:
+
+```sh
+dgrag-ingest --input policy.pdf --output data/chunks.jsonl
+dgrag-index --chunks data/chunks.jsonl --index data/index.sqlite --collection policy
+dgrag-retrieve --query "When must claims be filed?" --index data/index.sqlite --collection policy
+```
+
+| Command | Purpose |
+| --- | --- |
+| `dgrag-ingest` | Parse PDFs and write traceable chunks (JSONL) |
+| `dgrag-index` | Embed chunks into a local SQLite index; unchanged chunks are not rewritten |
+| `dgrag-retrieve` | Hybrid (dense + BM25) retrieval with cross-encoder reranking and per-channel rank provenance |
+| `dgrag-answer` | Grounded, claim-checked answers via a local llama.cpp server ([setup](docs/grounded-generation-and-citations.md#run-the-answer-pipeline)) |
+| `dgrag-evaluate`, `dgrag-evaluate-retrieval`, `dgrag-validate-dataset` | Evaluation runs, retrieval comparisons and dataset validation |
+| `dgrag-ops` | `health` readiness check and the `demo` benchmark replay (needs a checkout) |
+
+Each command accepts `--help`. In Python, import `doc_grounded_rag`; the
+stage packages (`ingest`, `chunking`, `embed`, `index`, `retrieve`, `rerank`,
+`generate`, `eval`) and `doc_grounded_rag.pipeline` are documented under
+[docs/](docs/). The package is typed (`py.typed`). The lab UI, benchmark
+fixtures and development scripts need a repository checkout (below).
 
 ## Quick Start
 
@@ -70,7 +110,7 @@ In a second terminal, from the repository root:
 
 ```sh
 uv run --locked --extra dev python scripts/dev.py lab-index
-uv run --locked --extra dev python -m rag.pipeline.answer_pipeline --index data/eval/benefits.sqlite --collection benefits-v1 --query "What is the minimum weekly schedule for employee medical eligibility?"
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.answer_pipeline --index data/eval/benefits.sqlite --collection benefits-v1 --query "What is the minimum weekly schedule for employee medical eligibility?"
 ```
 
 Replace `--query "..."` with `--batch questions.txt` for a UTF-8 file containing
@@ -216,7 +256,7 @@ The no-op pipeline does not require real PDFs or a populated `.env` file.
 Query an existing index with cached semantic model weights:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.retrieve_rerank_pipeline --query "Who is eligible for benefits?" --index data/index/vector_store.sqlite --collection default
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.retrieve_rerank_pipeline --query "Who is eligible for benefits?" --index data/index/vector_store.sqlite --collection default
 ```
 
 The command returns one JSON evidence response on stdout and stage logs on
@@ -305,8 +345,8 @@ Remove local tool caches.
 
 ## Coding Standards
 
-- Use the `src/` package layout and import the package as `rag`.
-- Keep shared data contracts in `src/rag/contracts`.
+- Use the `src/` package layout and import the package as `doc_grounded_rag`.
+- Keep shared data contracts in `src/doc_grounded_rag/contracts`.
 - Preserve citation metadata through pipeline handoffs.
 - Keep stages independent: ingest, index, retrieve, rerank, generate, eval, and
   pipeline should communicate through typed contracts.
@@ -338,8 +378,8 @@ The unified benchmark runs four retrieval methods and scores grounded answers.
 With the local benefits index and generation server ready, run:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file data/s4-runtime/qwen.gguf --runtime-version b12857-2f94007cc
-uv run --locked --extra dev python -m rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev-quality.baseline.json --candidate eval/runs/RUN_ID/baseline.json
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file data/s4-runtime/qwen.gguf --runtime-version b12857-2f94007cc
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev-quality.baseline.json --candidate eval/runs/RUN_ID/baseline.json
 ```
 
 Use the printed run ID in the second command. Open `report.md` in that run
@@ -352,14 +392,14 @@ are recorded in the [review worksheet](docs/benchmarks/s3-label-review.csv).
 Validate the schema, chunk references, and fingerprints without models:
 
 ```sh
-uv run --locked --extra dev python -m rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
+uv run --locked --extra dev python -m doc_grounded_rag.eval.dataset --manifest tests/fixtures/evaluation/benefits_v1/manifest.json
 ```
 
 Compare dense, keyword, hybrid, and hybrid-plus-rerank retrieval against a matching
 index with cached model weights:
 
 ```sh
-uv run --locked --extra dev python -m rag.pipeline.evaluate_retrieval --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --index data/eval/benefits.sqlite --collection benefits-v1 --output data/eval/benefits-dev-v1.json
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluate_retrieval --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --index data/eval/benefits.sqlite --collection benefits-v1 --output data/eval/benefits-dev-v1.json
 ```
 
 The report includes Precision@k, Recall@k, MRR, nDCG@k, latency percentiles, raw

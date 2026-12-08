@@ -4,12 +4,12 @@ import re
 
 import pytest
 
-from rag.chunking.ids import (
+from doc_grounded_rag.chunking.ids import (
     ChunkIdCollisionError,
     ChunkIdGenerator,
     ensure_unique_chunk_ids,
 )
-from rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.chunk import Chunk
 
 
 def _make_chunk(*, chunk_id: str, chunk_index: int = 0) -> Chunk:

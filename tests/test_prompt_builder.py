@@ -3,8 +3,13 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from rag.contracts import Citation, PackedContext, PackedSegment, RetrievalQuery
-from rag.generate import AnswerStyle, build_grounded_prompt
+from doc_grounded_rag.contracts import (
+    Citation,
+    PackedContext,
+    PackedSegment,
+    RetrievalQuery,
+)
+from doc_grounded_rag.generate import AnswerStyle, build_grounded_prompt
 
 QUESTION = RetrievalQuery("q1", "When is the “report” due?", "when is the report due")
 ABSTAIN = '{"status":"insufficient_evidence","claims":[]}'

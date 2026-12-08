@@ -5,10 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from rag.config import Settings
-from rag.contracts import Chunk, RetrievalCandidate, RetrieverSource, ScoreProvenance
-from rag.rerank import CrossEncoderReranker
-from rag.retrieve import QueryNormalizer, RRFFusion
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts import (
+    Chunk,
+    RetrievalCandidate,
+    RetrieverSource,
+    ScoreProvenance,
+)
+from doc_grounded_rag.rerank import CrossEncoderReranker
+from doc_grounded_rag.retrieve import QueryNormalizer, RRFFusion
 
 pytestmark = pytest.mark.integration
 

@@ -6,20 +6,20 @@ from collections.abc import Sequence
 from pathlib import Path
 from unittest.mock import Mock
 
-from rag.config import Settings
-from rag.contracts import QueryFilters
-from rag.embed import HashEmbeddingProvider
-from rag.generate import NoOpGenerator, build_grounded_prompt, pack_context
-from rag.pipeline.answer_service import answer_retrieval
-from rag.pipeline.embed_index_pipeline import (
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts import QueryFilters
+from doc_grounded_rag.embed import HashEmbeddingProvider
+from doc_grounded_rag.generate import NoOpGenerator, build_grounded_prompt, pack_context
+from doc_grounded_rag.pipeline.answer_service import answer_retrieval
+from doc_grounded_rag.pipeline.embed_index_pipeline import (
     build_embed_index_pipeline,
     load_chunk_records,
 )
-from rag.pipeline.ingest import IngestionPipeline
-from rag.pipeline.retrieval_service import RetrievalService
-from rag.rerank import CrossEncoderReranker
-from rag.rerank.cross_encoder import PairScore
-from rag.storage import JsonlChunkWriter
+from doc_grounded_rag.pipeline.ingest import IngestionPipeline
+from doc_grounded_rag.pipeline.retrieval_service import RetrievalService
+from doc_grounded_rag.rerank import CrossEncoderReranker
+from doc_grounded_rag.rerank.cross_encoder import PairScore
+from doc_grounded_rag.storage import JsonlChunkWriter
 
 
 class ClaimsScorer:

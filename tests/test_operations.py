@@ -3,9 +3,9 @@ from threading import Event
 
 import pytest
 
-from rag import health
-from rag.config import Settings
-from rag.deadlines import bounded
+from doc_grounded_rag import health
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.deadlines import bounded
 
 
 def test_demo_profile_cannot_silently_fall_back(tmp_path: Path) -> None:

@@ -2,20 +2,20 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag.contracts.chunk import Chunk
-from rag.contracts.retrieval import (
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.retrieval import (
     KeywordDiagnostics,
     RetrievalCandidate,
     RetrievalQuery,
     RetrieverSource,
     ScoreProvenance,
 )
-from rag.eval.interfaces import Evaluator, NoOpEvaluator
-from rag.generate.interfaces import Generator, NoOpGenerator
-from rag.index.interfaces import Indexer, NoOpIndexer
-from rag.ingest.interfaces import Ingestor, NoOpIngestor
-from rag.rerank.interfaces import NoOpReranker, Reranker
-from rag.retrieve.interfaces import NoOpRetriever, Retriever
+from doc_grounded_rag.eval.interfaces import Evaluator, NoOpEvaluator
+from doc_grounded_rag.generate.interfaces import Generator, NoOpGenerator
+from doc_grounded_rag.index.interfaces import Indexer, NoOpIndexer
+from doc_grounded_rag.ingest.interfaces import Ingestor, NoOpIngestor
+from doc_grounded_rag.rerank.interfaces import NoOpReranker, Reranker
+from doc_grounded_rag.retrieve.interfaces import NoOpRetriever, Retriever
 
 
 def _accept_ingestor(_: Ingestor) -> None:

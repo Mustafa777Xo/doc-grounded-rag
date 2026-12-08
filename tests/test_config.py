@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from rag.config import Settings, load_config
+from doc_grounded_rag.config import Settings, load_config
 
 
 def test_config_loads_with_required_field() -> None:

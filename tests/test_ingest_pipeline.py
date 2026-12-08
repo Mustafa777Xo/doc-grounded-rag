@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from rag.logging import get_logger
-from rag.pipeline.ingest import (
+from doc_grounded_rag.logging import get_logger
+from doc_grounded_rag.pipeline.ingest import (
     IngestionPipeline,
     IngestionPipelineError,
     discover_pdf_inputs,
     main,
 )
-from rag.storage import JsonlChunkWriter
+from doc_grounded_rag.storage import JsonlChunkWriter
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures" / "pdfs"
 
@@ -110,7 +110,9 @@ def test_ingestion_pipeline_overwrite_is_byte_stable_across_repeated_runs(
 
 def test_ingestion_pipeline_emits_structured_stage_logs(tmp_path: Path) -> None:
     stream = io.StringIO()
-    logger = get_logger(name=f"rag.ingest.test.{uuid.uuid4().hex}", stream=stream)
+    logger = get_logger(
+        name=f"doc_grounded_rag.ingest.test.{uuid.uuid4().hex}", stream=stream
+    )
     pipeline = IngestionPipeline(
         writer=JsonlChunkWriter(tmp_path / "chunks.jsonl"),
         logger=logger,

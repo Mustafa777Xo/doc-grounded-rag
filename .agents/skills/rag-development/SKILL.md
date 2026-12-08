@@ -15,7 +15,7 @@ as plans; confirm implementation status in code and tests.
 - The current v1 scope is local models, text-based PDFs, one domain, and CLI
   workflows, plus the owner-authorized local Headless UI development playground.
   Respect explicit user changes to this scope.
-- Keep contracts in `src/rag/contracts`. Use the existing provider protocols and
+- Keep contracts in `src/doc_grounded_rag/contracts`. Use the existing provider protocols and
   dependency injection; let `pipeline` own orchestration and stage logging.
 - Preserve `doc_id`, `source_file`, page, `chunk_id`, `chunk_index`, and character
   offsets across stage boundaries. Changing a contract requires updating callers

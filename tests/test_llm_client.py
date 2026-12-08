@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from rag.generate import (
+from doc_grounded_rag.generate import (
     GenerationTimeout,
     GroundedPrompt,
     InvalidModelReply,
@@ -16,7 +16,7 @@ from rag.generate import (
     ProviderError,
     generate_reply,
 )
-from rag.generate.local_tokenizer import token_offsets
+from doc_grounded_rag.generate.local_tokenizer import token_offsets
 
 PROMPT = GroundedPrompt("rules", "quoted evidence", frozenset({"c1"}))
 ANSWER = '{"status":"grounded_answer","claims":[{"text":"July","citation_ids":["c1"]}]}'

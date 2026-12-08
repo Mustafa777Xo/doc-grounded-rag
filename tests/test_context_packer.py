@@ -4,8 +4,13 @@ from dataclasses import replace
 
 import pytest
 
-from rag.contracts import Chunk, RetrievalCandidate, RetrieverSource, ScoreProvenance
-from rag.generate import pack_context
+from doc_grounded_rag.contracts import (
+    Chunk,
+    RetrievalCandidate,
+    RetrieverSource,
+    ScoreProvenance,
+)
+from doc_grounded_rag.generate import pack_context
 
 
 def passage(

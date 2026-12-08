@@ -7,8 +7,8 @@ from typing import cast
 
 import pytest
 
-from rag.contracts.chunk import Chunk
-from rag.contracts.indexing import (
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.indexing import (
     CHUNK_SCHEMA_VERSION,
     EMBEDDING_SCHEMA_VERSION,
     VECTOR_INDEX_SCHEMA_VERSION,
@@ -16,10 +16,14 @@ from rag.contracts.indexing import (
     VectorIndexMetadata,
     VectorIndexRow,
 )
-from rag.contracts.retrieval import QueryFilters, RetrievalQuery, RetrieverSource
-from rag.embed import EmbeddingService, HashEmbeddingProvider
-from rag.errors import RetrievalError
-from rag.index import (
+from doc_grounded_rag.contracts.retrieval import (
+    QueryFilters,
+    RetrievalQuery,
+    RetrieverSource,
+)
+from doc_grounded_rag.embed import EmbeddingService, HashEmbeddingProvider
+from doc_grounded_rag.errors import RetrievalError
+from doc_grounded_rag.index import (
     SemanticIndexReader,
     SQLiteVectorStore,
     VectorQueryResult,
@@ -27,8 +31,8 @@ from rag.index import (
     VectorStoreError,
     VectorStoreSchema,
 )
-from rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
-from rag.storage import ChunkRecord
+from doc_grounded_rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
+from doc_grounded_rag.storage import ChunkRecord
 
 
 def _chunk(

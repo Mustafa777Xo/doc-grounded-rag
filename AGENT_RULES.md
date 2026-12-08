@@ -97,17 +97,17 @@ doc-grounded-rag/
 The Python package is configured as:
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/rag"]
+packages = ["src/doc_grounded_rag"]
 [tool.hatch.build.targets.wheel.sources]
 "src" = ""
 
 This means the import package should be:
 
-import rag
+import doc_grounded_rag
 
 not:
 
-import src.rag
+import src.doc_grounded_rag
 
 Tooling Rules
 
@@ -171,7 +171,7 @@ Build the system in small layers.
 
 Recommended module boundaries:
 
-src/rag/
+src/doc_grounded_rag/
 ├── ingestion/
 ├── parsing/
 ├── chunking/
@@ -416,7 +416,7 @@ When providing code snippets, always show the target file path first.
 
 Example:
 
-# file: src/rag/chunking/models.py
+# file: src/doc_grounded_rag/chunking/models.py
 # place this near the top of the file
 from dataclasses import dataclass
 @dataclass(frozen=True)

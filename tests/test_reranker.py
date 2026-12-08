@@ -12,8 +12,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from rag.config import Settings
-from rag.contracts import (
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.contracts import (
     Chunk,
     FusionDiagnostics,
     KeywordDiagnostics,
@@ -23,15 +23,15 @@ from rag.contracts import (
     RetrieverSource,
     ScoreProvenance,
 )
-from rag.errors import RerankingError
-from rag.logging import JsonFormatter
-from rag.rerank import CrossEncoderReranker, Reranker
-from rag.rerank.cross_encoder import (
+from doc_grounded_rag.errors import RerankingError
+from doc_grounded_rag.logging import JsonFormatter
+from doc_grounded_rag.rerank import CrossEncoderReranker, Reranker
+from doc_grounded_rag.rerank.cross_encoder import (
     LocalCrossEncoderScorer,
     PairScore,
     RerankerUnavailableError,
 )
-from rag.retrieve import QueryNormalizer, RRFFusion
+from doc_grounded_rag.retrieve import QueryNormalizer, RRFFusion
 
 
 def _settings(**kwargs: Any) -> Settings:

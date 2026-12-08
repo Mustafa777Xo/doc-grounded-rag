@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from rag.contracts import (
+from doc_grounded_rag.contracts import (
     Chunk,
     FusionDiagnostics,
     KeywordDiagnostics,
@@ -16,13 +16,13 @@ from rag.contracts import (
     RetrieverSource,
     ScoreProvenance,
 )
-from rag.embed import EmbeddingService, HashEmbeddingProvider
-from rag.errors import RetrievalError
-from rag.index import SemanticIndexReader, SQLiteVectorStore
-from rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
-from rag.rerank.interfaces import NoOpReranker
-from rag.retrieve import BM25KeywordRetriever, QueryNormalizer, RRFFusion
-from rag.storage import ChunkRecord
+from doc_grounded_rag.embed import EmbeddingService, HashEmbeddingProvider
+from doc_grounded_rag.errors import RetrievalError
+from doc_grounded_rag.index import SemanticIndexReader, SQLiteVectorStore
+from doc_grounded_rag.pipeline.embed_index_pipeline import build_embed_index_pipeline
+from doc_grounded_rag.rerank.interfaces import NoOpReranker
+from doc_grounded_rag.retrieve import BM25KeywordRetriever, QueryNormalizer, RRFFusion
+from doc_grounded_rag.storage import ChunkRecord
 
 
 def _query() -> RetrievalQuery:

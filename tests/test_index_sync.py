@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag.contracts.chunk import Chunk
-from rag.contracts.indexing import (
+from doc_grounded_rag.contracts.chunk import Chunk
+from doc_grounded_rag.contracts.indexing import (
     CHUNK_SCHEMA_VERSION,
     EMBEDDING_SCHEMA_VERSION,
     VECTOR_INDEX_SCHEMA_VERSION,
@@ -11,7 +11,7 @@ from rag.contracts.indexing import (
     VectorIndexMetadata,
     VectorIndexRow,
 )
-from rag.index import (
+from doc_grounded_rag.index import (
     ChunkChangeDetectionError,
     ChunkChangeDetector,
     ContentHasher,

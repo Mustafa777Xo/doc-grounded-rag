@@ -139,7 +139,7 @@ reranking, model/truncation/timing diagnostics, and explicit unavailable-model
 fallback (`retrieval_candidate.v4`). See the live
 issue mapping in docs/sprints/SPRINT_3_EXECUTION_BOARD.md; its original ticket
 numbers differ from GitHub. Issue #40 adds the retrieval service and CLI
-(`python -m rag.pipeline.retrieve_rerank_pipeline --query "..."`), reading a
+(`python -m doc_grounded_rag.pipeline.retrieve_rerank_pipeline --query "..."`), reading a
 single read-only SQLite snapshot for both channels. Its `retrieval_result.v1`
 envelope contains the typed query and evidence candidates for Sprint 4. The
 portable smoke now exercises this CLI with explicit test doubles. Issue #41 adds
@@ -148,7 +148,7 @@ synthetic employee-benefits pages, and a reproducible fixture builder. Labels
 are assistant-authored independently of retrieval and were accepted in source review;
 the fixed split contains 16 development and 12 test queries. See
 docs/retrieval-evaluation.md. Issue #42 adds the comparison CLI
-(`python -m rag.pipeline.evaluate_retrieval`), Precision@k, Recall@k, MRR,
+(`python -m doc_grounded_rag.pipeline.evaluate_retrieval`), Precision@k, Recall@k, MRR,
 nDCG@k, latency percentiles, paired dense-baseline deltas, and versioned reports.
 It defaults to the development split, shares one immutable index snapshot across
 four modes, and forces strict reranking. Failed queries stay in reports;
@@ -213,6 +213,11 @@ the [close-out record](docs/benchmarks/post-s6-lab/README.md) and issues #53–5
 
 The owner closed the project at v0.1.0 on 2026-12-07; see
 [CHANGELOG.md](CHANGELOG.md) and the [release check](docs/benchmarks/v0.1.0-release/README.md).
+v0.2.0 (MIT) renamed the import package from `rag` to `doc_grounded_rag`
+and added package metadata and `dgrag-*` console commands. Historical
+records under docs/benchmarks/ and docs/sprints/ keep the old `rag` names
+for what ran at the time. Releases ship the wheel as a GitHub release asset;
+the owner chose not to publish to PyPI.
 Sprint 7 (generalization on a new public-domain document) is deferred and
 nothing on its board ran. If it resumes, start from the draft
 [protocol](docs/benchmarks/s7-generalization/protocol.md), get the owner's
@@ -239,7 +244,7 @@ real-model modes passed. These checks do not constitute human assessment.
 - `uv run --locked --extra dev python scripts/dev.py lab-build` runs npm ci and
   the typed production build. `lab-index` indexes the benefits fixture with
   cached real models. `lab` serves the built UI/API at http://127.0.0.1:8765.
-- `src/rag/lab` adapts existing retrieval and metric services. Keep model and
+- `src/doc_grounded_rag/lab` adapts existing retrieval and metric services. Keep model and
   ranking logic in their original stages. The HTTP server binds to loopback;
   this is a development tool, not a public application server.
 - Local runs, label-review events, and manual assessments are stored under

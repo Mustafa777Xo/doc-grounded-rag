@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from rag.eval.tuning import (
+from doc_grounded_rag.eval.tuning import (
     TuningMeasurement,
     held_out_gates,
     quality_gates,

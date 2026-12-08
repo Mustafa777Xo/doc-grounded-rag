@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from rag.config import Settings
-from rag.embed import (
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.embed import (
     EmbeddingBatcher,
     EmbeddingPreparationPolicy,
     EmbeddingService,

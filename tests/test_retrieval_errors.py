@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag.errors import RerankingError, RetrievalError, RetrievalStage
-from rag.logging import RagError
+from doc_grounded_rag.errors import RerankingError, RetrievalError, RetrievalStage
+from doc_grounded_rag.logging import RagError
 
 
 @pytest.mark.parametrize(

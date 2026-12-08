@@ -13,11 +13,11 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-from rag.config import Settings
-from rag.embed import sentence_transformer
-from rag.eval.dataset import load_dataset
-from rag.pipeline.evaluate_retrieval import run_comparison
-from rag.rerank import cross_encoder
+from doc_grounded_rag.config import Settings
+from doc_grounded_rag.embed import sentence_transformer
+from doc_grounded_rag.eval.dataset import load_dataset
+from doc_grounded_rag.pipeline.evaluate_retrieval import run_comparison
+from doc_grounded_rag.rerank import cross_encoder
 
 
 class StageTrace(logging.Handler):
