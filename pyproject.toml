@@ -35,6 +35,11 @@ packages = ["src/rag"]
 [tool.hatch.build.targets.wheel.sources]
 "src" = ""
 
+# Hatch reads .gitignore but not .git/info/exclude, where per-machine Claude
+# Code settings are excluded. Keep them out of source archives.
+[tool.hatch.build.targets.sdist]
+exclude = [".claude"]
+
 # tooling configs
 
 [tool.ruff]

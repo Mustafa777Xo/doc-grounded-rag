@@ -4,7 +4,9 @@
    during development. Perfect ordinary coverage there gives limited evidence
    about new policies. Freeze independent questions on a new document before
    another generation change. Track source relevance, clarification and
-   unanswerable cases separately.
+   unanswerable cases separately. This was planned as Sprint 7 and deferred
+   when the project closed at v0.1.0; a draft
+   [protocol](benchmarks/s7-generalization/protocol.md) awaits owner approval.
 2. **Inspect coverage on complex rules.** Exact-sentence checks can withhold a
    valid paraphrase. A correct quote can still omit exceptions or answer a
    neighboring question. Review failures by source span and claim before

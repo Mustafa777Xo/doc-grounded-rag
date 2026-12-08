@@ -6,6 +6,14 @@ answer, clarification and abstention quality separately.
 
 Duration: 3-4 days
 
+Status: deferred. On 2026-12-07 the owner closed the project at
+[v0.1.0](../../CHANGELOG.md) before any Sprint 7 work ran. Only a draft of
+S7-01 exists ([protocol](../benchmarks/s7-generalization/protocol.md), not
+approved). An S7-09 header-stripping experiment regressed retrieval on the
+owner's uploaded policy PDF and was not merged; its measurements are in the
+local branch `experiment/s7-09-strip-upload-headers` (`22160da`). No question
+on a new document has been drafted, so none has been exposed.
+
 Suggested GitHub labels: `sprint-7`, `evaluation`, `generalization`, `lab`
 
 ## Delivery and verification
