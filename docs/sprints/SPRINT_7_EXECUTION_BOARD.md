@@ -6,14 +6,21 @@ answer, clarification and abstention quality separately.
 
 Duration: 3-4 days
 
-Status: deferred. On 2026-12-07 the owner closed the project at
-[v0.1.0](../../CHANGELOG.md) before any Sprint 7 work ran. Only a draft of
-S7-01 exists ([protocol](../benchmarks/s7-generalization/protocol.md), not
-approved). An S7-09 header-stripping experiment regressed retrieval on the
-owner's uploaded policy PDF and was not merged; its measurements are recorded
-in the closing comment on #53. All Sprint 7 issues (#53, #59, #61–#70) were
-closed as not planned on 2026-12-08. No question on a new document has been
-drafted, so none has been exposed.
+Status: resumed on 2026-12-26 at the owner's request. History:
+
+- 2026-12-05: S7-01 to S7-04 and S7-06 were done on the macOS host and
+  committed locally, but never pushed.
+- 2026-12-07 and 2026-12-08: on the Windows host the owner closed the project
+  at [v0.1.0](../../CHANGELOG.md), recorded Sprint 7 as deferred with no work
+  run, and closed its issues (#53, #59, #61–#70) as not planned. v0.2.0 then
+  renamed the package to `doc_grounded_rag`.
+- 2026-12-26: the macOS work was rebased onto v0.2.0. The 65-chunk corpus
+  rebuilds identically under the renamed package. The questions are drafted
+  and await owner review; no retrieval or generation has run on them.
+
+The working protocol is [generalization-evaluation.md](../generalization-evaluation.md).
+The longer [Windows draft](../benchmarks/s7-generalization/protocol.md) was
+never approved and is kept for reference.
 
 Suggested GitHub labels: `sprint-7`, `evaluation`, `generalization`, `lab`
 
@@ -24,9 +31,9 @@ Suggested GitHub labels: `sprint-7`, `evaluation`, `generalization`, `lab`
 | S7-01 | #61 | Predeclared protocol, metrics and reporting rules | [Protocol](../generalization-evaluation.md) committed before any question; `exception` category and per-category report table |
 | S7-02–03 | #62, #63 | Public-domain source document and versioned corpus | DOI PB 25-01 [fixture and provenance](../../tests/fixtures/evaluation/doi_telework_v1/README.md); 65 chunks rebuilt byte-identically by `scripts/build_generalization_fixture.py`; manifest and pin follow with the frozen questions |
 | S7-04–05 | #64, #65 | Source-only questions, owner review and frozen pin | 30 held-out + 3 dev questions drafted without any system run; [review worksheet](../benchmarks/s7-doi-telework/README.md) awaiting owner decisions |
-| S7-06 | #66 | Pinned answer model on the macOS arm64 host | llama.cpp `b12857-2f94007cc`, GGUF SHA-256 `6a1a2eb6…9407e`, CPU only on Apple M2 8 GiB; `health` all ready; benefits dev replay `c3ba8e0e65d7453f8a9955646d28c416` passed `compare` against the Sprint 5 baseline with no regressions |
+| S7-06 | #66 | Pinned answer model on the macOS arm64 host | llama.cpp `b12857-2f94007cc`, GGUF SHA-256 `6a1a2eb6…9407e`, CPU only on Apple M2 8 GiB; `health` all ready; benefits dev replay `c3ba8e0e65d7453f8a9955646d28c416` passed `compare` against the Sprint 5 baseline with no regressions (before the rename; replay again on the run commit before S7-07) |
 | S7-07–08 | #67, #68 | Single frozen evaluation run and error analysis | Pending |
-| S7-09 | #53 | Repeated header and footer lines stripped from uploads | Pending |
+| S7-09 | #53 | Repeated header and footer lines stripped from uploads | Not merged: the experiment removed headers from 42 passages but regressed retrieval on the owner's 50-page policy PDF; measurements in the closing comment on #53 |
 | S7-10 | #69, #59 | Lab checkpoint, answers on uploads, manual assessment | Pending |
 | S7-11 | #70 | Results, roadmap update and sign-off | Pending |
 

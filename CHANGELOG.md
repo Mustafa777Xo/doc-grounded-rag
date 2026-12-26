@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Sprint 7 resumed on 2026-12-26. Retrieval and generation are unchanged.
+
+- Evaluation questions accept an `exception` category, and quality reports
+  include a per-category table (`by_category`).
+- `doc_grounded_rag.eval.fixture` resolves page-and-quote labels to chunks and
+  writes validated datasets; both fixture builders use it.
+- A public-domain corpus (DOI Personnel Bulletin 25-01, 65 chunks) with its
+  builder, and 33 drafted questions awaiting owner review. Nothing has been
+  run on them.
+
 ## v0.2.0 — 2026-12-08
 
 Packages the project as a reusable Python library. Pipeline behavior,
