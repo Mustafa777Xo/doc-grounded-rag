@@ -222,7 +222,9 @@ Sprint 7 (generalization on a new public-domain document) was recorded as
 deferred on 2026-12-07 and resumed on 2026-12-26. The protocol, the DOI
 telework corpus and 33 questions from the macOS host are on `dev`. The owner
 accepted all 33 on 2026-12-26 and they are frozen by
-`configs/evaluation/doi-telework-v1.pin.json`; the single run is next. Follow the
+`configs/evaluation/doi-telework-v1.pin.json`. The single run is recorded in
+[results](docs/benchmarks/s7-doi-telework/results.md); the questions are now
+exposed and must not be used for tuning or as fresh held-out data. Follow the
 [working protocol](docs/generalization-evaluation.md) and the measurement
 rules in [the Sprint 7 board](docs/sprints/SPRINT_7_EXECUTION_BOARD.md);
 never run, tune against or rerun the question set outside that protocol. The

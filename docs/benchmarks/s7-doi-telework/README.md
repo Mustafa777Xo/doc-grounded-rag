@@ -4,7 +4,8 @@ Status: **accepted and frozen on 2026-12-26**. The owner accepted all 33
 questions without changes in one decision. They are frozen by the dataset pin
 [doi-telework-v1.pin.json](../../../configs/evaluation/doi-telework-v1.pin.json)
 (manifest SHA-256 `14e371472a2dc67cb65aaa94f1e668b730ed7fa222c80b7a2e2f5554b701464d`).
-No retrieval or generation had been run on them at the freeze. Under the
+No retrieval or generation had been run on them at the freeze. The single run
+is recorded in [results.md](results.md). Under the
 [generalization protocol](../../generalization-evaluation.md) a later edit
 needs a new dataset version.
 
