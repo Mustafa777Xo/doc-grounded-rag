@@ -11,6 +11,8 @@ Sprint 7 resumed on 2026-12-26. Retrieval and generation are unchanged.
 - A public-domain corpus (DOI Personnel Bulletin 25-01, 65 chunks) with its
   builder, and 33 owner-accepted questions frozen by
   `configs/evaluation/doi-telework-v1.pin.json` before any run.
+- The lab's **Evaluations** tab shows a run's results by question category
+  and opens a question of the served dataset in the Playground.
 
 ## v0.2.0 — 2026-12-08
 

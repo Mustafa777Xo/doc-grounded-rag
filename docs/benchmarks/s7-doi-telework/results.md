@@ -5,7 +5,8 @@ on DOI Personnel Bulletin 25-01 once, under the
 [generalization protocol](../../generalization-evaluation.md). These are
 measurements on one public-domain document, 30 questions, one host and one
 run. They are not a general accuracy claim.
-[Per-question report](report.md) · [frozen questions](README.md)
+[Per-question report](report.md) · [frozen questions](README.md) ·
+[lab assessment](lab-assessment.md)
 
 ## Result
 

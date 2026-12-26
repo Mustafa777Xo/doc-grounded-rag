@@ -14,7 +14,12 @@ from typing import Any, cast
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from doc_grounded_rag.config import Settings
-from doc_grounded_rag.eval.quality_report import Baseline, QualityReport, compare
+from doc_grounded_rag.eval.quality_report import (
+    Baseline,
+    QualityReport,
+    by_category,
+    compare,
+)
 from doc_grounded_rag.health import readiness
 from doc_grounded_rag.lab.documents import (
     MAX_PDF_BYTES,
@@ -172,6 +177,7 @@ def make_server(
                         200,
                         {
                             "report": report.model_dump(mode="json"),
+                            "categories": by_category(report.cases),
                             "baseline": baseline.model_dump() if baseline else None,
                             "regressions": regressions,
                         },
