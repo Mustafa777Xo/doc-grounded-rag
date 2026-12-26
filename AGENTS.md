@@ -218,10 +218,11 @@ and added package metadata and `dgrag-*` console commands. Historical
 records under docs/benchmarks/ and docs/sprints/ keep the old `rag` names
 for what ran at the time. Releases ship the wheel as a GitHub release asset;
 the owner chose not to publish to PyPI.
-Sprint 7 (generalization on a new public-domain document) was recorded as
-deferred on 2026-12-07 and resumed on 2026-12-26. The protocol, the DOI
-telework corpus and 33 questions from the macOS host are on `dev`. The owner
-accepted all 33 on 2026-12-26 and they are frozen by
+Sprint 7 (generalization on a new public-domain document) is complete on
+`dev` as of 2026-12-26; see the
+[sign-off](docs/sprints/SPRINT_7_EXECUTION_BOARD.md#sign-off-evidence). One exit
+criterion was not met: stripping upload headers (#53) regressed retrieval and
+was not merged. The owner accepted all 33 questions and they are frozen by
 `configs/evaluation/doi-telework-v1.pin.json`. The single run is recorded in
 [results](docs/benchmarks/s7-doi-telework/results.md); the questions are now
 exposed and must not be used for tuning or as fresh held-out data. Follow the
@@ -229,7 +230,10 @@ exposed and must not be used for tuning or as fresh held-out data. Follow the
 rules in [the Sprint 7 board](docs/sprints/SPRINT_7_EXECUTION_BOARD.md);
 never run, tune against or rerun the question set outside that protocol. The
 owner's target user is one person querying their own PDFs on their own
-machine (decided 2026-12-26).
+machine (decided 2026-12-26). The unseen document gave no false answers but
+only 9 usable answers to 26 answerable questions, so start the next work from
+[the roadmap](docs/limitations-and-roadmap.md) and issues #73–79, and measure
+fixes on new development questions.
 
 The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
 retrieval-method comparison and evidence inspection. Read

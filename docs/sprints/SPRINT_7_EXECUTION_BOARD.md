@@ -6,7 +6,9 @@ answer, clarification and abstention quality separately.
 
 Duration: 3-4 days
 
-Status: resumed on 2026-12-26 at the owner's request. History:
+Status: complete on `dev` on 2026-12-26, with one exit criterion not met
+(upload header stripping, #53). See the [sign-off evidence](#sign-off-evidence).
+History:
 
 - 2026-12-05: S7-01 to S7-04 and S7-06 were done on the macOS host and
   committed locally, but never pushed.
@@ -35,7 +37,7 @@ Suggested GitHub labels: `sprint-7`, `evaluation`, `generalization`, `lab`
 | S7-07–08 | #67, #68 | Single frozen evaluation run and error analysis | Run `8d429e903bf2464e96294c5fe457402b` at `b3a920b` on 2026-12-26: [results](../benchmarks/s7-doi-telework/results.md). No false answer; a usable answer on 9 of 26 answerable questions by agent reading; 10 withheld; one malformed model reply (a result, not rerun). Seven failure classes analyzed from the run artifacts and filed as #73–#79; no label changed |
 | S7-09 | #53 | Repeated header and footer lines stripped from uploads | Not merged: the experiment removed headers from 42 passages but regressed retrieval on the owner's 50-page policy PDF; measurements in the closing comment on #53 |
 | S7-10 | #69, #59 | Lab checkpoint, answers on uploads, manual assessment | **Evaluations** shows results by category and opens a question in the Playground. Owner-authorized agent assessment on 2026-12-26, not a human review: [lab assessment](../benchmarks/s7-doi-telework/lab-assessment.md). The frozen run's category rows equal its report. On the uploaded PDF, four live answers (runs `7737d968…`, `b4fcaf4b…`, `bbcac629…`, `c7df25c1…`): every citation opened the correct original page; the exception and the unanswerable question passed, the supported answer quoted a neighbouring sentence (#75) and the ambiguous question got no clarification (#77) |
-| S7-11 | #70 | Results, roadmap update and sign-off | Pending |
+| S7-11 | #70 | Results, roadmap update and sign-off | [Results with limitations](../benchmarks/s7-doi-telework/results.md#limitations), [roadmap](../limitations-and-roadmap.md) and the sign-off below |
 
 ## Measurement rules
 
@@ -235,3 +237,22 @@ abstention on the new document. Automated checks do not replace it.
 - Every failure category has an issue; no tuning used the new questions.
 - Upload passages no longer carry repeated headers and footers, and answers on uploads are verified.
 - The lab shows the run, and a manual assessment is recorded.
+
+## Sign-off evidence
+
+| Exit criterion | Status | Evidence |
+| --- | --- | --- |
+| Fresh, owner-approved questions frozen before any run | Met | 33 questions accepted on 2026-12-26 and frozen at `b3a920b`; [review record](../benchmarks/s7-doi-telework/README.md) |
+| One recorded evaluation with separate counts | Met | Run `8d429e903bf2464e96294c5fe457402b`; [results](../benchmarks/s7-doi-telework/results.md) by category |
+| Every failure category has an issue; no tuning | Met | #73–#79 are open. Between `main` (`6004e6d`) and the run commit, the only package changes are evaluation code: categories, reporting and the fixture builder |
+| Uploads without repeated headers, and verified answers on uploads | **Partly met** | Answers on an uploaded PDF were verified (#59). Header stripping regressed retrieval and was not merged (#53) |
+| Lab shows the run, and an assessment is recorded | Met | [Lab assessment](../benchmarks/s7-doi-telework/lab-assessment.md), an owner-authorized agent assessment and not a human review |
+
+Checks on macOS arm64 at `72daee9`: `check` (603 passed, two opt-in skips,
+91.13% coverage), `noop`, `smoke`, both real-model tests (`models`), `health`
+with all components ready, and the lab format check, build and 14 browser
+tests.
+
+The sprint answered its question: the guardrails held on an unseen document,
+but the answers were usable for 9 of 26 answerable questions. It did not
+improve the pipeline, by design.

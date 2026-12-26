@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-Sprint 7 resumed on 2026-12-26. Retrieval and generation are unchanged.
+Sprint 7 measured the unchanged pipeline on a document it had never seen:
+no false answers, and usable answers to 9 of 26 answerable questions
+([results](docs/benchmarks/s7-doi-telework/results.md)). Retrieval and
+generation are unchanged.
 
 - Evaluation questions accept an `exception` category, and quality reports
   include a per-category table (`by_category`).

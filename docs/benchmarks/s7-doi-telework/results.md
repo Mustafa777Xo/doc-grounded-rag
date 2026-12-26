@@ -125,6 +125,20 @@ What the run artifacts show about the causes:
 - One exact quote from one passage cannot state a rule together with its
   exception.
 
+## Limitations
+
+- One 12-page document, one run and one host. Categories have 4 to 6
+  questions, so a single question moves a category by 17 to 25 points.
+- An agent drafted the questions and labels from the source. The owner accepted
+  all 33 in one decision, not question by question.
+- The same agent read the published answers. No human graded them.
+- Reference F1 penalizes correct answers in other words, and sentence support
+  does not test whether a quote answers the question. Neither replaces reading
+  the answers.
+
+The [roadmap](../../limitations-and-roadmap.md) turns these findings into an
+order of work.
+
 ## Run record
 
 | Item | Value |
