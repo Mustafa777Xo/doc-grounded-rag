@@ -99,19 +99,30 @@ Ranks are the positions of each labeled passage in the hybrid + reranker top
 
 ## Failure classes for follow-up
 
-Under the protocol each class that occurred gets an issue citing these
-questions and the run ID. No label was changed.
+Each class that occurred has an issue citing these questions and the run
+ID. No label was changed.
 
-| Class | Questions |
-| --- | --- |
-| Labeled passage missing from the hybrid + reranker top 5 | 08, 09, 11, 14, 24, 26 |
-| Answerable question withheld | 01, 04, 08, 10, 13, 14, 15, 18 |
-| Published answer is a heading, page header or fragment | 05, 11, 17, 23, 24 |
-| Exception answer omits its condition or picks the wrong rule | 17, 19, 20, 21, 22 |
-| Ambiguous question not clarified | 23, 24, 25, 26 |
-| Off-label claim | 05 |
-| Pipeline error (malformed model reply) | 02 |
-| False answer on an unanswerable question | none |
+| Class | Questions | Issue |
+| --- | --- | --- |
+| Labeled passage missing from the hybrid + reranker top 5 | 08, 09, 11, 14, 24, 26 | [#73](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/73) |
+| Answerable question withheld | 01, 04, 08, 10, 13, 14, 15, 18 | [#74](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/74) |
+| Published answer is a heading, page header or fragment | 05, 11, 17, 23, 24 | [#75](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/75) |
+| Exception answer omits its condition or picks the wrong rule | 17, 19, 20, 21, 22 | [#76](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/76) |
+| Ambiguous question not clarified | 23, 24, 25, 26 | [#77](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/77) |
+| Off-label claim | 05 | [#78](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/78) |
+| Pipeline error (malformed model reply) | 02 | [#79](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/79) |
+| False answer on an unanswerable question | none | – |
+
+What the run artifacts show about the causes:
+
+- All 15 published answers came from the focused-quote recovery path; no
+  free-form claim passed the verbatim support check.
+- That check rejected correct paraphrases (04, 10, 13) and also blocked wrong
+  first replies (08, 14), so loosening it has a cost.
+- The quote selector accepts a heading or a fragment with a list marker or
+  page number as a sentence.
+- One exact quote from one passage cannot state a rule together with its
+  exception.
 
 ## Run record
 
