@@ -99,6 +99,8 @@ def diagnose(
 
 class Case(BaseModel):
     query_id: str
+    # None in reports written before per-category reporting.
+    category: str | None = None
     question: str
     expected: str
     observed: str
@@ -181,6 +183,30 @@ def summarize(cases: list[Case]) -> dict[str, float | None]:
     return scores
 
 
+def by_category(cases: list[Case]) -> dict[str, dict[str, float | None]]:
+    """Summaries per question category, so aggregates never hide a category."""
+    groups: dict[str, list[Case]] = {}
+    for case in cases:
+        groups.setdefault(case.category or "uncategorized", []).append(case)
+    return {
+        name: {"questions": len(group), **summarize(group)}
+        for name, group in sorted(groups.items())
+    }
+
+
+CATEGORY_COLUMNS = (
+    ("Questions", "questions"),
+    ("Recall@k", "recall_at_k"),
+    ("MRR", "mrr"),
+    ("Reference F1", "reference_f1"),
+    ("False abstentions", "false_abstentions"),
+    ("Correct abstentions", "correct_abstentions"),
+    ("False answers", "false_answers"),
+    ("Clarifications", "ambiguous_clarifications_requested"),
+    ("Pipeline errors", "pipeline_errors"),
+)
+
+
 def compare(baseline: Baseline, candidate: Baseline) -> list[str]:
     fields = (
         "dataset_pin",
@@ -248,6 +274,21 @@ class QualityReport(BaseModel):
                 if value is not None
                 else f"| {metric} | N/A |"
             )
+        lines.extend(
+            [
+                "",
+                "## By category",
+                "",
+                "| Category | " + " | ".join(n for n, _ in CATEGORY_COLUMNS) + " |",
+                "| --- |" + " ---: |" * len(CATEGORY_COLUMNS),
+            ]
+        )
+        for name, metrics in by_category(self.cases).items():
+            values = [
+                "N/A" if metrics[key] is None else f"{metrics[key]:.4g}"
+                for _, key in CATEGORY_COLUMNS
+            ]
+            lines.append(f"| {name} | " + " | ".join(values) + " |")
         lines.extend(["", "## Priority investigations", ""])
         counts = Counter(c.finding.category for c in self.cases if c.finding)
         actions = {

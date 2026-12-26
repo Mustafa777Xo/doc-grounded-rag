@@ -1,9 +1,15 @@
 # Sprint 7 generalization protocol
 
-Status: deferred draft — not approved, not frozen. The owner closed the
-project at v0.1.0 on 2026-12-07 before Sprint 7 ran. Keep this as the starting
-point if generalization is measured later; its open decisions still need the
-owner.
+Status: reference draft — never approved and not in force. Sprint 7 resumed
+on 2026-12-26 under the shorter [working protocol](../../generalization-evaluation.md),
+which was written on the macOS host on 2026-12-05 together with its code and
+the drafted questions. This draft goes further in six places the working
+protocol does not adopt: `numeric_limit` and `negative_answer` categories, an
+`evaluation_query.v2` schema, test-only manifests, a separate
+`category_report.v1` command, clause coverage for exceptions, and a reviewed
+correct/incomplete/incorrect label for every published answer. The owner may
+adopt any of them before the question freeze. The text below is unchanged and
+keeps the `rag` module names of its time.
 
 This protocol implements S7-01 ([issue #61](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/61)).
 It makes the [Sprint 7 measurement rules](../../sprints/SPRINT_7_EXECUTION_BOARD.md#measurement-rules)

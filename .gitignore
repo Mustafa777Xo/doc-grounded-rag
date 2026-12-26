@@ -24,8 +24,8 @@ build/
 dist/
 *.egg-info/
 
-# Local playground build and browser test artifacts
-/eval/runs/
+# Local evaluation runs, playground build and browser test artifacts
+/eval/
 node_modules/
 playwright-report/
 test-results/

@@ -1,25 +1,63 @@
 # Limitations and next experiments
 
-1. **Measure generalization first.** The 16-question benefits set was used
-   during development. Perfect ordinary coverage there gives limited evidence
-   about new policies. Freeze independent questions on a new document before
-   another generation change. Track source relevance, clarification and
-   unanswerable cases separately. This was planned as Sprint 7 and deferred
-   when the project closed at v0.1.0; a draft
-   [protocol](benchmarks/s7-generalization/protocol.md) awaits owner approval.
-2. **Inspect coverage on complex rules.** Exact-sentence checks can withhold a
-   valid paraphrase. A correct quote can still omit exceptions or answer a
-   neighboring question. Review failures by source span and claim before
-   changing the guardrail. Keep the existing no-answer cases in the gate.
-3. **Validate ambiguous and conflicting sources.** The local judge and
-   clarification rules recognize some contrasting policies. Evaluate unseen
-   wording, multi-clause exceptions and contradictions before expanding them.
-4. **Characterize deployment hardware.** Model load, CPU contention and memory
-   availability affect latency. Collect cold and warm measurements on each
-   target machine. A stage timeout bounds the caller's wait; a native library
-   call may continue until it returns. The supervised demo has a process limit.
+## What Sprint 7 measured
+
+On 2026-12-26 the unchanged pipeline answered 30 frozen questions on a policy
+document it had never seen, once.
+[Full results](benchmarks/s7-doi-telework/results.md).
+
+- **It did not invent answers.** All 4 unanswerable questions were withheld,
+  and every published claim was a cited, exact quote.
+- **It was often not useful.** An agent reading found 9 usable answers to 26
+  answerable questions. 10 were withheld, 6 were a heading, a fragment or the
+  wrong rule, and one model reply was malformed.
+- **Most of the loss is after retrieval.** Hybrid + reranker reached Recall@5
+  0.865, and 8 of the 10 withheld answerable questions had a labeled passage
+  at rank 1 or 2.
+
+This is one document, one run and one host, so the counts are not a general
+accuracy estimate. The familiar benefits set scores much higher because it was
+used during development.
+
+## Known limitations
+
+| Limitation | Issue |
+| --- | --- |
+| Correct paraphrases fail the exact-sentence check, so answerable questions are withheld. The same check also blocks wrong claims. | [#74](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/74) |
+| A published answer can be a heading, a page header or a clause fragment. | [#75](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/75), [#78](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/78) |
+| One quote cannot state a rule together with its exception. | [#76](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/76) |
+| Ambiguous questions on the new document got no clarification (0 of 4). | [#77](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/77) |
+| Hybrid + reranker missed a labeled passage on 6 of 26 questions. | [#73](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/73) |
+| A malformed model reply ends the question with no recovery. | [#79](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/79) |
+| Running headers and page numbers stay inside upload passages. Stripping them regressed retrieval, so it was not merged. | [#53](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/53) (closed) |
 
 The supported input is a text-based PDF in one domain. Scanned pages need OCR,
-and freshness requires reindexing after edits. The lab is a single-user
-loopback tool. Multi-user hosting would need access controls, separate
-storage, concurrency limits and a separate deployment design.
+and freshness requires reindexing after edits. Conflicting sources are only
+recognized for some contrasting policies. The lab is a single-user loopback
+tool; multi-user hosting would need access controls, separate storage,
+concurrency limits and a separate deployment design. Model load, CPU
+contention and memory affect latency, and a stage timeout bounds the caller's
+wait while a native library call may continue until it returns.
+
+## Recommended order of work
+
+The target user is one person querying their own PDFs on their own machine.
+None of this is scheduled.
+
+1. **Write new development questions.** The Sprint 7 questions are exposed and
+   must not be tuned against. Every fix below needs separate development
+   questions, and a later claim of improvement needs another fresh held-out
+   set under the [protocol](generalization-evaluation.md).
+2. **Fix the answer stage.** Compare a stronger local answer model with the
+   current 1.5B one, and test recovery from malformed replies, heading
+   filtering and answers built from more than one quote. Keep the
+   unanswerable cases in the gate: a change that adds false answers fails.
+3. **Reduce setup to one command.** Today a user installs llama.cpp, a GGUF,
+   the model cache and the lab build separately.
+4. **Add a simple Ask view over several PDFs.** The lab is a development tool
+   and opens one uploaded document at a time.
+5. **Improve retrieval and widen input.** Start with stopwords in keyword
+   search and the document title as search context (suggested in
+   [#53](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/53), not yet
+   measured), then OCR and other languages. Collect cold and warm latency on each target
+   machine.

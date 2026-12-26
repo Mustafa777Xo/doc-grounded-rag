@@ -63,6 +63,86 @@ test("compares evaluation runs and drills into a flagged question", async ({
   ).toBeTruthy();
 });
 
+test("shows results by category and opens a question in the Playground", async ({
+  page,
+}) => {
+  const run = "c".repeat(32);
+  await mock(page);
+  await page.route("**/api/evaluations**", async (route) => {
+    const url = new URL(route.request().url());
+    const question = queries[0];
+    const comparison = {
+      report: {
+        baseline: {
+          run_id: run,
+          dataset_pin: { dataset_id: "benefits.v1" },
+          split: "dev",
+          mode: "hybrid_rerank",
+          metrics: { mrr: 1 },
+          injected: true,
+        },
+        created_at: "2026-12-26T10:00:00Z",
+        cases: [
+          {
+            query_id: question.query_id,
+            category: "exact_term",
+            question: question.query,
+            observed: "Thirty hours.",
+            expected: question.expected_answer,
+            scores: { outcome: "answered" },
+            finding: null,
+            missed_chunks: [],
+          },
+          {
+            query_id: "not-in-this-dataset",
+            category: "no_answer",
+            question: "Which gym?",
+            observed: "No evidence.",
+            expected: "Not stated.",
+            scores: { outcome: "correct_abstention" },
+            finding: null,
+            missed_chunks: [],
+          },
+        ],
+      },
+      categories: {
+        exact_term: { questions: 1, mrr: 1, false_abstentions: 0 },
+        no_answer: { questions: 1, mrr: null, correct_abstentions: 1 },
+      },
+      baseline: null,
+      regressions: null,
+    };
+    await route.fulfill({
+      json: url.pathname.endsWith("/evaluations") ? [run] : comparison,
+    });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("tab", { name: "Evaluations" }).click();
+  const table = page.getByRole("table", { name: "Results by category" });
+  const noAnswer = table.getByRole("row", { name: /No answer/ });
+  await expect(noAnswer.getByRole("cell").first()).toHaveText("1");
+  await expect(noAnswer.getByRole("cell").nth(2)).toHaveText("—");
+  await expect(table.getByRole("row", { name: /Exact term/ })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  await page.getByText("not-in-this-dataset · Which gym?").click();
+  await expect(
+    page.getByRole("button", { name: "Open in Playground" }),
+  ).toHaveCount(0);
+  await page.getByText(`${queries[0].query_id} · ${queries[0].query}`).click();
+  await page.getByRole("button", { name: "Open in Playground" }).click();
+  await expect(page.getByRole("tab", { name: "Playground" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByLabel("Query", { exact: true })).toHaveValue(
+    queries[0].query,
+  );
+});
+
 const fixture = "../tests/fixtures/evaluation/benefits_v1/";
 const jsonl = (name: string) =>
   readFileSync(fixture + name, "utf8")

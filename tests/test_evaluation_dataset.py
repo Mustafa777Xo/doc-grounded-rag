@@ -295,3 +295,11 @@ def test_validation_cli_reports_success_and_failure(tmp_path: Path) -> None:
 def test_schema_and_hash_are_deterministic() -> None:
     assert EvaluationQuery.model_json_schema()["additionalProperties"] is False
     assert canonical_sha256({"a": 1, "b": 2}) == canonical_sha256({"b": 2, "a": 1})
+
+
+def test_exception_category_validates_as_answerable() -> None:
+    payload = next(q for q in _payloads() if q["category"] == "semantic")
+    query = EvaluationQuery.model_validate_json(
+        json.dumps({**payload, "category": "exception"})
+    )
+    assert query.category == "exception" and query.answerable

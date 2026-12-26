@@ -39,7 +39,9 @@ class EvaluationQuery(BaseModel):
     schema_version: Literal["evaluation_query.v1"]
     query_id: NonBlank
     query: NonBlank
-    category: Literal["semantic", "exact_term", "acronym", "ambiguous", "no_answer"]
+    category: Literal[
+        "semantic", "exact_term", "acronym", "exception", "ambiguous", "no_answer"
+    ]
     split: Literal["dev", "test"]
     group_id: NonBlank
     answerable: bool

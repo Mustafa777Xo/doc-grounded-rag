@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+Sprint 7 measured the unchanged pipeline on a document it had never seen:
+no false answers, and usable answers to 9 of 26 answerable questions
+([results](docs/benchmarks/s7-doi-telework/results.md)). Retrieval and
+generation are unchanged.
+
+- Evaluation questions accept an `exception` category, and quality reports
+  include a per-category table (`by_category`).
+- `doc_grounded_rag.eval.fixture` resolves page-and-quote labels to chunks and
+  writes validated datasets; both fixture builders use it.
+- A public-domain corpus (DOI Personnel Bulletin 25-01, 65 chunks) with its
+  builder, and 33 owner-accepted questions frozen by
+  `configs/evaluation/doi-telework-v1.pin.json` before any run.
+- The lab's **Evaluations** tab shows a run's results by question category
+  and opens a question of the served dataset in the Playground.
+
 ## v0.2.0 — 2026-12-08
 
 Packages the project as a reusable Python library. Pipeline behavior,

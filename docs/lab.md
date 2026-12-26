@@ -276,6 +276,37 @@ rules for comparisons.
 4. Record the run IDs, corpus, assessor, viewport and observations in the
    sprint sign-off. Agent assessment requires the owner's authorization.
 
+### Sprint 7 generalization assessment
+
+Serve the lab on the new dataset, with the answer model running:
+
+```sh
+uv run --locked --extra dev python scripts/dev.py lab --port 8769 \
+  --manifest tests/fixtures/evaluation/doi_telework_v1/manifest.json \
+  --index data/eval/doi-telework.sqlite --collection doi-telework-v1 \
+  --storage data/lab/s7-doi-telework \
+  --source-pdf tests/fixtures/evaluation/doi_telework_v1/doi-pb-25-01-telework-policy.pdf
+```
+
+Open **Evaluations** and select the frozen run. **Results by category**
+shows one row per question category and scrolls sideways on a narrow screen.
+Each question shows its category, and **Open in Playground** loads a question
+of the served dataset so its evidence can be inspected. The frozen questions
+are exposed: inspect them, but do not tune against them.
+
+| Scenario | Expected observation |
+| --- | --- |
+| Select the frozen run. | The category rows equal the "By category" table of its `report.md`. `No answer` shows "—" for the ranking metrics. |
+| Select a run saved before per-category reporting. | No category table. The rest of the view is unchanged. |
+| Open a question, choose **Open in Playground**, then **Run query**. | The Playground tab opens with the question and its reference answer. The labeled passage is marked in the evidence. |
+| Upload the source PDF and ask a question the document answers. | A grounded answer. Each citation opens its passage, and **Open original PDF** opens the cited page. |
+| Ask about a rule with an exception. | The answer states the rule and the exception, or the citation makes the omission visible. |
+| Ask a question with several readings. | A request to clarify. Publishing one reading is a finding. |
+| Ask about something the document does not cover. | Insufficient evidence, no citations and a reformulation hint. |
+
+Record each run in **Assessments** with its verdict. The Sprint 7 record is
+in [the lab assessment](benchmarks/s7-doi-telework/lab-assessment.md).
+
 ### Recurring sprint checklist
 
 The owner requested this workflow from Sprint 3 onward:
@@ -298,6 +329,7 @@ The owner requested this workflow from Sprint 3 onward:
 | 5 | Dataset/run comparisons and error analysis | Regressions, answer and citation quality, reproducibility |
 | 6 | System health in the header, with per-component details and retry | Check a healthy setup, point a second lab at an unused generation port, then verify the degraded component, recovery hint and keyboard focus after closing |
 | Post-6 | PDF upload workspaces and the redesigned bench | Upload passages, source-page links, re-upload, failure states and a narrow screen ([close-out](benchmarks/post-s6-lab/README.md)) |
+| 7 | Per-category results for an evaluation run, and a link from each question to the Playground | The frozen run's category rows against its report, a question's labeled evidence, and live answers on an uploaded PDF: supported, exception, ambiguous and unanswerable |
 
 For Sprint 3, the owner accepted the agent-run live lab check and waived a
 separate human assessment after the FMLA profile passed held-out validation.

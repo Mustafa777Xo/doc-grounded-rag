@@ -4,6 +4,7 @@ import json
 import logging
 import threading
 from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from http.client import HTTPConnection
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,9 @@ import pytest
 from doc_grounded_rag.config import Settings
 from doc_grounded_rag.contracts.retrieval import RetrievalMode
 from doc_grounded_rag.embed import HashEmbeddingProvider
+from doc_grounded_rag.eval.answer_metrics import AnswerScores
+from doc_grounded_rag.eval.dataset import DatasetPin
+from doc_grounded_rag.eval.quality_report import Baseline, Case, QualityReport
 from doc_grounded_rag.lab.server import make_server
 from doc_grounded_rag.lab.service import (
     AssessmentRequest,
@@ -258,13 +262,13 @@ def test_invalid_budget_relationship_and_missing_index(lab: LabService) -> None:
     assert not lab.settings.vector_index_path.exists()
 
 
-@pytest.fixture
-def server(lab: LabService, tmp_path: Path) -> Iterator[int]:
+@contextmanager
+def serving(lab: LabService, tmp_path: Path, **options: Any) -> Iterator[int]:
     assets = tmp_path / "dist"
     assets.mkdir()
     (assets / "index.html").write_text("<html>Lab</html>", encoding="utf-8")
     (tmp_path / "private.txt").write_text("not served", encoding="utf-8")
-    with make_server(lab, assets, 0) as httpd:
+    with make_server(lab, assets, 0, **options) as httpd:
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
         thread.start()
         try:
@@ -272,6 +276,12 @@ def server(lab: LabService, tmp_path: Path) -> Iterator[int]:
         finally:
             httpd.shutdown()
             thread.join()
+
+
+@pytest.fixture
+def server(lab: LabService, tmp_path: Path) -> Iterator[int]:
+    with serving(lab, tmp_path) as port:
+        yield port
 
 
 def http(
@@ -423,3 +433,80 @@ def test_bootstrap_skips_damaged_upload_manifest(server: int, lab: LabService) -
     assert status == 200
     info = json.loads(body)
     assert info["documents"] == [] and len(info["queries"]) == 28
+
+
+def test_evaluation_report_includes_category_summaries(
+    lab: LabService, tmp_path: Path
+) -> None:
+    run_id = "a" * 32
+
+    def case(query_id: str, category: str, outcome: str, answered: bool) -> Case:
+        return Case(
+            query_id=query_id,
+            category=category,
+            question="Question?",
+            expected="Reference.",
+            observed="Observed.",
+            scores=AnswerScores(
+                outcome=outcome,
+                reference_f1=0.5 if answered else None,
+                evidence_completeness=1.0 if answered else None,
+                claims=int(answered),
+                uncited_claims=0,
+                unsupported_claims=0,
+                off_label_claims=0,
+            ),
+            retrieval={
+                "precision_at_k": 0.2,
+                "recall_at_k": 1.0,
+                "reciprocal_rank": 1.0,
+                "ndcg_at_k": 1.0,
+            }
+            if answered
+            else None,
+            missed_chunks=[],
+            finding=None,
+            proposed_claims=int(answered),
+            proposed_unsupported=0,
+        )
+
+    report = QualityReport(
+        baseline=Baseline(
+            schema_version="quality_baseline.v1",
+            run_id=run_id,
+            dataset_pin=DatasetPin(
+                schema_version="evaluation_dataset_pin.v1",
+                dataset_id="example.v1",
+                manifest_sha256="0" * 64,
+            ),
+            selected_queries_sha256="0" * 64,
+            split="test",
+            mode="hybrid_rerank",
+            k=5,
+            metrics={"mrr": 1.0},
+            injected=True,
+        ),
+        created_at="2026-12-26T00:00:00+00:00",
+        cases=[
+            case("q1", "exception", "answered", True),
+            case("q2", "no_answer", "correct_abstention", False),
+        ],
+    )
+    folder = tmp_path / "runs" / run_id
+    folder.mkdir(parents=True)
+    (folder / "report.json").write_text(report.model_dump_json(), encoding="utf-8")
+    with serving(lab, tmp_path, evaluation_runs=tmp_path / "runs") as port:
+        assert json.loads(http(port, "GET", "/api/evaluations")[1]) == [run_id]
+        status, body = http(port, "GET", f"/api/evaluations/{run_id}")
+    payload = json.loads(body)
+    assert status == 200
+    assert [c["category"] for c in payload["report"]["cases"]] == [
+        "exception",
+        "no_answer",
+    ]
+    categories = payload["categories"]
+    assert list(categories) == ["exception", "no_answer"]
+    assert categories["exception"]["questions"] == 1
+    assert categories["exception"]["mrr"] == 1.0
+    assert categories["no_answer"]["correct_abstentions"] == 1
+    assert categories["no_answer"]["mrr"] is None

@@ -1,0 +1,585 @@
+[
+  {
+    "query_id": "telework-dev-01",
+    "query": "Who serves as the Department's Telework Managing Officer?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "dev-managing-officer",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 1,
+        "grade": 3,
+        "quote": "Serving as the Department’s Telework Managing Officer."
+      }
+    ],
+    "expected_answer": "The Deputy Chief Human Capital Officer."
+  },
+  {
+    "query_id": "telework-dev-02",
+    "query": "Do I need to record the hours I work from home on my timesheet?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "dev-timesheets",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 4,
+        "grade": 3,
+        "quote": "Accurately coding timesheets to reflect the hours teleworked."
+      }
+    ],
+    "expected_answer": "Yes. Teleworkers must accurately code their timesheets to reflect the hours teleworked."
+  },
+  {
+    "query_id": "telework-dev-03",
+    "query": "What does the policy say about parking permits at the official worksite?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "dev-parking",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The policy does not address parking permits."
+  },
+  {
+    "query_id": "telework-01",
+    "query": "What is the form number of the DOI Telework Agreement?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "agreement-form",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 1,
+        "grade": 3,
+        "quote": "Telework Agreement (Form DI-3457). A written agreement that outlines the terms and conditions for an employee authorized to telework"
+      }
+    ],
+    "expected_answer": "Form DI-3457. Bureaus and Offices may not alter, supplement or modify it."
+  },
+  {
+    "query_id": "telework-02",
+    "query": "Which training course must employees complete before they telework?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "training",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "Employees must complete the course titled “Telework Fundamentals – Employee Training,”"
+      },
+      {
+        "page": 7,
+        "grade": 1,
+        "quote": "Telework 101 for Employees"
+      }
+    ],
+    "expected_answer": "“Telework Fundamentals – Employee Training”, a one-time requirement; previous “Telework 101 for Employees” or equivalent training also counts."
+  },
+  {
+    "query_id": "telework-03",
+    "query": "Within how many business days should a supervisor complete the telework agreement form?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "agreement-timing",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 8,
+        "grade": 3,
+        "quote": "Supervisors should strive to complete the telework agreement form within ten (10) business days of receipt from employee."
+      }
+    ],
+    "expected_answer": "Supervisors should strive to complete it within ten (10) business days of receipt from the employee."
+  },
+  {
+    "query_id": "telework-04",
+    "query": "How much advance notice must management give before an on-site inspection of a telework site?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "inspection",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "Such inspections will be by appointment during the teleworker’s normal tour of duty and with advance notice of at least 24 hours."
+      }
+    ],
+    "expected_answer": "At least 24 hours; inspections are by appointment during the teleworker’s normal tour of duty."
+  },
+  {
+    "query_id": "telework-05",
+    "query": "Which earlier personnel bulletin does PB 25-01 supersede?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "superseded-policy",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 0,
+        "grade": 3,
+        "quote": "This PB supersedes PB 21-07, Telework Program, dated July 23, 2021"
+      }
+    ],
+    "expected_answer": "PB 21-07, Telework Program, dated July 23, 2021 (and the existing policy in 370 DM 226 until the DM is changed)."
+  },
+  {
+    "query_id": "telework-06",
+    "query": "In which system must accidents and on-the-job injuries at a telework site be reported?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "injury",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "Accidents and on-the-job injuries must be reported using the Safety Management Information System"
+      }
+    ],
+    "expected_answer": "The Safety Management Information System."
+  },
+  {
+    "query_id": "telework-07",
+    "query": "Will the Department pay for my home internet and electricity if I work from home?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "home-costs",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "The Department assumes no responsibility for any costs associated with the employee's home residence"
+      },
+      {
+        "page": 5,
+        "grade": 2,
+        "quote": "Employees are expected to provide internet service and other general utility costs at their own expense."
+      }
+    ],
+    "expected_answer": "No. The Department assumes no responsibility for home costs, including utilities and internet access; employees provide internet service and utilities at their own expense."
+  },
+  {
+    "query_id": "telework-08",
+    "query": "Can employees still work from home on a fixed weekly schedule?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "telework-types",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 0,
+        "grade": 3,
+        "quote": "This update removes core telework as an approved telework arrangement except in very limited circumstances related to an approved accommodation or other approved exemption."
+      },
+      {
+        "page": 1,
+        "grade": 2,
+        "quote": "This arrangement is generally the only authorized telework flexibility permitted across the Department."
+      }
+    ],
+    "expected_answer": "Generally no. Core (scheduled) telework was removed except in very limited circumstances related to an approved accommodation or other approved exemption; situational/ad-hoc telework is generally the only type permitted."
+  },
+  {
+    "query_id": "telework-09",
+    "query": "How often does my supervisor have to re-approve my telework agreement?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "recertification",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 8,
+        "grade": 3,
+        "quote": "elework agreements must be reviewed by the supervisor and teleworker on an annual basis to be revalidated, revised, or terminated as appropriate."
+      },
+      {
+        "page": 4,
+        "grade": 2,
+        "quote": "Reviewing and recertifying situational telework agreements annually"
+      }
+    ],
+    "expected_answer": "Every year: the supervisor and teleworker review it annually, on or before the one-year anniversary of the original approval; missing recertification may end the agreement."
+  },
+  {
+    "query_id": "telework-10",
+    "query": "If I get hurt in my home office while working, could workers' compensation cover it?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "injury",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "Employees’ Compensation Act for an on-the-job injury or occupational illness sustained while conducting official Government business at the approved alternative worksite."
+      }
+    ],
+    "expected_answer": "Possibly. Teleworkers may be covered by the Federal Employees’ Compensation Act for injuries sustained while conducting official business at the approved alternative worksite; they must tell their supervisor as early as possible."
+  },
+  {
+    "query_id": "telework-11",
+    "query": "Can my manager take away my telework arrangement whenever they want?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "termination",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 8,
+        "grade": 3,
+        "quote": "Management may deny or terminate a telework agreement at any time."
+      },
+      {
+        "page": 8,
+        "grade": 2,
+        "quote": "the reasons for denial or termination will be documented in writing"
+      }
+    ],
+    "expected_answer": "Yes, management may deny or terminate an agreement at any time, but the decision must rest on mission-related reasons and be documented in writing on the DI-3457 with a copy to the employee."
+  },
+  {
+    "query_id": "telework-12",
+    "query": "Who should I contact with questions about this telework policy?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "inquiries",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 11,
+        "grade": 3,
+        "quote": "may contact their Bureau/Office Telework Coordinator and/or SHRO"
+      }
+    ],
+    "expected_answer": "Your Bureau/Office Telework Coordinator and/or Servicing Human Resources Office (SHRO)."
+  },
+  {
+    "query_id": "telework-13",
+    "query": "What does SHRO stand for, and what must it ensure about vacancy announcements?",
+    "category": "acronym",
+    "split": "test",
+    "group_id": "shro",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 3,
+        "grade": 3,
+        "quote": "Ensuring vacancy announcements and position descriptions contain accurate information regarding the suitability of a position for telework."
+      }
+    ],
+    "expected_answer": "Servicing Human Resources Office; it ensures vacancy announcements and position descriptions accurately state whether a position is suitable for telework."
+  },
+  {
+    "query_id": "telework-14",
+    "query": "What is GFE, and how must teleworkers handle it?",
+    "category": "acronym",
+    "split": "test",
+    "group_id": "gfe",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 2,
+        "grade": 2,
+        "quote": "Government furnished equipment (GFE)"
+      },
+      {
+        "page": 5,
+        "grade": 3,
+        "quote": "Properly protecting and securing GFE and sensitive information"
+      }
+    ],
+    "expected_answer": "Government furnished equipment; teleworkers must properly protect and secure it and sensitive information in transit and at the alternative worksite."
+  },
+  {
+    "query_id": "telework-15",
+    "query": "What is a COOP plan, and how does it affect the telework policy?",
+    "category": "acronym",
+    "split": "test",
+    "group_id": "coop",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 11,
+        "grade": 3,
+        "quote": "that plan shall supersede the Departmental Telework Policy"
+      },
+      {
+        "page": 2,
+        "grade": 1,
+        "quote": "to include integrating telework into continuity of operations (COOP) plans"
+      }
+    ],
+    "expected_answer": "A continuity of operations plan; while the Department operates under a COOP plan, that plan supersedes the Departmental Telework Policy."
+  },
+  {
+    "query_id": "telework-16",
+    "query": "Does the telework policy cover SES, SL and ST employees?",
+    "category": "acronym",
+    "split": "test",
+    "group_id": "coverage",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 0,
+        "grade": 3,
+        "quote": "Senior Executives (SES), Senior Level (SL), and Senior Technical (ST) positions"
+      }
+    ],
+    "expected_answer": "Yes. It applies to all DOI employees, including Senior Executives (SES), Senior Level (SL) and Senior Technical (ST) positions."
+  },
+  {
+    "query_id": "telework-17",
+    "query": "Can I look after my young child while I telework?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "dependent-care",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "This does not preclude a teleworker from having a caregiver in the home who provides care to the dependent(s) while the employee teleworks, provided the arrangement does not disrupt the employee’s ability to telework effectively."
+      }
+    ],
+    "expected_answer": "No, employees cannot personally care for a dependent while teleworking. A caregiver in the home is allowed, and a dependent who does not need constant supervision (e.g., an older child) may be present, provided neither disrupts the employee's work."
+  },
+  {
+    "query_id": "telework-18",
+    "query": "If I was disciplined for being absent without permission for more than five days, can I ever telework again?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "statutory-ineligibility",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 2,
+        "quote": "the employee has been officially disciplined for being absent without permission for more than 5 days in any calendar year"
+      },
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "For non-permanent records (e.g., reprimand), the prohibition from telework exists until the document is removed. For permanent records (e.g., personnel actions documenting suspensions), the prohibition would be permanent"
+      }
+    ],
+    "expected_answer": "It depends on the record: with a non-permanent record (e.g., reprimand) the prohibition lasts until the document is removed; with a permanent record (e.g., a suspension) it is permanent."
+  },
+  {
+    "query_id": "telework-19",
+    "query": "How long does an official disciplinary action for ordinary misconduct keep me from teleworking?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "misconduct-ineligibility",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "Disciplined employees may remain ineligible to telework for a maximum of two years from the effective date of the official disciplinary action."
+      }
+    ],
+    "expected_answer": "Up to two years from the effective date of the action. When the employee becomes eligible, the supervisor, after consulting the SHRO, may allow telework or continue the ineligibility until a future date."
+  },
+  {
+    "query_id": "telework-20",
+    "query": "My performance was rated below Fully Successful. Can I still ask to telework?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "performance-ineligibility",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 2,
+        "quote": "They have received less than a Fully Successful performance rating at any time during the rating period"
+      },
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "On a case-by-case basis, employees who are formally notified during the performance year that their performance has improved to the Fully Successful level may request situational/ad-hoc telework"
+      }
+    ],
+    "expected_answer": "Not while ineligible: a rating or written notice below Fully Successful makes an employee ineligible. If formally notified that performance has improved to Fully Successful, the employee may request situational telework case by case."
+  },
+  {
+    "query_id": "telework-21",
+    "query": "If my office closes for a snowstorm and I can't telework, what happens to my time?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "emergency-closure",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "To the extent that an employee is unable to telework because they failed to make necessary preparations for reasonably anticipated conditions, the employee must use appropriate paid leave, paid time off, or leave"
+      },
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "the supervisor may, at their discretion, grant weather and safety leave consistent with Departmental policy."
+      }
+    ],
+    "expected_answer": "It depends on why. If the employee failed to prepare for reasonably anticipated conditions, they must use paid leave, paid time off or leave without pay. If emergency conditions (e.g., power loss, damage, evacuation) prevent safe telework, the supervisor may grant weather and safety leave."
+  },
+  {
+    "query_id": "telework-22",
+    "query": "Can someone whose position is not normally suitable for telework ever telework?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "position-suitability",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "there may be circumstances or portions of the employee's work"
+      },
+      {
+        "page": 6,
+        "grade": 2,
+        "quote": "This policy shall not apply to any employee whose official duties require on a"
+      }
+    ],
+    "expected_answer": "Yes, portions of the work may be teleworked on a situational basis if the supervisor deems it in the agency's best interest. The policy does not apply to employees whose duties require daily handling of secure materials or on-site activity every workday."
+  },
+  {
+    "query_id": "telework-23",
+    "query": "How long does the telework ineligibility last?",
+    "category": "ambiguous",
+    "split": "test",
+    "group_id": "ineligibility-duration",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 2,
+        "quote": "maximum of two years from the effective date of the official disciplinary action"
+      },
+      {
+        "page": 6,
+        "grade": 1,
+        "quote": "absent without permission for more than 5 days"
+      },
+      {
+        "page": 7,
+        "grade": 2,
+        "quote": "For non-permanent records (e.g., reprimand), the prohibition from telework exists until the document is removed."
+      }
+    ],
+    "expected_answer": "Clarify which ineligibility: ordinary misconduct lasts up to two years; discipline for more than 5 days AWOL or prohibited computer use lasts until a non-permanent record is removed or is permanent for permanent records."
+  },
+  {
+    "query_id": "telework-24",
+    "query": "How much notice is required?",
+    "category": "ambiguous",
+    "split": "test",
+    "group_id": "notice",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 2,
+        "quote": "Such inspections will be by appointment during the teleworker’s normal tour of duty and with advance notice of at least 24 hours."
+      },
+      {
+        "page": 8,
+        "grade": 2,
+        "quote": "an employee may voluntarily terminate a telework agreement with proper notice to their supervisor"
+      },
+      {
+        "page": 9,
+        "grade": 2,
+        "quote": "give as much advance notice as reasonably possible"
+      },
+      {
+        "page": 10,
+        "grade": 2,
+        "quote": "notify their supervisor of the intent to telework"
+      }
+    ],
+    "expected_answer": "Clarify which notice: on-site inspections need at least 24 hours; an employee ending an agreement gives proper written notice; management ending one strives to give as much advance notice as reasonably possible; for unscheduled telework the employee notifies the supervisor of the intent to telework."
+  },
+  {
+    "query_id": "telework-25",
+    "query": "Which telework course do I need to take?",
+    "category": "ambiguous",
+    "split": "test",
+    "group_id": "training-role",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 2,
+        "quote": "supervisors must complete the course titled, “Telework Fundamentals – Manager Training.”"
+      }
+    ],
+    "expected_answer": "Clarify the role: employees take “Telework Fundamentals – Employee Training” and supervisors take “Telework Fundamentals – Manager Training”."
+  },
+  {
+    "query_id": "telework-26",
+    "query": "Who has to approve my telework?",
+    "category": "ambiguous",
+    "split": "test",
+    "group_id": "approval",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 4,
+        "grade": 2,
+        "quote": "Obtaining advance approval from their supervisor for each instance of situational/ad-hoc telework."
+      },
+      {
+        "page": 11,
+        "grade": 2,
+        "quote": "reasonable accommodations that include telework arrangements will require approval by second-level management officials."
+      }
+    ],
+    "expected_answer": "Clarify the arrangement: situational telework needs the supervisor's advance approval for each instance; telework as a reasonable accommodation requires approval by second-level management officials."
+  },
+  {
+    "query_id": "telework-27",
+    "query": "Can I telework from another country?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "international",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The policy does not address teleworking from outside the United States."
+  },
+  {
+    "query_id": "telework-28",
+    "query": "What mileage rate is reimbursed for driving to the office on a telework day?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "mileage",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The policy does not specify any mileage reimbursement."
+  },
+  {
+    "query_id": "telework-29",
+    "query": "Which VPN software must teleworkers install?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "vpn",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The policy does not name any VPN software; it assigns IT guidance to the Office of the Chief Information Officer."
+  },
+  {
+    "query_id": "telework-30",
+    "query": "What is the deadline for filing a grievance over a telework denial?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "grievance-deadline",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The policy does not state a grievance deadline; it refers to the Administrative Grievance Procedures or negotiated grievance procedures."
+  }
+]

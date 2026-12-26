@@ -1,0 +1,20 @@
+{
+  "chunking": {
+    "hard_max_size": 768,
+    "overlap": 64,
+    "target_size": 512
+  },
+  "chunks_file": "chunks.jsonl",
+  "corpus_id": "doi-pb-25-01-telework.v1",
+  "corpus_sha256": "5876348985a3c80e4d97f2f67f9c98ecc51ebc644b09dcb870ad392ef4c9bf42",
+  "dataset_id": "doi-telework-queries.v1",
+  "description": "U.S. Department of the Interior Personnel Bulletin 25-01 (Telework Policy), parsed from the committed public-domain PDF.",
+  "label_provenance": "Assistant-drafted from the extracted source text without retrieval or generation output; all 33 accepted by the owner on 2026-12-26 and frozen before any run.",
+  "queries_file": "queries.jsonl",
+  "queries_sha256": "4b7d9c324ed9ef0e89fed8859938b808c424e882f706d366da49e3de98519a58",
+  "schema_version": "evaluation_dataset.v1",
+  "split_counts": {
+    "dev": 3,
+    "test": 30
+  }
+}

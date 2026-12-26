@@ -96,6 +96,11 @@ The [operations runbook](docs/operations-runbook.md) covers readiness, release
 checks, and incident diagnosis. See the [engineering case study](docs/architecture-case-study.md)
 and [limitations and roadmap](docs/limitations-and-roadmap.md) for measured outcomes.
 
+On a policy document it had never seen, the default setup published no false
+answers but gave a usable answer to only 9 of 26 answerable questions
+([results](docs/benchmarks/s7-doi-telework/results.md)). Check the cited page
+before relying on an answer.
+
 ### Sprint 4 grounded answers
 
 Start a local llama.cpp server with an instruction-tuned GGUF and the alias

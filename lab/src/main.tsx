@@ -136,6 +136,7 @@ function App() {
   );
   const isDiagram = (chunk: Chunk) =>
     diagramPages.has(`${chunk.doc_id}:${chunk.page}`);
+  const questionIds = new Set((data?.queries || []).map((q) => q.query_id));
   const reviews = Object.fromEntries(
     (data?.reviews || []).map((r) => [r.query_id, r]),
   );
@@ -151,6 +152,13 @@ function App() {
     setNotice("");
     setReviewDraft(emptyReview);
     setLibraryOpen(false);
+  }
+  function openQuestion(queryId: string) {
+    const question = data?.queries.find((q) => q.query_id === queryId);
+    if (!question) return;
+    choose(question);
+    setSplit(question.split);
+    setTab(0);
   }
   async function perform(task: () => Promise<void>) {
     setBusy(true);
@@ -555,7 +563,11 @@ function App() {
                   />
                 </TabPanel>
                 <TabPanel>
-                  <EvaluationPanel read={api} />
+                  <EvaluationPanel
+                    read={api}
+                    questionIds={questionIds}
+                    onOpenQuestion={openQuestion}
+                  />
                 </TabPanel>
               </TabPanels>
             </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Field, Label, Select } from "@headlessui/react";
+import { Button, Field, Label, Select } from "@headlessui/react";
 
 type Summary = {
   run_id: string;
@@ -11,6 +11,8 @@ type Summary = {
 };
 type Case = {
   query_id: string;
+  // Missing in reports written before per-category reporting.
+  category?: string | null;
   question: string;
   observed: string;
   expected: string;
@@ -24,6 +26,7 @@ type Case = {
 };
 type Comparison = {
   report: { baseline: Summary; cases: Case[]; created_at: string };
+  categories: Record<string, Record<string, number | null>>;
   baseline: Summary | null;
   regressions: string[] | null;
 };
@@ -38,13 +41,31 @@ const metrics: Record<string, string> = {
   false_answers: "False answers",
   pipeline_errors: "Pipeline errors",
 };
+const categoryColumns: [string, string][] = [
+  ["questions", "Questions"],
+  ["recall_at_k", "Recall at k"],
+  ["mrr", "MRR"],
+  ["reference_f1", "Reference token F1"],
+  ["false_abstentions", "False abstentions"],
+  ["correct_abstentions", "Correct abstentions"],
+  ["false_answers", "False answers"],
+  ["ambiguous_clarifications_requested", "Clarifications"],
+  ["pipeline_errors", "Pipeline errors"],
+];
+const categoryName = (value: string) =>
+  value[0].toUpperCase() + value.slice(1).replaceAll("_", " ");
 const format = (n: number | null | undefined) =>
   n == null ? "—" : Number.isInteger(n) ? String(n) : n.toFixed(3);
 
 export function EvaluationPanel({
   read,
+  questionIds,
+  onOpenQuestion,
 }: {
   read: <T>(path: string) => Promise<T>;
+  // Questions of the loaded dataset; only these can open in the Playground.
+  questionIds: ReadonlySet<string>;
+  onOpenQuestion: (queryId: string) => void;
 }) {
   const [runs, setRuns] = useState<string[]>([]);
   const [selected, select] = useState("");
@@ -96,6 +117,10 @@ export function EvaluationPanel({
     };
   }, [selected, base, read]);
   const report = value?.report;
+  // Runs saved before per-category reporting have one "uncategorized" group.
+  const categories = Object.entries(value?.categories ?? {}).filter(
+    ([name]) => name !== "uncategorized",
+  );
   return (
     <section className="card evaluation-panel" aria-label="Evaluation results">
       <div className="evaluation-selects">
@@ -191,6 +216,38 @@ export function EvaluationPanel({
               ))}
             </tbody>
           </table>
+          {!!categories.length && (
+            <div
+              className="table-scroll"
+              role="region"
+              aria-label="Results by category"
+              tabIndex={0}
+            >
+              <table className="category-table">
+                <caption>Results by category</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Category</th>
+                    {categoryColumns.map(([key, label]) => (
+                      <th key={key} scope="col">
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {categories.map(([name, values]) => (
+                    <tr key={name}>
+                      <th scope="row">{categoryName(name)}</th>
+                      {categoryColumns.map(([key]) => (
+                        <td key={key}>{format(values[key])}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <div className="section-heading">
             <h3>Question findings</h3>
             <label>
@@ -211,6 +268,9 @@ export function EvaluationPanel({
               <details key={c.query_id}>
                 <summary>
                   {c.query_id} · {c.question}
+                  {c.category && (
+                    <span className="pill">{categoryName(c.category)}</span>
+                  )}
                 </summary>
                 <p>
                   <strong>Expected</strong> {c.expected}
@@ -226,6 +286,14 @@ export function EvaluationPanel({
                 </p>
                 {!!c.missed_chunks.length && (
                   <p>Missed chunks · {c.missed_chunks.join(", ")}</p>
+                )}
+                {questionIds.has(c.query_id) && (
+                  <Button
+                    className="text-button"
+                    onClick={() => onOpenQuestion(c.query_id)}
+                  >
+                    Open in Playground
+                  </Button>
                 )}
               </details>
             ))}

@@ -49,6 +49,7 @@ def static_checks() -> None:
         "tests/",
         "scripts/dev.py",
         "scripts/build_eval_fixture.py",
+        "scripts/build_generalization_fixture.py",
         "scripts/tune_retrieval.py",
         "scripts/compare_host_profiles.py",
         "scripts/validate_host_profile.py",
