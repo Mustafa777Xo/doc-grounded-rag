@@ -1,10 +1,12 @@
 # Sprint 7 question review worksheet
 
-Status: **draft, awaiting owner review**. No retrieval or generation has been
-run on these questions. Under the
-[generalization protocol](../../generalization-evaluation.md) they stay
-unrun until the owner has decided on every question and the dataset pin is
-committed.
+Status: **accepted and frozen on 2026-12-26**. The owner accepted all 33
+questions without changes in one decision. They are frozen by the dataset pin
+[doi-telework-v1.pin.json](../../../configs/evaluation/doi-telework-v1.pin.json)
+(manifest SHA-256 `14e371472a2dc67cb65aaa94f1e668b730ed7fa222c80b7a2e2f5554b701464d`).
+No retrieval or generation had been run on them at the freeze. Under the
+[generalization protocol](../../generalization-evaluation.md) a later edit
+needs a new dataset version.
 
 - Source: [DOI PB 25-01 Telework Policy](../../../tests/fixtures/evaluation/doi_telework_v1/README.md)
   (12 pages). Page numbers below are 1-based PDF pages; the JSON labels use
@@ -17,16 +19,15 @@ committed.
   wiring checks that are never reported.
 - Grades: 3 = states the answer, 2 = a required part or one alternative,
   1 = supporting context.
-- Files: [draft-questions.json](draft-questions.json) holds the source of
-  truth; [question-review.csv](question-review.csv) records each decision.
+- Files: the frozen [questions.json](../../../tests/fixtures/evaluation/doi_telework_v1/questions.json)
+  is the source of truth; [question-review.csv](question-review.csv) records
+  the decision.
 
-## How to review
+## Review record
 
-For each question, check the question, expected answer and evidence against
-the PDF and decide **accept**, **changes requested** (say what to change) or
-**reject**. Record decisions in the CSV, or give them to the assistant to
-record with you as the reviewer. Edited questions are revalidated before the
-freeze. A worksheet export or an agent check is not a review.
+The owner reviewed this worksheet and accepted every question on 2026-12-26.
+The CSV names the owner as reviewer for all 33 rows with that single decision;
+no per-question notes were given. An agent check is not a review.
 
 Points where the drafting made a judgment call:
 

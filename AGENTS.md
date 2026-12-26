@@ -220,8 +220,9 @@ for what ran at the time. Releases ship the wheel as a GitHub release asset;
 the owner chose not to publish to PyPI.
 Sprint 7 (generalization on a new public-domain document) was recorded as
 deferred on 2026-12-07 and resumed on 2026-12-26. The protocol, the DOI
-telework corpus and 33 drafted questions from the macOS host are on `dev`;
-the questions await owner review and nothing has been run on them. Follow the
+telework corpus and 33 questions from the macOS host are on `dev`. The owner
+accepted all 33 on 2026-12-26 and they are frozen by
+`configs/evaluation/doi-telework-v1.pin.json`; the single run is next. Follow the
 [working protocol](docs/generalization-evaluation.md) and the measurement
 rules in [the Sprint 7 board](docs/sprints/SPRINT_7_EXECUTION_BOARD.md);
 never run, tune against or rerun the question set outside that protocol. The

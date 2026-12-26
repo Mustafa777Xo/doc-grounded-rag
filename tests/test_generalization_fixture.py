@@ -4,19 +4,21 @@ import json
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from doc_grounded_rag.chunking import ChunkingPolicy
-from doc_grounded_rag.eval.dataset import load_dataset
+from doc_grounded_rag.eval.dataset import DatasetPin, load_dataset, read_json
 from doc_grounded_rag.eval.fixture import label_queries, write_dataset
 
 ROOT = Path(__file__).resolve().parents[1]
 BENEFITS = ROOT / "tests/fixtures/evaluation/benefits_v1"
 TELEWORK = ROOT / "tests/fixtures/evaluation/doi_telework_v1"
 BUILDER = ROOT / "scripts/build_generalization_fixture.py"
+PIN = ROOT / "configs/evaluation/doi-telework-v1.pin.json"
 
 
 def _records(path: Path) -> list[dict[str, Any]]:
@@ -86,16 +88,26 @@ def test_label_queries_rejects_unresolvable_labels(
         label_queries(chunks, [{**_authored()[0], "labels": labels}])
 
 
-def test_builder_reproduces_committed_corpus(tmp_path: Path) -> None:
-    target = tmp_path / "rebuilt corpus"
+def test_builder_reproduces_the_frozen_dataset_and_pin(tmp_path: Path) -> None:
+    target = tmp_path / "rebuilt dataset"
     result = _build(TELEWORK, target)
     assert result.returncode == 0, result.stdout + result.stderr
-    rebuilt = _records(target / "chunks.jsonl")
-    assert rebuilt == _records(TELEWORK / "chunks.jsonl")
-    assert len(rebuilt) == 65
-    assert {r["page"] for r in rebuilt} == set(range(12))
-    assert {r["doc_id"] for r in rebuilt} == {"f024bd743f46207b"}
-    assert not (target / "manifest.json").exists()
+    rebuilt = load_dataset(target / "manifest.json")
+    assert rebuilt == load_dataset(TELEWORK / "manifest.json")
+    DatasetPin.model_validate(read_json(PIN)).verify(rebuilt.manifest)
+    assert len(rebuilt.chunks) == 65
+    assert {c.page for c in rebuilt.chunks} == set(range(12))
+    assert {c.doc_id for c in rebuilt.chunks} == {"f024bd743f46207b"}
+    held_out = Counter(q.category for q in rebuilt.queries if q.split == "test")
+    assert held_out == {
+        "exact_term": 6,
+        "semantic": 6,
+        "acronym": 4,
+        "exception": 6,
+        "ambiguous": 4,
+        "no_answer": 4,
+    }
+    assert rebuilt.manifest.split_counts == {"dev": 3, "test": 30}
 
 
 def test_builder_writes_validated_dataset_from_staged_questions(

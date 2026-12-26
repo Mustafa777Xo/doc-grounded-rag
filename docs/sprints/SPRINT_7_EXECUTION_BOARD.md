@@ -15,8 +15,8 @@ Status: resumed on 2026-12-26 at the owner's request. History:
   run, and closed its issues (#53, #59, #61–#70) as not planned. v0.2.0 then
   renamed the package to `doc_grounded_rag`.
 - 2026-12-26: the macOS work was rebased onto v0.2.0. The 65-chunk corpus
-  rebuilds identically under the renamed package. The questions are drafted
-  and await owner review; no retrieval or generation has run on them.
+  rebuilds identically under the renamed package. The owner accepted all 33
+  questions the same day and they were frozen before any run.
 
 The working protocol is [generalization-evaluation.md](../generalization-evaluation.md).
 The longer [Windows draft](../benchmarks/s7-generalization/protocol.md) was
@@ -30,7 +30,7 @@ Suggested GitHub labels: `sprint-7`, `evaluation`, `generalization`, `lab`
 | --- | --- | --- | --- |
 | S7-01 | #61 | Predeclared protocol, metrics and reporting rules | [Protocol](../generalization-evaluation.md) committed before any question; `exception` category and per-category report table |
 | S7-02–03 | #62, #63 | Public-domain source document and versioned corpus | DOI PB 25-01 [fixture and provenance](../../tests/fixtures/evaluation/doi_telework_v1/README.md); 65 chunks rebuilt byte-identically by `scripts/build_generalization_fixture.py`; manifest and pin follow with the frozen questions |
-| S7-04–05 | #64, #65 | Source-only questions, owner review and frozen pin | 30 held-out + 3 dev questions drafted without any system run; [review worksheet](../benchmarks/s7-doi-telework/README.md) awaiting owner decisions |
+| S7-04–05 | #64, #65 | Source-only questions, owner review and frozen pin | 30 held-out + 3 dev questions drafted without any system run; the owner accepted all 33 on 2026-12-26 ([review record](../benchmarks/s7-doi-telework/README.md)); frozen by `configs/evaluation/doi-telework-v1.pin.json` (`14e37147…1464d`) before any run |
 | S7-06 | #66 | Pinned answer model on the macOS arm64 host | llama.cpp `b12857-2f94007cc`, GGUF SHA-256 `6a1a2eb6…9407e`, CPU only on Apple M2 8 GiB; `health` all ready; benefits dev replay `c3ba8e0e65d7453f8a9955646d28c416` passed `compare` against the Sprint 5 baseline with no regressions before the rename. Replay on v0.2.0 at `25056fd` on 2026-12-26: run `1fa7eed0c3e24166a5d42bbe0713d880` passed `compare` with no regressions, and all 16 outcomes and answer texts match the earlier run |
 | S7-07–08 | #67, #68 | Single frozen evaluation run and error analysis | Pending |
 | S7-09 | #53 | Repeated header and footer lines stripped from uploads | Not merged: the experiment removed headers from 42 passages but regressed retrieval on the owner's 50-page policy PDF; measurements in the closing comment on #53 |

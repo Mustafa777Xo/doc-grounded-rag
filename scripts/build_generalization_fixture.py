@@ -1,8 +1,7 @@
-"""Rebuild the Sprint 7 corpus from the committed policy PDF.
+"""Rebuild the Sprint 7 dataset from the committed policy PDF and questions.
 
-Parses, normalizes and chunks the PDF exactly as CLI ingestion does. Writes
-chunks.jsonl, and once the owner-approved questions.json exists, the queries
-and manifest as well.
+Parses, normalizes and chunks the PDF exactly as CLI ingestion does, then
+resolves the frozen questions' page-and-quote labels against those chunks.
 """
 
 from __future__ import annotations
@@ -13,12 +12,7 @@ import json
 from pathlib import Path
 
 from doc_grounded_rag.chunking import ChunkingPolicy, ChunkSplitter
-from doc_grounded_rag.eval.fixture import (
-    chunk_records,
-    label_queries,
-    write_dataset,
-    write_jsonl,
-)
+from doc_grounded_rag.eval.fixture import label_queries, write_dataset
 from doc_grounded_rag.ingest.normalize import TextNormalizer
 from doc_grounded_rag.ingest.parser import PdfParser
 
@@ -36,12 +30,7 @@ def build(source_dir: Path, output_dir: Path) -> None:
     policy = ChunkingPolicy()
     document = TextNormalizer().normalize_document(PdfParser().parse(pdf))
     chunks = ChunkSplitter(policy).split_document(document)
-    questions = source_dir / "questions.json"
-    if not questions.exists():
-        output_dir.mkdir(parents=True, exist_ok=True)
-        write_jsonl(output_dir / "chunks.jsonl", chunk_records(chunks))
-        return
-    authored = json.loads(questions.read_text(encoding="utf-8"))
+    authored = json.loads((source_dir / "questions.json").read_text(encoding="utf-8"))
     write_dataset(
         output_dir,
         chunks=chunks,
@@ -55,7 +44,8 @@ def build(source_dir: Path, output_dir: Path) -> None:
         ),
         label_provenance=(
             "Assistant-drafted from the extracted source text without retrieval "
-            "or generation output; owner-reviewed and frozen before any run."
+            "or generation output; all 33 accepted by the owner on 2026-12-26 "
+            "and frozen before any run."
         ),
     )
 
@@ -66,7 +56,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
     build(args.source_dir, args.output_dir)
-    print(f"Sprint 7 corpus written to {args.output_dir}")
+    print(f"Sprint 7 dataset written to {args.output_dir}")
 
 
 if __name__ == "__main__":

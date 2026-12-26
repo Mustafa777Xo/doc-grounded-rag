@@ -1,8 +1,9 @@
 # DOI telework policy fixture (Sprint 7)
 
 The Sprint 7 [generalization protocol](../../../../docs/generalization-evaluation.md)
-evaluates the unchanged pipeline on this document. Questions are added only
-after owner review and are frozen by the dataset manifest before any run.
+evaluates the unchanged pipeline on this document. Its 33 questions (30
+held out, 3 development wiring checks) were accepted by the owner and frozen
+on 2026-12-26 by `configs/evaluation/doi-telework-v1.pin.json`, before any run.
 
 ## Provenance
 
@@ -36,8 +37,8 @@ labels match what the pipeline indexes.
 uv run --locked --extra dev python scripts/build_generalization_fixture.py --output-dir <dir>
 ```
 
-The builder checks the PDF's SHA-256, then parses, normalizes and chunks it as
-CLI ingestion does. `tests/test_generalization_fixture.py` requires the
-rebuilt chunks to equal the committed `chunks.jsonl`. The builder writes
-`queries.jsonl` and `manifest.json` only once the owner-approved
-`questions.json` exists; the dataset pin is committed with them.
+The builder checks the PDF's SHA-256, parses, normalizes and chunks it as CLI
+ingestion does, and resolves each label in `questions.json` to one chunk.
+`tests/test_generalization_fixture.py` requires the rebuilt dataset to equal
+the committed files and to match the pin. Changing a question changes the
+manifest hash, so it needs a new dataset version and pin.

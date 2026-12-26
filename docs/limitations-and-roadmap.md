@@ -7,7 +7,7 @@
    unanswerable cases separately. This is Sprint 7: deferred when the project closed at
    v0.1.0 and resumed on 2026-12-26. See the
    [protocol](generalization-evaluation.md) and the
-   [question worksheet](benchmarks/s7-doi-telework/README.md) awaiting review.
+   [frozen question set](benchmarks/s7-doi-telework/README.md).
 2. **Inspect coverage on complex rules.** Exact-sentence checks can withhold a
    valid paraphrase. A correct quote can still omit exceptions or answer a
    neighboring question. Review failures by source span and claim before
