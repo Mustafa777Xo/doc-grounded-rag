@@ -58,7 +58,7 @@ SOURCES = {
         label_provenance=(
             "Assistant-drafted from the extracted source text before any "
             "retrieval or generation run, except p526-dev-33 to 39, which were "
-            "added after the first runs, and 40 to 65, near-miss questions and "
+            "added after the first runs, and 40 to 85, near-miss questions and "
             "controls added for #81. Development data, not owner-reviewed and "
             "not held-out evidence."
         ),

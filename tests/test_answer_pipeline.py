@@ -78,6 +78,10 @@ def model_reply(
     )
 
 
+def subject_reply(same: str) -> str:
+    return json.dumps({"asked": "claims", "quoted": "claims", "same": same})
+
+
 def offsets(text: str) -> list[tuple[int, int]]:
     return [(i, i + 1) for i in range(len(text))]
 
@@ -101,10 +105,13 @@ def test_checks_and_mapping_on_reviewable_fixtures() -> None:
 
 def test_quotes_keep_their_own_sources() -> None:
     provider = Mock()
-    provider.complete.return_value = model_reply(
-        "Submit claims within 30 days. Contractors are not eligible.",
-        sentences=(3, 1),
-    )
+    provider.complete.side_effect = [
+        model_reply(
+            "Submit claims within 30 days. Contractors are not eligible.",
+            sentences=(3, 1),
+        ),
+        subject_reply("yes"),
+    ]
     report = answer_retrieval(
         result(), Settings(docs_dir=Path(".")), provider=provider, offsets=offsets
     )
@@ -147,6 +154,40 @@ def test_strict_failures_never_emit_claims(raw: str, status: str, reason: str) -
     )
     assert (report.answer.status, report.reason) == (status, reason)
     assert not report.answer.claims and not report.answer.citations
+
+
+def test_quote_about_another_subject_is_withheld() -> None:
+    provider = Mock()
+    provider.complete.side_effect = [
+        model_reply("Submit claims within 30 days.", sentences=(1,)),
+        subject_reply("no"),
+    ]
+    report = answer_retrieval(
+        result(), Settings(docs_dir=Path(".")), provider=provider, offsets=offsets
+    )
+    assert report.reason == "different_subject"
+    assert report.answer.status == "insufficient_evidence"
+    assert not report.answer.claims and not report.answer.citations
+    # The quote alone may not name its subject, so its whole passage is supplied.
+    request = json.loads(provider.complete.call_args.args[0].user)
+    assert request == {
+        "passages": ["Submit claims within 30 days. Attach an itemized receipt."],
+        "quotes": ["Submit claims within 30 days."],
+        "question": "When are claims due?",
+    }
+
+
+def test_malformed_subject_reply_is_an_error_and_publishes_nothing() -> None:
+    provider = Mock()
+    provider.complete.side_effect = [
+        model_reply("Submit claims within 30 days.", sentences=(1,)),
+        "{}",
+    ]
+    report = answer_retrieval(
+        result(), Settings(docs_dir=Path(".")), provider=provider, offsets=offsets
+    )
+    assert report.failed and report.reason == "InvalidModelReply"
+    assert report.error_stage == "reply_validation" and not report.answer.claims
 
 
 @pytest.mark.parametrize(

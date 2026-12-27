@@ -46,6 +46,8 @@ CI_BASELINE = ROOT / "configs/evaluation/benefits-ci.baseline.json"
 
 class FirstSentence:
     def complete(self, prompt: GroundedPrompt, *, timeout_seconds: float) -> str:
+        if not prompt.quotes:  # The follow-up check that quotes fit the question.
+            return json.dumps({"asked": "", "quoted": "", "same": "yes"})
         return json.dumps(
             {
                 "fact": prompt.quotes[0].text,

@@ -3,16 +3,12 @@
 import json
 import re
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict
 
 from doc_grounded_rag.contracts import AnswerWithCitations, PackedContext
 from doc_grounded_rag.contracts.answer import Claim
 from doc_grounded_rag.contracts.generation import ModelReply
-from doc_grounded_rag.generate.llm_client import (
-    CompletionProvider,
-    InvalidModelReply,
-    request_completion,
-)
+from doc_grounded_rag.generate.llm_client import CompletionProvider, request_model
 from doc_grounded_rag.generate.prompt_builder import GroundedPrompt, object_schema
 from doc_grounded_rag.generate.sentences import split_sentences
 
@@ -122,12 +118,7 @@ def clarify_contrasting_rules(
             }
         ),
     )
-    try:
-        subjects = _Subjects.model_validate_json(
-            request_completion(prompt, provider)
-        ).subjects
-    except ValidationError as exc:
-        raise InvalidModelReply("Invalid clarification subjects") from exc
+    subjects = request_model(prompt, provider, _Subjects).subjects
     if len(subjects) != 2:
         return None
     for subject, own, other in (

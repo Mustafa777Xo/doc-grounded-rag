@@ -9,12 +9,12 @@
   "corpus_sha256": "1660b78bf77fd30db4226b65f3fdccbcefcf3066a5c7a3f7eea4d0b985ee1d2f",
   "dataset_id": "irs-p526-queries.v2",
   "description": "IRS Publication 526 (2025), Charitable Contributions, parsed from the committed public-domain PDF.",
-  "label_provenance": "Assistant-drafted from the extracted source text before any retrieval or generation run, except p526-dev-33 to 39, which were added after the first runs, and 40 to 65, near-miss questions and controls added for #81. Development data, not owner-reviewed and not held-out evidence.",
+  "label_provenance": "Assistant-drafted from the extracted source text before any retrieval or generation run, except p526-dev-33 to 39, which were added after the first runs, and 40 to 85, near-miss questions and controls added for #81. Development data, not owner-reviewed and not held-out evidence.",
   "queries_file": "queries.jsonl",
-  "queries_sha256": "9dc219ae8206cf4d426101a25bfd281598cebaf14f8be02387584ed91ecba255",
+  "queries_sha256": "ac7298d9164a738ebe10b97464f02cfe153e94b20f8bcf9a4e93804bb0730e15",
   "schema_version": "evaluation_dataset.v1",
   "split_counts": {
-    "dev": 65,
+    "dev": 85,
     "test": 17
   }
 }

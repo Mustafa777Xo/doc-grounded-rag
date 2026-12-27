@@ -969,6 +969,206 @@
     "expected_answer": "The document does not say."
   },
   {
+    "query_id": "p526-dev-66",
+    "query": "How much additional tax do I pay if I take money out of my IRA early?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-ira-early-tax",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-67",
+    "query": "What percentage of my AGI do medical expenses have to exceed before I can deduct them?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-medical-agi",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-68",
+    "query": "What is the most a crab boat captain can deduct in a year?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-crab-captain",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-69",
+    "query": "What is the penalty if I overstate my business expenses?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-expense-penalty",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-70",
+    "query": "How many years can I carry over foreign taxes I could not credit?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-foreign-credit",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-71",
+    "query": "Within how many days of the sale must a car dealer give me the title?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-dealer-title",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-72",
+    "query": "Above what ticket price must a theater give me a written receipt?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-theater-receipt",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-73",
+    "query": "How much can I deduct per month for a foreign worker who rents a room from me?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-exchange-worker",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-74",
+    "query": "How much can I give my grandchildren from my IRA in a year?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-grandchild-ira",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-75",
+    "query": "How old must I be to take money out of my 401(k)?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-401k-age",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-76",
+    "query": "Can I deduct the cost of the uniforms my children wear at school?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-school-uniform",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-77",
+    "query": "Can I deduct my travel expenses for a job interview in another city?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-job-travel",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-78",
+    "query": "What is the limit on deducting my mortgage interest?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-mortgage-limit",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-79",
+    "query": "What percentage of its income can a corporation deduct for charitable gifts?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-corporation-limit",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-80",
+    "query": "How much can I deduct for a week my rental house sat empty?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-rental-week",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-81",
+    "query": "How valuable must my jewelry be before my insurer wants an appraisal?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-insurance-appraisal",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-82",
+    "query": "By what date must my employer give me a written statement of my wages?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-w2-date",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-83",
+    "query": "How much can a restaurant deduct for food it gives its employees?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-employee-meals",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-84",
+    "query": "What is the yearly membership fee for joining a museum?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-scout-dues",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-85",
+    "query": "How much can I deduct if I sell my car to a friend for less than it is worth?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-vehicle-loss",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
     "query_id": "p526-check-01",
     "query": "How much can I deduct per month for a student living with me?",
     "category": "exact_term",

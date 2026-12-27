@@ -204,6 +204,7 @@ def evaluate(
                 "cache_prompt": False,
                 "response_format": "json_schema",
                 "quote_selection": "numbered_sentences.v1",
+                "subject_check": "cited_passages.v1",
                 "style": "concise",
             },
         }

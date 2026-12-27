@@ -6,16 +6,18 @@ replace them. They are **not** held-out evidence: a claim of improvement still
 needs a fresh question set under the
 [generalization protocol](../../../../docs/generalization-evaluation.md).
 
-The questions were drafted by an agent from the extracted source text before
-any retrieval or generation run, except seven near-miss unanswerable `dev`
-questions (33–39) added after the first runs to test abstention harder. For #81,
-12 controls (40–51) and 14 near-miss questions (52–65) were added before any run
-on them, and the dataset became `irs-p526-queries.v2`. The owner has not reviewed
-the questions.
+An agent drafted the questions from the extracted source text. The owner has not
+reviewed them. The first 32 `dev` questions and the check split predate every
+run. Later `dev` additions were:
+
+- 33–39, near-miss unanswerable questions, after the first runs.
+- 40–51, controls, and 52–85, near-miss questions, for #81. The last 20 were
+  written to be harder, after the first replay withheld 52–65. The dataset then
+  became `irs-p526-queries.v2`.
 
 | Split | Questions | Use |
 | --- | ---: | --- |
-| `dev` | 65 | Read freely while changing the answer stage |
+| `dev` | 85 | Read freely while changing the answer stage |
 | `test` | 17 | Check split. Run once on 2026-12-27 after the design was frozen ([results](../../../../docs/benchmarks/answer-stage/README.md)). Now exposed |
 
 ## Provenance

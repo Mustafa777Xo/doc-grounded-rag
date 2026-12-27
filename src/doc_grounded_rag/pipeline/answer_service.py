@@ -33,6 +33,7 @@ from doc_grounded_rag.generate.quote_selection import (
     clarify_contrasting_rules,
     supporting_quotes,
 )
+from doc_grounded_rag.generate.subject_check import answers_same_subject
 from doc_grounded_rag.logging import current_run_id, get_logger, run_scope
 
 
@@ -184,6 +185,10 @@ def answer_retrieval(
                 )
             ):
                 answer, reason = _withheld(clarification), "clarification_needed"
+            if answer.grounded and not answers_same_subject(
+                client, question, answer, context
+            ):
+                answer, reason = _withheld(_NO_ANSWER), "different_subject"
         if reason:
             logger.info(
                 "Abstained: %s",

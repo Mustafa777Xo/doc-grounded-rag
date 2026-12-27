@@ -117,7 +117,7 @@ def test_builder_reproduces_the_frozen_dataset_and_pin(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("dataset", "pin", "counts"),
     [
-        ("irs_p526_v1", "irs-p526-v1", {"dev": 65, "test": 17}),
+        ("irs_p526_v1", "irs-p526-v1", {"dev": 85, "test": 17}),
         ("faa_ac107_v1", "faa-ac107-v1", {"dev": 2, "test": 30}),
     ],
 )
