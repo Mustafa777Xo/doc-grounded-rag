@@ -32,9 +32,18 @@ unchanged. The answer stage was then rebuilt
   shown with a warning in `caution`. It adds two short model calls. Quality
   reports count false answers shown with a warning separately.
 
+### Fixed
+
+- Loading the cached embedding and reranker models no longer contacts Hugging
+  Face. `transformers` looked up the model name on every load, which could hold
+  up the first question for many minutes on a poor connection. No document
+  text was sent.
+
 ### Added
 
-
+- `scripts/start.py` sets up and opens the app with one command. It downloads
+  the pinned models, llama.cpp and Node.js, builds the UI, indexes the sample
+  document and runs the answer model while the app is open.
 - Agent-drafted question sets on IRS Publications 526 (102 questions) and 503
   (40), and FAA AC 107-2A (32).
 - Evaluation questions accept an `exception` category, and quality reports

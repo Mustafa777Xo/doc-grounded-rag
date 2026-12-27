@@ -67,8 +67,10 @@ None of this is scheduled.
    reliable: it caught 1 of 2 false answers and doubted 4 good ones. Then
    measure on a fresh held-out set. Keep the
    unanswerable cases in the gate: a change that adds false answers fails.
-3. **Reduce setup to one command.** Today a user installs llama.cpp, a GGUF,
-   the model cache and the lab build separately.
+3. **Try the one-command setup on Windows and Linux.** `scripts/start.py`
+   replaces the separate installs of llama.cpp, the answer model, the model
+   cache and the lab build. A first run has only been tested on an Apple
+   silicon Mac.
 4. **Add a simple Ask view over several PDFs.** The lab is a development tool
    and opens one uploaded document at a time.
 5. **Improve retrieval and widen input.** Start with stopwords in keyword

@@ -48,6 +48,7 @@ def static_checks() -> None:
         "src/",
         "tests/",
         "scripts/dev.py",
+        "scripts/start.py",
         "scripts/build_eval_fixture.py",
         "scripts/build_generalization_fixture.py",
         "scripts/tune_retrieval.py",
@@ -186,12 +187,7 @@ def models() -> None:
         [sys.executable, "-m", "pytest", "tests/integration", "-q"],
         cwd=ROOT,
         check=True,
-        env={
-            **os.environ,
-            "RUN_LOCAL_MODEL_TESTS": "1",
-            "HF_HUB_OFFLINE": "1",
-            "TRANSFORMERS_OFFLINE": "1",
-        },
+        env={**os.environ, "RUN_LOCAL_MODEL_TESTS": "1"},
     )
 
 

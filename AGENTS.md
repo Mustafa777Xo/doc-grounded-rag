@@ -45,7 +45,8 @@ uv run --locked --extra dev python scripts/dev.py smoke
   changes and smoke for ingestion/index changes; smoke verifies zero writes on
   the second indexing pass.
 - After prefetching pinned weights, `scripts/dev.py models` opts into both real
-  model integration tests with offline flags, without OS-specific shell syntax.
+  model integration tests, without OS-specific shell syntax. They block network
+  access, so load models through `model_cache.cached_model_path`, not by name.
 - Update uv.lock only for intentional dependency changes. Preserve .gitattributes:
   PDF line-ending conversion changes fixture bytes, offsets, and document hashes.
 - If host sandbox permissions block uv caches or test temporary directories,
@@ -263,6 +264,9 @@ real-model modes passed. These checks do not constitute human assessment.
 - `uv run --locked --extra dev python scripts/dev.py lab-build` runs npm ci and
   the typed production build. `lab-index` indexes the benefits fixture with
   cached real models. `lab` serves the built UI/API at http://127.0.0.1:8765.
+- `uv run --locked python scripts/start.py` is the end-user path: it downloads
+  the pinned models and tools, builds the UI and runs the lab with its answer
+  model. Keep its pins in step with the generation setup and `.node-version`.
 - `src/doc_grounded_rag/lab` adapts existing retrieval and metric services. Keep model and
   ranking logic in their original stages. The HTTP server binds to loopback;
   this is a development tool, not a public application server.

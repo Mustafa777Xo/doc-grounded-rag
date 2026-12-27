@@ -6,7 +6,42 @@ It is a local development tool built with React, TypeScript, and
 disclosures, review radios, and the evidence dialog use Headless UI primitives.
 Its Python adapter calls the existing retrieval service and ranking metrics.
 
-## Start on Windows, macOS, or Linux
+## Start with one command
+
+Install Git and uv, then run this from the repository root:
+
+```sh
+uv run --locked python scripts/start.py
+```
+
+It adds whatever is missing, starts the answer model and serves the lab at
+http://127.0.0.1:8765. Ctrl+C stops both.
+
+| Part | Where it goes | When it is skipped |
+| --- | --- | --- |
+| `.env` and `data/pdfs` | Repository root | Already there; an existing `.env` is never changed |
+| Embedding and reranker models | Hugging Face cache | Pinned revisions are cached |
+| Qwen3-4B answer model (2.5 GB) | `data/models/` | The pinned file is there |
+| llama.cpp `b12857` | `data/tools/` | Already unpacked |
+| Node.js and the UI build | `data/tools/`, `lab/dist` | `lab/dist` is newer than the UI source |
+| Sample index | `data/eval/benefits.sqlite` | It matches the embedding model |
+
+Pinned downloads exist for Apple silicon Macs, Linux (x86-64 and ARM) and
+Windows (x86-64). On Linux and Windows the answer model runs on the CPU, so
+answers take longer than on a Mac. llama.cpp and Node.js archives are checked
+against pinned SHA-256 values. An interrupted run continues when you repeat
+the command.
+
+| Message | What to do |
+| --- | --- |
+| Port 8765 is already in use | The app may already be open. Otherwise add `--port 8766` |
+| Port 8080 is already in use | Stop that program, or set `GENERATION_PORT` in `.env` |
+| The answer model did not start | Read `data/tools/llama-server.log`; the usual cause is too little free memory |
+
+To replace a damaged download, delete its folder under `data/tools/` or
+`data/models/` and run the command again.
+
+## Start each part yourself
 
 Install Git, uv, and Node.js 24.21.0 (pinned in `.node-version`, with npm).
 From the repository root, in PowerShell, bash, or zsh:

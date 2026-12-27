@@ -50,6 +50,21 @@ Closed at **v0.1.0** (2026-12-07); **v0.2.0** packages it as a reusable Python
 library. See the [changelog](CHANGELOG.md) for what each release includes, its
 evidence, and what it does not show. MIT licensed.
 
+## Start the app
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git,
+clone this repository, then run one command from its folder:
+
+```sh
+uv run --locked python scripts/start.py
+```
+
+Open the printed address, choose **Upload PDF** and ask a question. Press
+Ctrl+C to stop. The first run downloads the pinned models, llama.cpp and
+Node.js (about 3 GB), builds the app and indexes a sample document. Use the
+same command every time: later runs skip what is already there and work
+offline. [What it sets up, and troubleshooting](docs/lab.md#start-with-one-command)
+
 ## Install as a package
 
 Download the wheel from the [latest release](https://github.com/Mustafa777Xo/doc-grounded-rag/releases/latest)

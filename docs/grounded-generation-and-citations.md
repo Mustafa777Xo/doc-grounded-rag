@@ -168,7 +168,9 @@ It goes through the same validation as the local server.
 
 ## Run the answer pipeline
 
-Install llama.cpp for your OS and download the answer model. The recorded
+[`scripts/start.py`](lab.md#start-with-one-command) downloads the pinned model
+and llama.cpp build and runs the server while the app is open. To set them up
+yourself, install llama.cpp for your OS and download the answer model. The recorded
 results use build `b12857` and Qwen3-4B-Instruct-2507 Q4_K_M (Apache-2.0,
 2.5 GB), revision `a06e946bb6b655725eafa393f4a9745d460374c9`, SHA-256
 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`. Keep these
