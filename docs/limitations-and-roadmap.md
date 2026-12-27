@@ -54,9 +54,24 @@ concurrency limits and a separate deployment design. Model load, CPU
 contention and memory affect latency, and a stage timeout bounds the caller's
 wait while a native library call may continue until it returns.
 
-## Recommended order of work
+## Planned for v0.4.0
 
-The target user is one person querying their own PDFs on their own machine.
+The owner set this scope on 2026-12-27. The target user is still one person
+querying their own PDFs on their own machine.
+
+1. **API model providers.** Answer with a hosted model through the provider's
+   API, starting with OpenAI and Claude. The question and the retrieved
+   passages then leave the machine, so the app has to say so. Answers from a
+   new model need their own measurement on the same questions.
+2. **An Ask page that also sets up the app.** Add PDFs, choose a model and ask
+   across several documents in one place. The lab is a development tool and
+   opens one uploaded document at a time.
+3. **A desktop app, first for Windows, in Rust.** `scripts/start.py` already
+   installs the parts it needs, but its first run has only been tested on an
+   Apple silicon Mac.
+
+## Other recommended work
+
 None of this is scheduled.
 
 1. **Write new development questions.** The Sprint 7 questions are exposed and
@@ -67,13 +82,7 @@ None of this is scheduled.
    reliable: it caught 1 of 2 false answers and doubted 4 good ones. Then
    measure on a fresh held-out set. Keep the
    unanswerable cases in the gate: a change that adds false answers fails.
-3. **Try the one-command setup on Windows and Linux.** `scripts/start.py`
-   replaces the separate installs of llama.cpp, the answer model, the model
-   cache and the lab build. A first run has only been tested on an Apple
-   silicon Mac.
-4. **Add a simple Ask view over several PDFs.** The lab is a development tool
-   and opens one uploaded document at a time.
-5. **Improve retrieval and widen input.** Start with stopwords in keyword
+3. **Improve retrieval and widen input.** Start with stopwords in keyword
    search and the document title as search context (suggested in
    [#53](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/53), not yet
    measured), then OCR and other languages. Collect cold and warm latency on each target

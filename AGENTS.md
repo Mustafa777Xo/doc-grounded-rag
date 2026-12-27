@@ -219,6 +219,10 @@ and added package metadata and `dgrag-*` console commands. Historical
 records under docs/benchmarks/ and docs/sprints/ keep the old `rag` names
 for what ran at the time. Releases ship the wheel as a GitHub release asset;
 the owner chose not to publish to PyPI.
+v0.3.0 (2026-12-27) closes the Sprint 7, answer-stage and one-command setup
+work. The owner scoped v0.4.0 as API model providers (OpenAI and Claude first),
+an Ask page that also sets up the app, and a Windows desktop app in Rust; see
+[the roadmap](docs/limitations-and-roadmap.md#planned-for-v040).
 Sprint 7 (generalization on a new public-domain document) is complete on
 `dev` as of 2026-12-26; see the
 [sign-off](docs/sprints/SPRINT_7_EXECUTION_BOARD.md#sign-off-evidence). One exit

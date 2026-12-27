@@ -1,12 +1,15 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 — 2026-12-27
 
-Sprint 7 measured the unchanged pipeline on a document it had never seen:
-no false answers, and usable answers to 9 of 26 answerable questions
-([results](docs/benchmarks/s7-doi-telework/results.md)). Retrieval is
-unchanged. The answer stage was then rebuilt
-([measurements](docs/benchmarks/answer-stage/README.md)).
+One command sets up and opens the app, and a rebuilt answer stage withholds
+fewer answerable questions
+([measurements](docs/benchmarks/answer-stage/README.md)). The rebuild
+followed Sprint 7, which measured v0.2.0 on a document it had never seen: no
+false answers, but usable answers to only 9 of 26 answerable questions
+([results](docs/benchmarks/s7-doi-telework/results.md)). The new answer stage
+has been measured on development questions only, not on a fresh document.
+Retrieval results are unchanged.
 
 ### Breaking
 
@@ -55,6 +58,22 @@ unchanged. The answer stage was then rebuilt
   `configs/evaluation/doi-telework-v1.pin.json` before any run.
 - The lab's **Evaluations** tab shows a run's results by question category
   and opens a question of the served dataset in the Playground.
+
+### Verified
+
+On an Apple M2 Mac with 8 GB of memory, 2026-12-27:
+
+- `scripts/dev.py release`: 639 Python tests passed, two opt-in model tests
+  skipped, 91% coverage, and 15 browser tests. Both model tests pass
+  separately with the network blocked.
+- `scripts/dev.py demo` with the pinned 4B model: 16 of 16 questions, no false
+  answers and no regressions against the pinned baseline.
+- `scripts/start.py` from a fresh clone with empty caches, then again with
+  internet access cut off.
+- The wheel in a clean Python 3.12 environment: all eight commands start, and
+  ingest, index and retrieve return the correct passage.
+
+Not tested: a first run of `scripts/start.py` on Windows or Linux.
 
 ## v0.2.0 — 2026-12-08
 

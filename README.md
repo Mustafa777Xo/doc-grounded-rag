@@ -46,8 +46,9 @@ passages, review evaluation runs and diagnose unavailable dependencies.
 
 ## Status
 
-Closed at **v0.1.0** (2026-12-07); **v0.2.0** packages it as a reusable Python
-library. See the [changelog](CHANGELOG.md) for what each release includes, its
+**v0.3.0** (2026-12-27) sets up and opens the app with one command and
+rebuilds the answer stage. v0.4.0 is [planned](docs/limitations-and-roadmap.md#planned-for-v040).
+See the [changelog](CHANGELOG.md) for what each release includes, its
 evidence, and what it does not show. MIT licensed.
 
 ## Start the app
@@ -71,7 +72,7 @@ Download the wheel from the [latest release](https://github.com/Mustafa777Xo/doc
 and install it with Python 3.11 or 3.12:
 
 ```sh
-pip install doc_grounded_rag-0.2.0-py3-none-any.whl
+pip install doc_grounded_rag-0.3.0-py3-none-any.whl
 ```
 
 The package loads its embedding and reranker models from the local Hugging
@@ -111,10 +112,13 @@ The [operations runbook](docs/operations-runbook.md) covers readiness, release
 checks, and incident diagnosis. See the [engineering case study](docs/architecture-case-study.md)
 and [limitations and roadmap](docs/limitations-and-roadmap.md) for measured outcomes.
 
-On a policy document it had never seen, the default setup published no false
-answers but gave a usable answer to only 9 of 26 answerable questions
-([results](docs/benchmarks/s7-doi-telework/results.md)). Check the cited page
-before relying on an answer.
+On a policy document it had never seen, v0.2.0 published no false answers but
+gave a usable answer to only 9 of 26 answerable questions
+([results](docs/benchmarks/s7-doi-telework/results.md)). The answer stage in
+v0.3.0 gives more usable answers on development questions, but
+[some false answers remain](docs/benchmarks/answer-stage/README.md#wrong-subject-answers)
+and it has not been measured on a fresh document. Check the cited page before
+relying on an answer.
 
 ### Sprint 4 grounded answers
 

@@ -84,10 +84,10 @@ path = "src/doc_grounded_rag/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/doc_grounded_rag"]
 
-# Hatch reads .gitignore but not .git/info/exclude, where per-machine Claude
-# Code settings are excluded. Keep them out of source archives.
+# Hatch packs untracked files that .gitignore does not name, so per-machine
+# Claude Code and editor settings must be kept out of source archives here.
 [tool.hatch.build.targets.sdist]
-exclude = [".claude"]
+exclude = [".claude", ".vscode"]
 
 # tooling configs
 
