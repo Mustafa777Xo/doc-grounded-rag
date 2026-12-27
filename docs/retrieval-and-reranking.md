@@ -277,8 +277,8 @@ Prefetch the ADR's model artifacts once when network access is available:
 uv run --locked --extra dev dgrag-ops prefetch
 ```
 
-Then run the marked integration test using cached weights. It enables offline
-mode and disables fallback so missing models fail rather than count as success.
+Then run the marked integration test using cached weights. It blocks network
+access and disables fallback so missing models fail rather than count as success.
 
 ```sh
 # bash/zsh

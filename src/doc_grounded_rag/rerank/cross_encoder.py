@@ -8,6 +8,8 @@ from typing import Any, Protocol, cast
 
 import numpy as np
 
+from doc_grounded_rag.model_cache import cached_model_path
+
 
 class RerankerUnavailableError(RuntimeError):
     """The pinned local model could not be loaded."""
@@ -106,9 +108,12 @@ class LocalCrossEncoderScorer:
         )
 
 
-def _load_model(model_name: str, **kwargs: object) -> CrossEncoderModel:
+def _load_model(
+    model_name: str, *, revision: str, **kwargs: object
+) -> CrossEncoderModel:
     module = importlib.import_module("sentence_transformers")
     torch = importlib.import_module("torch")
     model_class = cast(Callable[..., CrossEncoderModel], module.CrossEncoder)
     # Preserve raw logits rather than a sigmoid transform of the relevance score.
-    return model_class(model_name, activation_fn=torch.nn.Identity(), **kwargs)
+    path = cached_model_path(model_name, revision)
+    return model_class(path, activation_fn=torch.nn.Identity(), **kwargs)
