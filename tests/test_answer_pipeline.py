@@ -78,8 +78,11 @@ def model_reply(
     )
 
 
-def subject_reply(same: str) -> str:
-    return json.dumps({"asked": "claims", "quoted": "claims", "same": same})
+def subject_replies(covered: str) -> list[str]:
+    return [
+        json.dumps({"covers": "medical claims"}),
+        json.dumps({"case": "claims", "covered": covered}),
+    ]
 
 
 def offsets(text: str) -> list[tuple[int, int]]:
@@ -110,7 +113,7 @@ def test_quotes_keep_their_own_sources() -> None:
             "Submit claims within 30 days. Contractors are not eligible.",
             sentences=(3, 1),
         ),
-        subject_reply("yes"),
+        *subject_replies("yes"),
     ]
     report = answer_retrieval(
         result(), Settings(docs_dir=Path(".")), provider=provider, offsets=offsets
@@ -160,7 +163,7 @@ def test_quote_about_another_subject_is_withheld() -> None:
     provider = Mock()
     provider.complete.side_effect = [
         model_reply("Submit claims within 30 days.", sentences=(1,)),
-        subject_reply("no"),
+        *subject_replies("no"),
     ]
     report = answer_retrieval(
         result(), Settings(docs_dir=Path(".")), provider=provider, offsets=offsets
@@ -168,10 +171,16 @@ def test_quote_about_another_subject_is_withheld() -> None:
     assert report.reason == "different_subject"
     assert report.answer.status == "insufficient_evidence"
     assert not report.answer.claims and not report.answer.citations
-    # The quote alone may not name its subject, so its whole passage is supplied.
-    request = json.loads(provider.complete.call_args.args[0].user)
-    assert request == {
+    # Neither call sees both the question and the passages.
+    _, scope, case = (
+        json.loads(call.args[0].user) for call in provider.complete.call_args_list
+    )
+    assert scope == {
         "passages": ["Submit claims within 30 days. Attach an itemized receipt."],
+        "quotes": ["Submit claims within 30 days."],
+    }
+    assert case == {
+        "covers": "medical claims",
         "quotes": ["Submit claims within 30 days."],
         "question": "When are claims due?",
     }

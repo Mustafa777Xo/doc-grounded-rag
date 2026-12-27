@@ -46,8 +46,11 @@ CI_BASELINE = ROOT / "configs/evaluation/benefits-ci.baseline.json"
 
 class FirstSentence:
     def complete(self, prompt: GroundedPrompt, *, timeout_seconds: float) -> str:
-        if not prompt.quotes:  # The follow-up check that quotes fit the question.
-            return json.dumps({"asked": "", "quoted": "", "same": "yes"})
+        # The follow-up check that quotes cover the question has no numbered quotes.
+        if not prompt.quotes:
+            if prompt.response_schema["required"] == ["covers"]:
+                return json.dumps({"covers": "claims"})
+            return json.dumps({"case": "claims", "covered": "yes"})
         return json.dumps(
             {
                 "fact": prompt.quotes[0].text,
