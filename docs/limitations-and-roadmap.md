@@ -25,7 +25,10 @@ On 2026-12-27 a new answer stage and a 4B model were measured on development
 questions about IRS Publication 526. Usable answers rose from 7 to 18 of 23
 direct questions, and from 3 to 10 of 12 on questions kept aside until the end.
 False answers fell from 4 to 1 across both sets, but the one is new: a business
-mileage question got the charity rate. It is not held-out evidence.
+mileage question got the charity rate. It is not held-out evidence. That answer
+now carries a warning, but the check behind it misses some wrong subjects and
+doubts some good answers
+([#81](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/81)).
 [Full results](benchmarks/answer-stage/README.md).
 
 ## Known limitations
@@ -60,9 +63,9 @@ None of this is scheduled.
    must not be tuned against. Every fix below needs separate development
    questions, and a later claim of improvement needs another fresh held-out
    set under the [protocol](generalization-evaluation.md).
-2. **Finish the answer stage.** Stop answers about a neighboring subject, such
-   as the charity rate for a business question, using new near-miss
-   development questions. Then measure on a fresh held-out set. Keep the
+2. **Finish the answer stage.** Make the wrong-subject warning (#81) more
+   reliable: it caught 1 of 2 false answers and doubted 4 good ones. Then
+   measure on a fresh held-out set. Keep the
    unanswerable cases in the gate: a change that adds false answers fails.
 3. **Reduce setup to one command.** Today a user installs llama.cpp, a GGUF,
    the model cache and the lab build separately.

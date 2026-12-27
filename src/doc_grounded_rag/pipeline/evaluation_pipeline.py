@@ -115,6 +115,7 @@ def evaluate(
             answer.context,
             chunks,
             clarification_requested=answer.reason == "clarification_needed",
+            cautioned=answer.caution is not None,
         )
         hits = (
             {c.chunk.chunk_id for c in record.result.candidates[:k]}

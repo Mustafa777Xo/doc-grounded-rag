@@ -48,7 +48,7 @@ its daemon thread. It holds its one stage slot until it returns. New work
 cannot accumulate behind a stalled model, and a failed embedding batch
 cannot reach the writer. Restart the local process if a lane remains busy.
 Lightweight in-process stages check elapsed time at completion. Local chat
-defaults to a 60 s socket timeout with a maximum of two attempts on transient
+defaults to a 180 s socket timeout with a maximum of two attempts on transient
 transport failures and bounded exponential backoff. Permanent provider errors
 and invalid replies surface immediately. The demo's separate process limit
 covers the whole evaluation, including preflight and model startup.

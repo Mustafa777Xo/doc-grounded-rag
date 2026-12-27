@@ -114,6 +114,8 @@ export type Generation = {
     budget_limited: boolean;
   } | null;
   reason: string | null;
+  // Missing in runs saved before answers could carry a warning.
+  caution?: string | null;
   error_stage: string | null;
   model: string;
   input_tokens: number | null;

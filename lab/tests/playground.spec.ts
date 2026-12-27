@@ -165,6 +165,7 @@ async function mock(
     missing?: boolean;
     failure?: boolean;
     differentRanks?: boolean;
+    caution?: string;
   } = {},
 ) {
   const reviews: any[] = [];
@@ -217,6 +218,7 @@ async function mock(
                   token_count: 5,
                   budget_limited: true,
                 },
+                caution: options.caution ?? null,
                 model: "test",
                 input_tokens: 12,
                 output_tokens: 8,
@@ -331,6 +333,19 @@ test("inspects the packed citation from a generated answer on a narrow screen", 
   await expect(ref).toBeFocused();
   await answer.getByText("Packed context and diagnostics (1)").click();
   await expect(answer).toContainText("12 input tokens");
+  await expect(answer.getByRole("note")).toHaveCount(0);
+});
+
+test("shows a warning beside an answer that may be about something else", async ({
+  page,
+}) => {
+  const caution =
+    "This may not answer your question. The quoted passage covers: charity driving.";
+  await mock(page, { caution });
+  await page.getByRole("button", { name: "Generate answer" }).click();
+  const answer = page.getByRole("region", { name: "Answer inspection" });
+  await expect(answer.getByRole("note")).toHaveText(caution);
+  await expect(answer.locator(".answer-claim")).toContainText("A cited claim.");
 });
 
 test("saves source review independently and restores it after reload", async ({

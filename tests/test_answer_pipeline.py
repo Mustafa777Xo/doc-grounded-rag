@@ -125,7 +125,7 @@ def test_quotes_keep_their_own_sources() -> None:
         (c.citation_id, c.page, c.char_start, c.chunk_id)
         for c in report.answer.citations
     ] == [("c1", 0, 20, "ch0"), ("c2", 1, 20, "ch1")]
-    assert report.to_dict()["citation_count"] == 2
+    assert report.to_dict()["citation_count"] == 2 and report.caution is None
 
 
 @pytest.mark.parametrize(
@@ -159,7 +159,7 @@ def test_strict_failures_never_emit_claims(raw: str, status: str, reason: str) -
     assert not report.answer.claims and not report.answer.citations
 
 
-def test_quote_about_another_subject_is_withheld() -> None:
+def test_quote_about_another_subject_is_shown_with_a_caution() -> None:
     provider = Mock()
     provider.complete.side_effect = [
         model_reply("Submit claims within 30 days.", sentences=(1,)),
@@ -168,9 +168,11 @@ def test_quote_about_another_subject_is_withheld() -> None:
     report = answer_retrieval(
         result(), Settings(docs_dir=Path(".")), provider=provider, offsets=offsets
     )
-    assert report.reason == "different_subject"
-    assert report.answer.status == "insufficient_evidence"
-    assert not report.answer.claims and not report.answer.citations
+    assert report.answer.answer_text == "Submit claims within 30 days."
+    assert report.answer.grounded and report.reason is None
+    assert report.to_dict()["caution"] == (
+        "This may not answer your question. The quoted passage covers: medical claims."
+    )
     # Neither call sees both the question and the passages.
     _, scope, case = (
         json.loads(call.args[0].user) for call in provider.complete.call_args_list

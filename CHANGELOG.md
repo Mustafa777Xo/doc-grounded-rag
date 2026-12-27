@@ -28,11 +28,15 @@ unchanged. The answer stage was then rebuilt
 - A question that does not say which case it means can get a specific
   clarifying question.
 - The default generation timeout is 180 s, for CPU-only machines.
+- An answer whose quotes seem to be about something other than the question is
+  shown with a warning in `caution`. It adds two short model calls. Quality
+  reports count false answers shown with a warning separately.
 
 ### Added
 
 
-- IRS Publication 526 development corpus with 56 agent-drafted questions.
+- Agent-drafted question sets on IRS Publications 526 (102 questions) and 503
+  (40), and FAA AC 107-2A (32).
 - Evaluation questions accept an `exception` category, and quality reports
   include a per-category table (`by_category`).
 - `doc_grounded_rag.eval.fixture` resolves page-and-quote labels to chunks and

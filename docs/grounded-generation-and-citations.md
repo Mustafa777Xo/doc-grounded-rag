@@ -218,6 +218,20 @@ facts whose only source sentence was cut at a passage boundary.
 A quote is also withheld when another packed sentence has otherwise identical
 wording with a different number or an explicit `not`.
 
+A true quote can still be about the wrong subject. "You can use a rate of 14
+cents a mile" does not say which driving it covers. Two short model calls check
+this. The first sees the quotes and their passages and
+names what they cover. The second sees that, the quotes and the question, and
+decides whether the question falls within it. They are separate because a model
+shown the question and the passages together read "business driving" as driving
+for charity. If the question is not covered, the answer is still published, and
+`caution` says what the quoted passage covers. The lab shows it above the
+answer. It is a warning because the check also doubts some good answers and
+misses some wrong ones
+([measurements](benchmarks/answer-stage/README.md#wrong-subject-answers)). The
+calls add about 3.5 s. The description in the warning is written by the model,
+not quoted from the source.
+
 An `ambiguous` reply is shown as the model's clarifying question. When the
 question is only "What is the deadline?", the prompt also notes that it does
 not say which one. The model still decides from the passages. For yes/no
@@ -225,7 +239,7 @@ questions, the local adapter also looks for a passage with opposing wording on
 the same terms. It asks which subject the user meant only if it can verify
 distinct subject phrases in the two quotes and the user has not already named
 one. Clarifications use the insufficient-evidence status, with reason
-`clarification_needed`. Reported token usage includes the additional call.
+`clarification_needed`. Reported token usage includes the additional calls.
 
 An empty context, or one with no quotable sentence, bypasses generation.
 Malformed replies produce a generation error. The response schema prevents them
@@ -237,6 +251,6 @@ that pass the conflict check. Both are null when there are no quotes.
 `flagged_claims` uses one-based positions. The published answer is always under
 `answer`; `proposed_reply` is diagnostic and can contain a rejected fact.
 
-These checks measure textual support. A true quotation can answer the wrong
-question or omit a condition stated elsewhere. Relevance and multi-hop
+These checks measure textual support. The subject check is a model's judgment
+and can be wrong. A true quotation can also omit a condition stated elsewhere. Relevance and multi-hop
 reasoning still depend on retrieval, the model and source review.

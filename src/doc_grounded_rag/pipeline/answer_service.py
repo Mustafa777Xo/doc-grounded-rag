@@ -33,7 +33,7 @@ from doc_grounded_rag.generate.quote_selection import (
     clarify_contrasting_rules,
     supporting_quotes,
 )
-from doc_grounded_rag.generate.subject_check import covers_question
+from doc_grounded_rag.generate.subject_check import mismatched_scope
 from doc_grounded_rag.logging import current_run_id, get_logger, run_scope
 
 
@@ -48,6 +48,8 @@ class AnswerReport(BaseModel):
     faithfulness: Faithfulness | None = None
     proposed_reply: ModelReply | None = None
     reason: str | None = None
+    # A warning to show beside a published answer. The answer itself is unchanged.
+    caution: str | None = None
     error_stage: str | None = None
     input_tokens: int | None = None
     output_tokens: int | None = None
@@ -135,6 +137,7 @@ def answer_retrieval(
     context = None
     checks = None
     reply = None
+    caution = None
     inputs = outputs = None
 
     def usage(prompt_tokens: int, completion_tokens: int) -> None:
@@ -185,10 +188,13 @@ def answer_retrieval(
                 )
             ):
                 answer, reason = _withheld(clarification), "clarification_needed"
-            if answer.grounded and not covers_question(
-                client, question, answer, context
+            if answer.grounded and (
+                covers := mismatched_scope(client, question, answer, context)
             ):
-                answer, reason = _withheld(_NO_ANSWER), "different_subject"
+                caution = (
+                    "This may not answer your question. The quoted passage covers: "
+                    f"{covers.rstrip('.')}."
+                )
         if reason:
             logger.info(
                 "Abstained: %s",
@@ -205,6 +211,7 @@ def answer_retrieval(
             model=settings.generation_model,
             answer=answer,
             reason=reason,
+            caution=caution,
         )
     except Exception as exc:
         if isinstance(exc, InvalidModelReply):

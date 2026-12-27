@@ -28,11 +28,53 @@ The rule for this work was that a change adding false answers fails. Across
 both splits false answers fell from 4 to 1, but **the check split gained one, so
 the rule was not met there**. "What is the mileage rate for business driving?"
 was answered with the 14-cent charity rate. Nothing was changed in response,
-because tuning on that question would spend the check split.
+because tuning on that question would spend the check split. The
+[follow-up](#wrong-subject-answers) adds a warning to that answer.
 
 The [benefits regression gate](../../../configs/evaluation/benefits-qwen-dev-quality.baseline.json)
 passes with no regressions: 12 of 12 direct questions answered, both ambiguous
 questions asked back, both unanswerable ones withheld.
+
+## Wrong-subject answers
+
+Follow-up for [#81](https://github.com/Mustafa777Xo/doc-grounded-rag/issues/81),
+same host, model and date. Two more model calls judge whether the quotes cover
+the question ([how it works](../../grounded-generation-and-citations.md#strict-grounding-and-interpretation)).
+
+The first version used one call that saw the question and the passages
+together. On the [FAA check set](../../../tests/fixtures/evaluation/faa_ac107_v1/README.md)
+it stopped one of two false answers in 16 unanswerable questions and no correct
+answer, but it still accepted the business mileage answer above. The final version
+splits the call in two. It was chosen on development cases that included the FAA
+results and that mileage question, then run once on
+[IRS Publication 503](../../../tests/fixtures/evaluation/irs_p503_v1/README.md),
+a document no earlier run had used.
+
+| Final version | Questions | False answers caught | False answers missed | Good answers doubted |
+| --- | ---: | ---: | ---: | ---: |
+| p526 dev (replay) | 85 | 0 | 1 | 1 |
+| p526 check (replay, exposed) | 17 | 1 | 0 | 0 |
+| Benefits dev | 16 | 0 | 0 | 0 |
+| p503 check | 39 | 0 | 0 | 3 |
+
+Without the check, 2 of the 75 unanswerable questions in these sets get a false
+answer. All 24 in the p503 check were already withheld, so there the check only
+doubted 3 of 13 good answers. **It does more harm than good as a filter**, so
+the owner chose on 2026-12-27 to show a warning and publish the answer. The
+runs above withheld doubted answers. The later change shows them with a warning
+and leaves the judgment itself as it was.
+
+Quality reports count `cautioned_false_answers` apart from `false_answers`, and
+`cautioned_answerable` for answerable questions shown with a warning. The
+regression gate fails if either kind of false answer increases. Baselines
+written before this change do not gate the first.
+
+Missed on dev: "How much can I deduct for a week my rental house sat empty?"
+gets a rule about donated property. In side tests, the final version also accepted
+the part 107 speed limit for a hobbyist flying under the recreational rules.
+
+A live lab run on 2026-12-27 with the real model showed the warning on the
+business mileage and relief-charity questions and none on the whaling question.
 
 ## Still wrong
 
@@ -45,7 +87,9 @@ questions asked back, both unanswerable ones withheld.
 
 The new prompt needs the stronger model. With the 1.5B it withheld 19 of 23
 direct dev questions. In trial replays with prompt caching a question
-often took 6–14 s. The recorded runs disable caching and took about 25 s. Two questions on the CPU
+often took 6–14 s. The recorded runs disable caching and took about 25 s. The later subject-check
+runs, also without caching, had a median near 9 s on the same machine, so
+these times depend heavily on its load. Two questions on the CPU
 alone took 48 and 65 s, the second with two model calls.
 
 ## Runs
@@ -60,6 +104,10 @@ Artifacts stay under ignored `eval/runs/`.
 | `243d5aca4d2742fd926b84d8a70dadef` | Before | p526 dev |
 | `f07d8a1e9f8445e2976dae71510ea79d` | Before | p526 check |
 | `bfdb7bf8f00a4f8ba0481a2fae7948ee` | New code, 1.5B | p526 dev |
+| `86d5f08742b849f191cac4d353e1c63d` | Subject check, first version (`f2a8230`) | FAA check |
+| `2dcdaa23231646f5ab144d1c73d1b905` | Subject check, first version | benefits dev |
+| `0b23e411176b4051a2966f8831afeaa5` | Subject check, final version (`01f7676`) | p503 check |
+| `48d49e6404ac400fa783c60ae7e185e0` | Subject check, final version | benefits dev |
 
 After these runs the default generation timeout changed from 60 to 180 s. The
 dataset manifest's provenance note was also corrected, so its pin differs from

@@ -1,4 +1,4 @@
-"""Check that published quotes are about the subject the question asks about."""
+"""Notice when published quotes are about something other than the question."""
 
 import json
 from typing import Literal
@@ -45,13 +45,13 @@ class _Case(BaseModel):
     covered: Literal["yes", "no"]
 
 
-def covers_question(
+def mismatched_scope(
     provider: CompletionProvider,
     question: str,
     answer: AnswerWithCitations,
     context: PackedContext,
-) -> bool:
-    """Ask what the quotes cover, then whether the question falls within that.
+) -> str | None:
+    """Return what the quotes cover if the question seems to fall outside it.
 
     "You can use a rate of 14 cents a mile" does not say which driving it covers;
     only the passage around it does. The two calls stay separate because a model
@@ -86,4 +86,4 @@ def covers_question(
             }
         ),
     )
-    return request_model(case, provider, _Case).covered == "yes"
+    return covers if request_model(case, provider, _Case).covered == "no" else None

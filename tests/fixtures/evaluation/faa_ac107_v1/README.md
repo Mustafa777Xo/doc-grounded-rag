@@ -7,7 +7,7 @@ The owner has not reviewed them.
 
 | Split | Questions | Use |
 | --- | ---: | --- |
-| `test` | 30 | 14 answerable controls (01–14) and 16 near-miss questions the document does not answer (15–30). Do not read results or tune on them |
+| `test` | 30 | 14 answerable controls (01–14) and 16 near-miss questions the document does not answer (15–30). Run once on 2026-12-27 ([results](../../../../docs/benchmarks/answer-stage/README.md#wrong-subject-answers)), then used as development data. Now exposed |
 | `dev` | 2 | Wiring checks |
 
 ## Provenance

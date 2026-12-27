@@ -156,6 +156,10 @@ def test_ci_pipeline_matches_pinned_floor(tmp_path: Path) -> None:
         report.baseline.metrics["off_label_claims"] or 0
     ) + 1
     assert compare(report.baseline, wrong_source)[0].startswith("off_label_claims")
+    # Moving a wrong answer behind a warning does not hide a new one.
+    warned = report.baseline.model_copy(deep=True)
+    warned.metrics["cautioned_false_answers"] = 1
+    assert compare(report.baseline, warned)[0].startswith("cautioned_false_answers")
     file = tmp_path / "degraded.json"
     file.write_text(degraded.model_dump_json())
     assert (
@@ -266,6 +270,10 @@ def test_source_integrity_and_outcomes() -> None:
         == "correct_abstention"
     )
     assert score_answer(no_answer, answer, context, chunks).outcome == "false_answer"
+    warned = score_answer(no_answer, answer, context, chunks, cautioned=True)
+    assert warned.outcome == "cautioned_false_answer" and warned.cautioned
+    warned = score_answer(q, answer, context, chunks, cautioned=True)
+    assert warned.outcome == "answered" and warned.cautioned
     assert (
         score_answer(
             no_answer,

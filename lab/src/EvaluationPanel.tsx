@@ -39,6 +39,8 @@ const metrics: Record<string, string> = {
   faithfulness: "Sentence support",
   false_abstentions: "False abstentions",
   false_answers: "False answers",
+  cautioned_false_answers: "False answers with a warning",
+  cautioned_answerable: "Answerable questions with a warning",
   pipeline_errors: "Pipeline errors",
 };
 const categoryColumns: [string, string][] = [
@@ -49,6 +51,7 @@ const categoryColumns: [string, string][] = [
   ["false_abstentions", "False abstentions"],
   ["correct_abstentions", "Correct abstentions"],
   ["false_answers", "False answers"],
+  ["cautioned_false_answers", "False answers with a warning"],
   ["ambiguous_clarifications_requested", "Clarifications"],
   ["pipeline_errors", "Pipeline errors"],
 ];

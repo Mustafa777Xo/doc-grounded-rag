@@ -8,7 +8,7 @@ owner has not reviewed them.
 
 | Split | Questions | Use |
 | --- | ---: | --- |
-| `test` | 39 | 15 answerable controls (01–15) and 24 near-miss questions the document does not answer (16–39) |
+| `test` | 39 | 15 answerable controls (01–15) and 24 near-miss questions the document does not answer (16–39). Run once on 2026-12-27 ([results](../../../../docs/benchmarks/answer-stage/README.md#wrong-subject-answers)). Now exposed |
 | `dev` | 1 | Wiring check |
 
 ## Provenance

@@ -124,7 +124,8 @@ Configuration and data preflight failures exit before publishing a run.
   includes ambiguous questions with a clarification reference. Inspect their
   diagnosis before deciding whether an abstention was appropriate. Provider
   failures count as errors. No-answer cases distinguish correct abstention
-  from an answer the system should have withheld.
+  from an answer the system should have withheld. One shown with a
+  warning counts under `cautioned_false_answers`, not `false_answers`.
 - **Ambiguous questions** also have a separate outcome and denominator.
   A fully supported alternatives answer covers every labeled interpretation
   with validated source sentences. For a multi-sentence excerpt, each fragment
