@@ -1,0 +1,503 @@
+[
+  {
+    "query_id": "p503-dev-01",
+    "query": "How long must my spouse have lived elsewhere for me to count as unmarried for this credit?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "apart",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "Y our spouse doesn't live in your home for the last 6"
+      }
+    ],
+    "expected_answer": "The last 6 months of the year."
+  },
+  {
+    "query_id": "p503-check-01",
+    "query": "What is the highest percentage of care expenses the credit can be?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "rate",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 1,
+        "grade": 3,
+        "quote": "The credit can be up to 35%"
+      }
+    ],
+    "expected_answer": "35%."
+  },
+  {
+    "query_id": "p503-check-02",
+    "query": "How much of my daycare bill can I count if I have one child?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "one-child-limit",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 11,
+        "grade": 3,
+        "quote": "This limit is $3,000 if you had one qualifying person"
+      }
+    ],
+    "expected_answer": "$3,000 a year."
+  },
+  {
+    "query_id": "p503-check-03",
+    "query": "How much employer dependent care assistance can be excluded from income?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "exclusion",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "program is $5,000 ($2,500 if married filing separately)"
+      }
+    ],
+    "expected_answer": "$5,000 ($2,500 if married filing separately)."
+  },
+  {
+    "query_id": "p503-check-04",
+    "query": "Until what age does my child count for the care credit?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "child-age",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 2,
+        "grade": 3,
+        "quote": "was under age 13 when the care was provided"
+      }
+    ],
+    "expected_answer": "Under 13 when the care was provided."
+  },
+  {
+    "query_id": "p503-check-05",
+    "query": "Does sleepaway camp count as a work-related expense?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "sleepaway",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "overnight camp isn't considered a work-related expense"
+      }
+    ],
+    "expected_answer": "No."
+  },
+  {
+    "query_id": "p503-check-06",
+    "query": "When does an unused ITIN expire?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "itin",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 2,
+        "grade": 3,
+        "quote": "pires on December 31 of the third consecutive tax year"
+      }
+    ],
+    "expected_answer": "December 31 of the third consecutive tax year it isn't used."
+  },
+  {
+    "query_id": "p503-check-07",
+    "query": "I took a week off work but still paid daycare. Do I have to leave that week out?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "vacation",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 5,
+        "grade": 3,
+        "quote": "An absence of 2 weeks or less is a short, temporary ab- sence"
+      }
+    ],
+    "expected_answer": "No, an absence of 2 weeks or less is a short, temporary absence."
+  },
+  {
+    "query_id": "p503-check-08",
+    "query": "How many people must a place care for to be a dependent care center?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "center-size",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "provides care for more than six persons"
+      }
+    ],
+    "expected_answer": "More than six."
+  },
+  {
+    "query_id": "p503-check-09",
+    "query": "How many months must my spouse be enrolled to count as a full-time student?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "student-months",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 3,
+        "grade": 3,
+        "quote": "some part of each of 5 calendar months during the year"
+      }
+    ],
+    "expected_answer": "Some part of each of 5 calendar months."
+  },
+  {
+    "query_id": "p503-check-10",
+    "query": "How much monthly income is a full-time student spouse treated as earning if we have one child?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "deemed-income",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "considered to be at least $250 if there is one qualifying person"
+      }
+    ],
+    "expected_answer": "At least $250."
+  },
+  {
+    "query_id": "p503-check-11",
+    "query": "Which form can I use to ask my care provider for their taxpayer number?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "w10",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 8,
+        "grade": 3,
+        "quote": "Y ou can use Form W-10 to re- quest the required information"
+      }
+    ],
+    "expected_answer": "Form W-10."
+  },
+  {
+    "query_id": "p503-check-12",
+    "query": "Can I claim care expenses while I do unpaid volunteer work?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "volunteer",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 5,
+        "grade": 3,
+        "quote": "you aren't considered to be working if you do unpaid volunteer work"
+      }
+    ],
+    "expected_answer": "No, volunteer work doesn't count as working."
+  },
+  {
+    "query_id": "p503-check-13",
+    "query": "Can I count what I pay my 17-year-old child to babysit?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "older-child",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "under age 19 at the end of the year"
+      }
+    ],
+    "expected_answer": "No."
+  },
+  {
+    "query_id": "p503-check-14",
+    "query": "I lost my deposit at a preschool we never used. Does it count?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "deposit",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "The forfeited deposit isn't for care"
+      }
+    ],
+    "expected_answer": "No."
+  },
+  {
+    "query_id": "p503-check-15",
+    "query": "Which box of my W-2 shows my dependent care benefits?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "w2-box",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "showing in box 10 the to- tal amount of dependent care benefits"
+      },
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "they should be shown in box 10 of your Form W-2"
+      }
+    ],
+    "expected_answer": "Box 10."
+  },
+  {
+    "query_id": "p503-check-16",
+    "query": "How much can I put into a health care flexible spending account each year?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-health-fsa",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-17",
+    "query": "How much college tuition can I count toward an education credit?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-college-limit",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-18",
+    "query": "Until what age does my child count for the child tax credit?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-child-tax-credit-age",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-19",
+    "query": "How much income can I have before I must file a tax return?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-filing-threshold",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-20",
+    "query": "How old does a nanny have to be before I can legally hire one?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-nanny-age",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-21",
+    "query": "How many months must I be enrolled to get financial aid?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-aid-months",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-22",
+    "query": "How long can I be absent from work before my employer can fire me?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-job-absence",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-23",
+    "query": "How many children can a babysitter legally watch at once?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-home-daycare",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-24",
+    "query": "What percentage of my medical bills can I claim as a credit?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-medical-percent",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-25",
+    "query": "How many hours a day must I work for my job to count as full time?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-full-time-job",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-26",
+    "query": "When does an unused employer identification number expire?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-ein-expiry",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-27",
+    "query": "How long must we live apart before I can file for divorce?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-divorce-wait",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-28",
+    "query": "What is the dollar limit for adoption expenses?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-adoption-limit",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-29",
+    "query": "How much alimony can I deduct each year?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-alimony",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-30",
+    "query": "How much is a daycare center fined for breaking state rules?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-center-fine",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-31",
+    "query": "Which box of my W-2 shows what my health insurance cost?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-w2-health",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-32",
+    "query": "How many nights must my child stay with me before I can get child support?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-support-nights",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-33",
+    "query": "How much tuition assistance can my employer give me tax free?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-tuition-benefit",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-34",
+    "query": "What is the least I can pay a nanny per hour?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-nanny-wage",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-35",
+    "query": "At what age can my child legally stay home alone?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-home-alone",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-36",
+    "query": "How much can I deduct for my child's sports club membership?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-sports-club",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-37",
+    "query": "How much monthly disability pay will I receive if I cannot care for myself?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-disability-pay",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-38",
+    "query": "My landlord kept my security deposit. Can I deduct it?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-landlord-deposit",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p503-check-39",
+    "query": "For how many weeks does my employer have to give me sick pay?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-sick-pay",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  }
+]

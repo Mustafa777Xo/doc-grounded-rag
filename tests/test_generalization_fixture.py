@@ -119,6 +119,7 @@ def test_builder_reproduces_the_frozen_dataset_and_pin(tmp_path: Path) -> None:
     [
         ("irs_p526_v1", "irs-p526-v1", {"dev": 85, "test": 17}),
         ("faa_ac107_v1", "faa-ac107-v1", {"dev": 2, "test": 30}),
+        ("irs_p503_v1", "irs-p503-v1", {"dev": 1, "test": 39}),
     ],
 )
 def test_builder_reproduces_the_answer_stage_datasets(

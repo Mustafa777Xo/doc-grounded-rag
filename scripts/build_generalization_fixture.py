@@ -63,6 +63,20 @@ SOURCES = {
             "not held-out evidence."
         ),
     ),
+    "irs_p503_v1": Source(
+        pdf="irs-p503-dependent-care-2025.pdf",
+        sha256="3a00d0c1a1d6d3a88afdf418b79873f95f6d2de584c330ec67647139c09c5532",
+        dataset_id="irs-p503-queries.v1",
+        corpus_id="irs-p503-2025.v1",
+        description=(
+            "IRS Publication 503 (2025), Child and Dependent Care Expenses, parsed "
+            "from the committed public-domain PDF."
+        ),
+        label_provenance=(
+            "Assistant-drafted from the extracted source text and frozen before "
+            "any retrieval or generation run on this document. Not owner-reviewed."
+        ),
+    ),
     "faa_ac107_v1": Source(
         pdf="faa-ac-107-2a-small-uas.pdf",
         sha256="9787897fb128e26a737b2d429cca57b83a81cfe2f0019a852f72111ee0b559d5",
