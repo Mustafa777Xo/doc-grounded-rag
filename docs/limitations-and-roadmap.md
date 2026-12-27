@@ -19,7 +19,19 @@ This is one document, one run and one host, so the counts are not a general
 accuracy estimate. The familiar benefits set scores much higher because it was
 used during development.
 
+## What the answer-stage work changed
+
+On 2026-12-27 a new answer stage and a 4B model were measured on development
+questions about IRS Publication 526. Usable answers rose from 7 to 18 of 23
+direct questions, and from 3 to 10 of 12 on questions kept aside until the end.
+False answers fell from 4 to 1 across both sets, but the one is new: a business
+mileage question got the charity rate. It is not held-out evidence.
+[Full results](benchmarks/answer-stage/README.md).
+
 ## Known limitations
+
+The table lists what Sprint 7 found. The answer-stage work addresses #74–#79 in
+part or in full; the linked results list what is still wrong.
 
 | Limitation | Issue |
 | --- | --- |
@@ -48,9 +60,9 @@ None of this is scheduled.
    must not be tuned against. Every fix below needs separate development
    questions, and a later claim of improvement needs another fresh held-out
    set under the [protocol](generalization-evaluation.md).
-2. **Fix the answer stage.** Compare a stronger local answer model with the
-   current 1.5B one, and test recovery from malformed replies, heading
-   filtering and answers built from more than one quote. Keep the
+2. **Finish the answer stage.** Stop answers about a neighboring subject, such
+   as the charity rate for a business question, using new near-miss
+   development questions. Then measure on a fresh held-out set. Keep the
    unanswerable cases in the gate: a change that adds false answers fails.
 3. **Reduce setup to one command.** Today a user installs llama.cpp, a GGUF,
    the model cache and the lab build separately.

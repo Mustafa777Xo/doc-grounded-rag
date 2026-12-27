@@ -1,6 +1,5 @@
 """Assemble and validate an answer to one successful retrieval result."""
 
-import re
 import sys
 import time
 from collections.abc import Callable
@@ -15,6 +14,7 @@ from doc_grounded_rag.contracts import (
     PackedContext,
     RetrievalResult,
 )
+from doc_grounded_rag.contracts.answer import Claim
 from doc_grounded_rag.contracts.generation import ModelReply
 from doc_grounded_rag.eval.faithfulness_checks import Faithfulness, check_claims
 from doc_grounded_rag.generate import (
@@ -31,14 +31,14 @@ from doc_grounded_rag.generate.context_packer import TokenOffsets
 from doc_grounded_rag.generate.local_tokenizer import token_offsets
 from doc_grounded_rag.generate.quote_selection import (
     clarify_contrasting_rules,
-    select_responsive_quote,
+    supporting_quotes,
 )
 from doc_grounded_rag.logging import current_run_id, get_logger, run_scope
 
 
 class AnswerReport(BaseModel):
     run_id: str = Field(default_factory=current_run_id)
-    schema_version: Literal["answer_run.v1"] = "answer_run.v1"
+    schema_version: Literal["answer_run.v2"] = "answer_run.v2"
     query_id: str
     question: str
     model: str
@@ -46,7 +46,6 @@ class AnswerReport(BaseModel):
     context: PackedContext | None = None
     faithfulness: Faithfulness | None = None
     proposed_reply: ModelReply | None = None
-    focused_quote_used: bool = False
     reason: str | None = None
     error_stage: str | None = None
     input_tokens: int | None = None
@@ -80,6 +79,46 @@ class AnswerReport(BaseModel):
         }
 
 
+def _withheld(message: str) -> AnswerWithCitations:
+    return AnswerWithCitations(
+        status="insufficient_evidence", answer_text=message, claims=(), citations=()
+    )
+
+
+_NO_ANSWER = (
+    "The passages do not establish an answer. "
+    "Try naming the policy or asking about one condition."
+)
+
+
+def _resolve(
+    reply: ModelReply,
+    question: str,
+    quotes: tuple[Claim, ...],
+    context: PackedContext,
+) -> tuple[AnswerWithCitations, str | None, Faithfulness | None]:
+    """Publish exact quotes for a reply, or withhold it with a reason."""
+    if reply.result == "missing":
+        return _withheld(_NO_ANSWER), "model_abstained", None
+    if reply.result == "ambiguous":
+        # The length limit can cut the model's question short.
+        complete = reply.clarify.endswith("?")
+        message = reply.clarify if complete else "Which case do you mean?"
+        return _withheld(message), "clarification_needed", None
+    claims = supporting_quotes(reply, question, quotes)
+    checks = check_claims(
+        ((c.text, c.citation_ids) for c in claims),
+        {s.citation.citation_id: s.text for s in context.segments},
+    )
+    if not claims or checks.flagged_claims:
+        message = (
+            "The answer could not be verified against the passages. "
+            "Try naming the policy or asking about one condition."
+        )
+        return _withheld(message), "unsupported_claim", checks
+    return map_citations(claims, context), None, checks
+
+
 @run_scope()
 def answer_retrieval(
     result: RetrievalResult,
@@ -95,8 +134,6 @@ def answer_retrieval(
     context = None
     checks = None
     reply = None
-    focused_quote_used = False
-    clarification = None
     inputs = outputs = None
 
     def usage(prompt_tokens: int, completion_tokens: int) -> None:
@@ -106,6 +143,9 @@ def answer_retrieval(
 
     question = result.query.original_text
     query_id = result.query.query_id
+    logger = get_logger(
+        name="doc_grounded_rag.answer", level=settings.log_level, stream=sys.stderr
+    )
     stage = "context_packing"
     try:
         context = pack_context(
@@ -115,86 +155,37 @@ def answer_retrieval(
             token_offsets=offsets
             or partial(token_offsets, port=settings.generation_port),
         )
-        reason = "empty_context"
-        if context.segments:
+        prompt = build_grounded_prompt(result.query, context, style=style)
+        answer = _withheld(_NO_ANSWER)
+        reason: str | None = (
+            "no_quotable_sentence" if context.segments else "empty_context"
+        )
+        if prompt.quotes:
             stage = "generation"
-            prompt = build_grounded_prompt(result.query, context, style=style)
             client = provider or LocalChatProvider(
                 settings.generation_model,
                 settings.generation_port,
                 settings.generation_max_tokens,
                 on_usage=usage,
-                json_output=True,
                 on_reply=on_reply,
                 replay_seed=replay_seed,
                 timeout_seconds=settings.generation_timeout_seconds,
             )
             reply = generate_reply(prompt, client)
-            stage = "citation_mapping"
-            answer = map_citations(reply, context)
-            stage = "faithfulness"
-            evidence = {s.citation.citation_id: s.text for s in context.segments}
-            checks = check_claims(
-                ((c.text, c.citation_ids) for c in answer.claims),
-                evidence,
-            )
-            reason = (
-                "unsupported_claim"
-                if checks.flagged_claims
-                else "model_abstained"
-                if answer.status == "insufficient_evidence"
-                else ""
-            )
-            if reason == "model_abstained":
-                # An unspecified referent needs the user's subject before a
-                # single-passage retry could distinguish competing policies.
-                match = re.fullmatch(
-                    r"\s*(?:what|when|where|who)\s+(?:is|was)\s+the\s+([^\W\d_]+)\s*\??\s*",
-                    question,
-                    re.I,
-                )
-                if match:
-                    clarification = f"Which {match[1].lower()} do you mean?"
-                    reason = "clarification_needed"
-            lead = context.segments[0]
+            answer, reason, checks = _resolve(reply, question, prompt.quotes, context)
             if (
-                isinstance(client, LocalChatProvider)
-                and style == AnswerStyle.CONCISE
-                and clarification is None
-                and (
-                    reason
-                    or lead.citation.citation_id
-                    not in {c.citation_id for c in answer.citations}
-                )
-            ):
-                stage = "generation"
-                selected = select_responsive_quote(client, question, lead)
-                if selected:
-                    replacement = map_citations(selected, context)
-                    verified = check_claims(
-                        ((c.text, c.citation_ids) for c in replacement.claims), evidence
-                    )
-                    if not verified.flagged_claims:
-                        reply, answer, checks = selected, replacement, verified
-                        reason = ""
-                        focused_quote_used = True
-            if (
-                not reason
+                answer.grounded
                 and isinstance(client, LocalChatProvider)
                 and style == AnswerStyle.CONCISE
-            ):
-                stage = "generation"
-                clarification = clarify_contrasting_rules(
-                    client, question, answer, context
+                and (
+                    clarification := clarify_contrasting_rules(
+                        client, question, answer, context
+                    )
                 )
-                if clarification:
-                    reason = "clarification_needed"
+            ):
+                answer, reason = _withheld(clarification), "clarification_needed"
         if reason:
-            get_logger(
-                name="doc_grounded_rag.answer",
-                level=settings.log_level,
-                stream=sys.stderr,
-            ).info(
+            logger.info(
                 "Abstained: %s",
                 reason,
                 extra={
@@ -203,27 +194,12 @@ def answer_retrieval(
                     "query_id": query_id,
                 },
             )
-            answer = AnswerWithCitations(
-                status="insufficient_evidence",
-                answer_text=clarification
-                or (
-                    (
-                        "The generated claims could not be verified "
-                        "against their passages."
-                        if reason == "unsupported_claim"
-                        else "The passages do not establish an answer."
-                    )
-                    + " Try naming the policy or asking about one condition."
-                ),
-                claims=(),
-                citations=(),
-            )
         report = AnswerReport(
             query_id=query_id,
             question=question,
             model=settings.generation_model,
             answer=answer,
-            reason=reason or None,
+            reason=reason,
         )
     except Exception as exc:
         if isinstance(exc, InvalidModelReply):
@@ -233,14 +209,11 @@ def answer_retrieval(
         )
     report.context = context
     report.proposed_reply = reply
-    report.focused_quote_used = focused_quote_used
     report.faithfulness = checks
     report.input_tokens = inputs
     report.output_tokens = outputs
     report.latency_ms = (time.perf_counter() - started) * 1000
-    get_logger(
-        name="doc_grounded_rag.answer", level=settings.log_level, stream=sys.stderr
-    ).info(
+    logger.info(
         "Answer finished",
         extra={
             "event": "answer_complete",

@@ -4,9 +4,35 @@
 
 Sprint 7 measured the unchanged pipeline on a document it had never seen:
 no false answers, and usable answers to 9 of 26 answerable questions
-([results](docs/benchmarks/s7-doi-telework/results.md)). Retrieval and
-generation are unchanged.
+([results](docs/benchmarks/s7-doi-telework/results.md)). Retrieval is
+unchanged. The answer stage was then rebuilt
+([measurements](docs/benchmarks/answer-stage/README.md)).
 
+### Breaking
+
+- The recommended answer model is now Qwen3-4B-Instruct-2507 Q4_K_M (2.5 GB).
+  The earlier 1.5B model withholds most answers with the new prompt. Answers
+  take roughly twice as long.
+- `ModelReply` holds a stated fact, a result and sentence numbers instead of
+  claim text. `GroundedPrompt` carries the numbered `quotes` and always has a
+  response schema. `LocalChatProvider.json_output` is removed, and answer
+  records use `answer_run.v2` without `focused_quote_used`.
+
+### Changed
+
+- The model points at numbered sentences from all packed passages and the
+  application publishes them exactly. This replaces the free-form draft, the
+  second attempt on the leading passage and its relevance verdict.
+- Headings, questions, cross-references and clipped fragments cannot be
+  published, and an answer can combine a rule with its condition.
+- A question that does not say which case it means can get a specific
+  clarifying question.
+- The default generation timeout is 180 s, for CPU-only machines.
+
+### Added
+
+
+- IRS Publication 526 development corpus with 56 agent-drafted questions.
 - Evaluation questions accept an `exception` category, and quality reports
   include a per-category table (`by_category`).
 - `doc_grounded_rag.eval.fixture` resolves page-and-quote labels to chunks and

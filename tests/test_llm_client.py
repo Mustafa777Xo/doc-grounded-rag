@@ -8,6 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from doc_grounded_rag.contracts.answer import Claim
 from doc_grounded_rag.generate import (
     GenerationTimeout,
     GroundedPrompt,
@@ -18,9 +19,14 @@ from doc_grounded_rag.generate import (
 )
 from doc_grounded_rag.generate.local_tokenizer import token_offsets
 
-PROMPT = GroundedPrompt("rules", "quoted evidence", frozenset({"c1"}))
-ANSWER = '{"status":"grounded_answer","claims":[{"text":"July","citation_ids":["c1"]}]}'
-ABSTAIN = '{"status":"insufficient_evidence","claims":[]}'
+PROMPT = GroundedPrompt(
+    "rules",
+    "numbered passages",
+    {"type": "object"},
+    (Claim(text="It is due in July.", citation_ids=("c1",)),),
+)
+ANSWER = '{"fact":"July","result":"answered","sentences":[1],"clarify":""}'
+MISSING = '{"fact":"","result":"missing","sentences":[],"clarify":""}'
 
 
 @contextmanager
@@ -53,10 +59,10 @@ def envelope(text: str, reason: str = "stop") -> bytes:
     return json.dumps({"choices": [choice]}).encode()
 
 
-def test_local_chat_retries_busy_server_and_parses_cited_reply() -> None:
+def test_local_chat_retries_busy_server_and_parses_the_reply() -> None:
     with chat_server([(503, b""), (200, envelope(ANSWER))]) as (provider, requests):
         reply = generate_reply(PROMPT, provider)
-    assert reply.claims[0].citation_ids == ("c1",)
+    assert reply.sentences == (1,)
     assert len(requests) == 2 and requests[0] == requests[1]
     path, body = requests[0]
     assert path == "/v1/chat/completions"
@@ -69,6 +75,10 @@ def test_local_chat_retries_busy_server_and_parses_cited_reply() -> None:
         "temperature": 0,
         "stream": False,
         "max_tokens": 512,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "reply", "schema": PROMPT.response_schema},
+        },
     }
 
 
@@ -91,7 +101,7 @@ def test_evaluation_replay_records_text_and_uses_fixed_uncached_request() -> Non
         (200, b"{}", ProviderError, "one chat choice"),
         (200, envelope(ANSWER, "length"), InvalidModelReply, "output budget"),
         (200, envelope("bad"), InvalidModelReply, "JSON"),
-        (200, envelope(ANSWER.replace("c1", "c9")), InvalidModelReply, "c9"),
+        (200, envelope(ANSWER.replace("[1]", "[9]")), InvalidModelReply, "9"),
     ],
 )
 def test_permanent_failures_stop_after_one_request(
@@ -125,8 +135,8 @@ def test_exhausted_provider_failures(
 
 def test_timeout_can_recover_to_a_valid_abstention() -> None:
     provider = Mock()
-    provider.complete.side_effect = [TimeoutError(), ABSTAIN]
-    assert generate_reply(PROMPT, provider).status == "insufficient_evidence"
+    provider.complete.side_effect = [TimeoutError(), MISSING]
+    assert generate_reply(PROMPT, provider).result == "missing"
 
 
 def test_model_token_boundaries_preserve_split_utf8_characters() -> None:

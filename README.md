@@ -103,9 +103,11 @@ before relying on an answer.
 
 ### Sprint 4 grounded answers
 
-Start a local llama.cpp server with an instruction-tuned GGUF and the alias
-`rag-local`. The answer command retrieves from the existing index, checks each
-claim against its cited passage, and writes one JSON record per question.
+Start a local llama.cpp server with the
+[recommended 4B model](docs/grounded-generation-and-citations.md#run-the-answer-pipeline)
+and the alias `rag-local`. The answer command retrieves from the existing index,
+has the model point at the sentences that answer the question, publishes those
+exact sentences with their citations, and writes one JSON record per question.
 
 ```sh
 llama-server -m path/to/model.gguf --alias rag-local --host 127.0.0.1 --port 8080 -c 4096
@@ -383,7 +385,7 @@ The unified benchmark runs four retrieval methods and scores grounded answers.
 With the local benefits index and generation server ready, run:
 
 ```sh
-uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file data/s4-runtime/qwen.gguf --runtime-version b12857-2f94007cc
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file MODEL.gguf --runtime-version b12857-2f94007cc
 uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev-quality.baseline.json --candidate eval/runs/RUN_ID/baseline.json
 ```
 

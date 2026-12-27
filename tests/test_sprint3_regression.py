@@ -75,9 +75,7 @@ def test_pdf_to_generation_handoff_preserves_evidence_and_empty_behavior(
     )
     assert packed.budget_limited and packed.token_count <= 18
     prompt = build_grounded_prompt(result.query, packed)
-    assert json.loads(prompt.user)["evidence"] == [
-        {"citation_id": s.citation.citation_id, "text": s.text} for s in packed.segments
-    ]
+    assert len(json.loads(prompt.user)["passages"]) == len(packed.segments)
     assert packed.segments[0].citation.chunk_id == result.candidates[0].chunk.chunk_id
     for segment in packed.segments:
         source = originals[segment.citation.chunk_id]
@@ -114,7 +112,9 @@ def test_pdf_to_generation_handoff_preserves_evidence_and_empty_behavior(
     assert abstention.status == "insufficient_evidence"
     assert not abstention.grounded and not abstention.citations
     provider = Mock()
-    provider.complete.return_value = '{"status":"insufficient_evidence","claims":[]}'
+    provider.complete.return_value = (
+        '{"fact":"","result":"missing","sentences":[],"clarify":""}'
+    )
     strict = answer_retrieval(
         result,
         settings,

@@ -109,7 +109,6 @@ class Case(BaseModel):
     missed_chunks: list[str]
     finding: Finding | None
     proposed_claims: int
-    proposed_uncited: int = 0
     proposed_unsupported: int
 
 

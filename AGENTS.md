@@ -235,6 +235,13 @@ only 9 usable answers to 26 answerable questions, so start the next work from
 [the roadmap](docs/limitations-and-roadmap.md) and issues #73–79, and measure
 fixes on new development questions.
 
+The answer stage was rebuilt on 2026-12-27: the model points at numbered source
+sentences and the application publishes them. It needs the 4B model named in
+[the generation setup](docs/grounded-generation-and-citations.md#run-the-answer-pipeline).
+See the [measurements](docs/benchmarks/answer-stage/README.md), including one
+false answer on the check split. Both IRS 526 splits are now exposed; use `dev`
+for development and do not present either as held-out evidence.
+
 The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
 retrieval-method comparison and evidence inspection. Read
 `.agents/skills/impeccable/SKILL.md` for UI work, plus `PRODUCT.md`, `DESIGN.md`,

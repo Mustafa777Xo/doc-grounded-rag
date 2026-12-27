@@ -68,7 +68,6 @@ class LocalChatProvider:
     port: int = 8080
     max_tokens: int = 512
     on_usage: Callable[[int, int], None] | None = None
-    json_output: bool = False
     on_reply: Callable[[str], None] | None = None
     replay_seed: int | None = None
     timeout_seconds: float = 60
@@ -95,21 +94,13 @@ class LocalChatProvider:
                     if self.replay_seed is not None
                     else {}
                 ),
-                **(
-                    {
-                        "response_format": {
-                            "type": "json_schema",
-                            "json_schema": {
-                                "name": "supported_quote",
-                                "schema": prompt.response_schema,
-                            },
-                        }
-                    }
-                    if prompt.response_schema is not None
-                    else {"response_format": {"type": "json_object"}}
-                    if self.json_output
-                    else {}
-                ),
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "reply",
+                        "schema": prompt.response_schema,
+                    },
+                },
             }
         )
         connection = HTTPConnection(
@@ -205,7 +196,7 @@ def generate_reply(
     timeout_seconds: float | None = None,
     max_attempts: int = 2,
 ) -> ModelReply:
-    """Resolve the provider's completion against this prompt's references."""
+    """Validate the provider's completion against this prompt's numbered sentences."""
     raw = request_completion(
         prompt, provider, timeout_seconds=timeout_seconds, max_attempts=max_attempts
     )

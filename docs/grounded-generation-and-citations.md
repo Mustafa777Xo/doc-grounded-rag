@@ -92,12 +92,13 @@ passage count alone leaves the flag false.
 ## Build the grounded prompt
 
 Pass the retrieval query and packed context to `build_grounded_prompt`. Its
-`system` message contains the grounding instructions and JSON reply format.
-Its `user` message encodes the original question and an ordered array of
-evidence records. Each record contains the citation ID and the exact packed
-excerpt. File names, page numbers and offsets stay in the application's citation
-map. When allocating a model window, count the complete messages with the
-provider's chat template, including JSON framing and the reserved reply budget.
+`system` message contains the grounding instructions and reply format. Its
+`user` message encodes the question and the passages, one sentence per line.
+Every sentence that may be quoted carries a number, and `prompt.quotes` maps
+that number to the exact text and its citation ID. Headings, questions, "See …"
+cross-references and clipped fragments stay in the passage as context but get
+no number, so they cannot be published. List items stay attached to their
+lead-in. Text repeated by overlapping passages is numbered once.
 
 ```python
 from doc_grounded_rag.generate import AnswerStyle, build_grounded_prompt
@@ -109,21 +110,25 @@ messages = [
 ]
 ```
 
-Concise style asks for short claims. Detailed style asks for supported
-conditions and exceptions. Both require a citation for every claim and instruct
-the model to abstain when the passages are insufficient or conflict on a
-necessary fact.
+Concise style asks for the fewest sentences and allows three. Detailed style
+allows six. When allocating a model window, count the complete messages with
+the provider's chat template and the reserved reply budget.
 
 For the handbook example above, this is a valid model reply:
 
 ```json
-{"status":"grounded_answer","claims":[{"text":"Submit claims within 30 days.","citation_ids":["c1"]}]}
+{"fact":"Claims are due within 30 days.","result":"answered","sentences":[1],"clarify":""}
 ```
 
-`prompt.validate_reply(raw_json)` validates the reply structure and resolves
-reference membership against the packed IDs. An abstention uses
-`{"status":"insufficient_evidence","claims":[]}`. The strict guardrail below
-checks each proposed claim against the cited text.
+| Field | Meaning |
+| --- | --- |
+| `fact` | The model's own short statement of the answer. It is checked against the quotes and never published. |
+| `result` | `answered`, `ambiguous` (the question does not say which case it means) or `missing` |
+| `sentences` | Numbers of the sentences that state the fact |
+| `clarify` | For `ambiguous`, the question to ask the user |
+
+`prompt.response_schema` constrains the server to this shape and to existing
+sentence numbers. `prompt.validate_reply(raw_json)` checks both again.
 
 ## Generate a structured reply
 
@@ -136,7 +141,7 @@ passed to Python. [llama.cpp server guide](https://github.com/ggml-org/llama.cpp
 llama-server -m path/to/model.gguf --alias rag-local --host 127.0.0.1 --port 8080
 ```
 
-Using the prompt built above, request a reply and inspect its status and claims.
+Using the prompt built above, request a reply and inspect it.
 
 ```python
 from doc_grounded_rag.generate import LocalChatProvider, generate_reply
@@ -153,22 +158,27 @@ and HTTP 408, 429, 502, 503 and 504 can trigger another attempt.
 
 | Outcome | What the caller receives |
 | --- | --- |
-| Cited answer or explicit abstention | A validated `ModelReply` |
+| Answer, clarification or explicit abstention | A validated `ModelReply` |
 | Timeout on the last attempt | `GenerationTimeout` |
 | Unavailable server, rejected request or invalid chat envelope | `ProviderError` |
-| Truncated completion, invalid reply JSON or unknown citation | `InvalidModelReply` |
+| Truncated completion, invalid reply JSON or unknown sentence number | `InvalidModelReply` |
 
 Tests can inject a `CompletionProvider` that returns a fixed reply string.
-It goes through the same claim and citation validation as the local server.
+It goes through the same validation as the local server.
 
 ## Run the answer pipeline
 
-Install the CPU build of llama.cpp for your OS and download a local
-instruction-tuned GGUF. For the Windows assessment we used build `b12857`
-and Qwen2.5-1.5B-Instruct Q4_K_M, revision
-`91cad51170dc346986eccefdc2dd33a9da36ead9`. Keep these files outside Git.
+Install llama.cpp for your OS and download the answer model. The recorded
+results use build `b12857` and Qwen3-4B-Instruct-2507 Q4_K_M (Apache-2.0,
+2.5 GB), revision `a06e946bb6b655725eafa393f4a9745d460374c9`, SHA-256
+`3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`. Keep these
+files outside Git.
 [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases)
-· [Model files](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9)
+· [Model files](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9)
+
+Models that cannot follow the numbered-sentence task fail safely but are not
+useful. The earlier Qwen2.5-1.5B model withholds most answers with this prompt
+([measurements](benchmarks/answer-stage/README.md)).
 
 Use the server command in the README with a 4096-token context. The pipeline
 uses the server's `/tokenize` endpoint to budget the evidence, then requests
@@ -193,45 +203,40 @@ token counts come from the chat response and are null when unavailable.
 
 ### Strict grounding and interpretation
 
-For concise answers, the local llama.cpp adapter can make a focused second
-attempt when the initial answer is withheld or cites only lower-ranked
-passages. It selects a complete sentence from the leading packed passage
-using a JSON-schema constraint. A separate call checks whether that quote
-answers the specific question. The application resolves its citation and
-checks the quote against all packed passages, including possible conflicts.
-If the quote fails these checks, the initial answer or abstention stands.
-Model-based relevance judgments can still make mistakes.
+The model only points at evidence. The application publishes the numbered
+sentences themselves, so a published answer is always exact source text with
+the citation of the passage it came from.
 
-An abstained short question with an unspecified subject can prompt a follow-up
-such as “Which deadline do you mean?” For yes/no questions, the local adapter
-also checks for a passage with opposing wording on the same terms. It asks
-which subject the user meant only if it can verify distinct subject phrases
-in the two quotes and the user has not already named one. Clarifications use
-the existing insufficient-evidence status, with reason `clarification_needed`.
-Raw evaluation artifacts retain the model replies for each attempt. Reported
-token usage includes the additional calls.
+Before publishing, the application checks that the chosen sentences carry the
+stated `fact`. Every figure in the fact that the question did not supply must
+appear in them, and the wording must overlap. A small model sometimes states
+the right fact and points one sentence off, so if the check fails, the single
+sentence that best carries the fact is used instead, under a stricter overlap.
+If none does, the answer is withheld as `unsupported_claim`. This also withholds
+facts whose only source sentence was cut at a passage boundary.
 
-Strict mode checks all proposed claims. Every reference must resolve to a
-packed segment. Each claim must match one complete sentence in each cited
-segment, allowing whitespace normalization. This catches changed quantities,
-negation and invented wording. A quote is also withheld when another packed
-sentence has otherwise identical wording with a different number or an explicit
-`not`. The answer contains the ordered claims and the
-used citation objects, including the packed prefix span when truncated.
-Malformed replies and unknown references produce a generation error. An empty
-context bypasses generation. A model abstention or a failed sentence check
-withholds the entire answer and gives a reformulation hint.
+A quote is also withheld when another packed sentence has otherwise identical
+wording with a different number or an explicit `not`.
 
-`faithfulness.citation_coverage` is the fraction of proposed claims whose
+An `ambiguous` reply is shown as the model's clarifying question. When the
+question is only "What is the deadline?", the prompt also notes that it does
+not say which one. The model still decides from the passages. For yes/no
+questions, the local adapter also looks for a passage with opposing wording on
+the same terms. It asks which subject the user meant only if it can verify
+distinct subject phrases in the two quotes and the user has not already named
+one. Clarifications use the insufficient-evidence status, with reason
+`clarification_needed`. Reported token usage includes the additional call.
+
+An empty context, or one with no quotable sentence, bypasses generation.
+Malformed replies produce a generation error. The response schema prevents them
+when the server supports it, as llama.cpp does.
+
+`faithfulness.citation_coverage` is the fraction of published quotes whose
 references all exist. `supported_fraction` measures complete sentence matches
-that pass the conflict check.
-Both are null for zero claims. `flagged_claims` uses one-based claim positions.
-The published answer is always under `answer`; diagnostic model proposals can
-contain rejected text.
+that pass the conflict check. Both are null when there are no quotes.
+`flagged_claims` uses one-based positions. The published answer is always under
+`answer`; `proposed_reply` is diagnostic and can contain a rejected fact.
 
 These checks measure textual support. A true quotation can answer the wrong
-question, or conflict with another passage. Relevance, conflict resolution and
-multi-hop reasoning still depend on retrieval, generation and source review.
-Strict matching can also withhold valid paraphrases, list items, unpunctuated
-passages and claims clipped by the evidence budget. Sprint 5 covers broader
-quality measurement.
+question or omit a condition stated elsewhere. Relevance and multi-hop
+reasoning still depend on retrieval, the model and source review.

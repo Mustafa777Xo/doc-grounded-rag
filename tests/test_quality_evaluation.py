@@ -18,7 +18,6 @@ from doc_grounded_rag.contracts.retrieval import RetrievalMode
 from doc_grounded_rag.embed import HashEmbeddingProvider
 from doc_grounded_rag.eval.answer_metrics import (
     reference_f1,
-    rejected_claim_counts,
     score_answer,
 )
 from doc_grounded_rag.eval.dataset import (
@@ -47,12 +46,12 @@ CI_BASELINE = ROOT / "configs/evaluation/benefits-ci.baseline.json"
 
 class FirstSentence:
     def complete(self, prompt: GroundedPrompt, *, timeout_seconds: float) -> str:
-        first = json.loads(prompt.user)["evidence"][0]
-        text = first["text"].split(". ", 1)[0].rstrip(".") + "."
         return json.dumps(
             {
-                "status": "grounded_answer",
-                "claims": [{"text": text, "citation_ids": [first["citation_id"]]}],
+                "fact": prompt.quotes[0].text,
+                "result": "answered",
+                "sentences": [1],
+                "clarify": "",
             }
         )
 
@@ -162,8 +161,6 @@ def test_ci_pipeline_matches_pinned_floor(tmp_path: Path) -> None:
 
 
 def test_hand_calculated_reference_scores() -> None:
-    assert rejected_claim_counts('{"claims":[{"text":"Invented."}]}', {}) == (1, 1, 1)
-    assert rejected_claim_counts("invalid", {}) == (0, 0, 0)
     assert reference_f1("30 days", "30 DAYS.") == 1
     assert reference_f1("30 days", "days") == pytest.approx(2 / 3)
     assert reference_f1("30 days", "six weeks") == 0

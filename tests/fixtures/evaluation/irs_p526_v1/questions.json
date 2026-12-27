@@ -1,0 +1,908 @@
+[
+  {
+    "query_id": "p526-dev-01",
+    "query": "What is the standard mileage rate for using my car for charity work?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "car-expenses",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "you can use a standard mileage rate of 14 cents a mile to fig- ure your contribution."
+      },
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "If you don\u2019t want to figure your actual costs, you can deduct 14 cents for each mile."
+      },
+      {
+        "page": 32,
+        "grade": 1,
+        "quote": "If you use the standard mileage rate of 14 cents a"
+      }
+    ],
+    "expected_answer": "14 cents a mile."
+  },
+  {
+    "query_id": "p526-dev-02",
+    "query": "What is the most a whaling captain can deduct in a year?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "whaling",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "The deduction is limited to $10,000 a year."
+      }
+    ],
+    "expected_answer": "$10,000 a year."
+  },
+  {
+    "query_id": "p526-dev-03",
+    "query": "How much can my qualified charitable distributions total in a year?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "qcd",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "QCDs for the year can\u2019t be more than $108,000."
+      }
+    ],
+    "expected_answer": "No more than $108,000 for the year."
+  },
+  {
+    "query_id": "p526-dev-04",
+    "query": "When does the valuation penalty go up to 40%?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "penalty",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 21,
+        "grade": 3,
+        "quote": "The penalty is 40%, rather than 20%, if:"
+      }
+    ],
+    "expected_answer": "When the value or adjusted basis claimed is 200% or more of the correct amount and the tax was underpaid by more than $5,000 because of the overstatement."
+  },
+  {
+    "query_id": "p526-dev-05",
+    "query": "Which form do I file if my noncash donations are over $500 in total?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "form-8283",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 32,
+        "grade": 3,
+        "quote": "you must complete Form 8283 and attach it to your Form"
+      }
+    ],
+    "expected_answer": "Form 8283, attached to your Form 1040."
+  },
+  {
+    "query_id": "p526-dev-06",
+    "query": "How is the deduction for a donated patent limited?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "intellectual-property",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 16,
+        "grade": 3,
+        "quote": "ted to the basis of the property or the FMV of the property, whichever is smaller."
+      }
+    ],
+    "expected_answer": "To the basis of the property or its fair market value, whichever is smaller."
+  },
+  {
+    "query_id": "p526-dev-07",
+    "query": "Can I write off the hours I spend volunteering?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "time-services",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "No, you can\u2019t deduct the value of your time or services."
+      },
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "Y ou can\u2019t deduct the value of your time or services, includ-"
+      }
+    ],
+    "expected_answer": "No. The value of your time or services isn't deductible."
+  },
+  {
+    "query_id": "p526-dev-08",
+    "query": "I gave blood at a Red Cross drive. Is that worth anything on my taxes?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "time-services",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "Blood donations to the American Red Cross or to blood banks"
+      },
+      {
+        "page": 3,
+        "grade": 2,
+        "quote": "Value of blood given to a blood bank"
+      }
+    ],
+    "expected_answer": "No. Blood donations count as time or services, which aren't deductible."
+  },
+  {
+    "query_id": "p526-dev-09",
+    "query": "Can I deduct what I pay a sitter while I volunteer?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "childcare",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "No, you can\u2019t deduct payments for childcare expenses as a charitable contribution, even if you would be unable to volunteer without childcare."
+      }
+    ],
+    "expected_answer": "No. Childcare payments aren't a charitable contribution, even if you couldn't volunteer without them."
+  },
+  {
+    "query_id": "p526-dev-10",
+    "query": "If I mail a check on December 31, which year does my donation count for?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "check-date",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 21,
+        "grade": 3,
+        "quote": "A check you mail to a charity is considered delivered on the date you mail it."
+      }
+    ],
+    "expected_answer": "The year you mail it. A mailed check is considered delivered on the mailing date."
+  },
+  {
+    "query_id": "p526-dev-11",
+    "query": "Can I deduct raffle tickets I bought at a church fundraiser?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "raffle",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "Y ou can\u2019t deduct as a charitable contribution amounts you pay to buy raffle or lottery tickets or to play bingo or other games of chance."
+      }
+    ],
+    "expected_answer": "No. Amounts paid for raffle or lottery tickets, bingo or other games of chance aren't deductible."
+  },
+  {
+    "query_id": "p526-dev-12",
+    "query": "Do I have to itemize to claim my donations?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "itemize",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 1,
+        "grade": 3,
+        "quote": "Generally, to de- duct a charitable contribution, you must itemize deduc- tions on Schedule A (Form 1040)."
+      }
+    ],
+    "expected_answer": "Generally yes, on Schedule A (Form 1040)."
+  },
+  {
+    "query_id": "p526-dev-13",
+    "query": "Can I deduct gas for driving to the food bank where I volunteer?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "car-expenses",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "Y ou can deduct as a charitable contribu- tion any unreimbursed out -of-pocket expenses, such as the cost of gas and oil, directly related to the use of your car in giving services to a charitable organization."
+      },
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "Y es, you can deduct the costs of gas and oil that are directly related to getting to and from the place where you volunteer."
+      }
+    ],
+    "expected_answer": "Yes, unreimbursed gas and oil costs directly related to driving for the charity, or 14 cents a mile instead."
+  },
+  {
+    "query_id": "p526-dev-14",
+    "query": "What is a CWA and when must I have it?",
+    "category": "acronym",
+    "split": "dev",
+    "group_id": "cwa",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 29,
+        "grade": 3,
+        "quote": "Contemporaneous written acknowledgment (CWA)."
+      },
+      {
+        "page": 29,
+        "grade": 2,
+        "quote": "The date you file your return for the year you make the contribution; or"
+      }
+    ],
+    "expected_answer": "A contemporaneous written acknowledgment from the organization. You must get it by the earlier of the date you file the return or its due date, including extensions."
+  },
+  {
+    "query_id": "p526-dev-15",
+    "query": "What does FMV mean?",
+    "category": "acronym",
+    "split": "dev",
+    "group_id": "fmv",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 16,
+        "grade": 3,
+        "quote": "FMV is the price at which property would change hands between a willing buyer and a willing seller, neither having to buy or sell, and both having reasonable knowledge of all"
+      },
+      {
+        "page": 3,
+        "grade": 1,
+        "quote": "you can generally deduct the fair market value (FMV) of the prop- erty at the time of the contribution."
+      }
+    ],
+    "expected_answer": "Fair market value: the price at which property would change hands between a willing buyer and a willing seller, neither having to buy or sell, both with reasonable knowledge of the facts."
+  },
+  {
+    "query_id": "p526-dev-16",
+    "query": "What is a QCD?",
+    "category": "acronym",
+    "split": "dev",
+    "group_id": "qcd",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "A qualified charitable distribution (QCD) is a distribution made directly by the trustee of your individual retirement arrangement (IRA), other than an ongoing SEP or SIMPLE IRA, to certain qualified organizations."
+      }
+    ],
+    "expected_answer": "A qualified charitable distribution: a distribution made directly by the trustee of your IRA (other than an ongoing SEP or SIMPLE IRA) to certain qualified organizations."
+  },
+  {
+    "query_id": "p526-dev-17",
+    "query": "Can I deduct donated clothes that are in bad shape?",
+    "category": "exception",
+    "split": "dev",
+    "group_id": "clothing",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "Y ou can\u2019t take a deduction for clothing or household items you donate unless the clothing or household items are in good used condition or better."
+      },
+      {
+        "page": 10,
+        "grade": 2,
+        "quote": "ct more than $500 for it, and include a qualified appraisal prepared by a qualified appraiser"
+      },
+      {
+        "page": 32,
+        "grade": 2,
+        "quote": "of any single donated item of clothing or any donated house- hold item that isn\u2019t in good used condition or better and for which you deduct more than $500."
+      }
+    ],
+    "expected_answer": "Generally no; items must be in good used condition or better. Exception: an item you deduct at more than $500, with a qualified appraisal and Form 8283, Section B."
+  },
+  {
+    "query_id": "p526-dev-18",
+    "query": "Can I deduct my volunteer trip if I enjoyed it?",
+    "category": "exception",
+    "split": "dev",
+    "group_id": "volunteer-travel",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 7,
+        "grade": 3,
+        "quote": "Even if you enjoy the trip, you can take a charitable contribution deduction for your travel expenses if you are on duty in a genuine and substantial sense throughout the trip."
+      },
+      {
+        "page": 7,
+        "grade": 2,
+        "quote": "only if there is no significant element of personal pleasure, recreation, or vacation in the travel."
+      }
+    ],
+    "expected_answer": "Yes, if you were on duty in a genuine and substantial sense throughout the trip. Not if you had only nominal duties or none for significant parts of it."
+  },
+  {
+    "query_id": "p526-dev-19",
+    "query": "I got a state tax credit for my donation. Do I have to lower my deduction?",
+    "category": "exception",
+    "split": "dev",
+    "group_id": "state-credit",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 4,
+        "grade": 3,
+        "quote": "If the state or local tax credit you receive or expect to receive doesn\u2019t exceed 15% of your payment amount or 15% of the FMV of the transferred property, then your charitable contribution deduction isn\u2019t reduced."
+      },
+      {
+        "page": 4,
+        "grade": 3,
+        "quote": "then the amount treated as a charitable contribution deduction is reduced by the amount of the state or local tax credit you receive"
+      }
+    ],
+    "expected_answer": "Yes, by the amount of the credit, unless the credit doesn't exceed 15% of your payment or of the property's fair market value."
+  },
+  {
+    "query_id": "p526-dev-20",
+    "query": "Can I deduct letting a charity auction off a free week at my vacation home?",
+    "category": "exception",
+    "split": "dev",
+    "group_id": "partial-interest",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 12,
+        "grade": 3,
+        "quote": "A contribution of the right to use property is a contribution of less than your entire interest in that property and isn\u2019t deductible."
+      },
+      {
+        "page": 12,
+        "grade": 3,
+        "quote": "Y ou can\u2019t claim a deduction because of the partial interest rule."
+      }
+    ],
+    "expected_answer": "No. The right to use property is a partial interest and isn't deductible."
+  },
+  {
+    "query_id": "p526-dev-21",
+    "query": "Can I deduct a gift to a relief charity for one particular family?",
+    "category": "exception",
+    "split": "dev",
+    "group_id": "earmarked",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 8,
+        "grade": 3,
+        "quote": "However, you can\u2019t deduct contri- butions earmarked for relief of a particular individual or family."
+      }
+    ],
+    "expected_answer": "No, not if it is earmarked for a particular individual or family. A gift for disaster relief in general is deductible."
+  },
+  {
+    "query_id": "p526-dev-22",
+    "query": "How many years can I carry over donations that went over the limit?",
+    "category": "exception",
+    "split": "dev",
+    "group_id": "carryover",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 27,
+        "grade": 3,
+        "quote": "Except for qualified conservation contributions, you may be able to deduct the excess in each of the next 5 years until it is used up, but not beyond that time."
+      }
+    ],
+    "expected_answer": "Up to 5 years; 15 years for a qualified conservation contribution."
+  },
+  {
+    "query_id": "p526-dev-23",
+    "query": "The charity sold my donated car for $2,900 but it was worth $6,000. How much can I deduct?",
+    "category": "exception",
+    "split": "dev",
+    "group_id": "vehicle-sale",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 11,
+        "grade": 3,
+        "quote": "If you itemize your deductions, you can deduct $2,900 for the donation."
+      },
+      {
+        "page": 10,
+        "grade": 3,
+        "quote": "The gross proceeds from the sale of the vehicle by the organization, or"
+      }
+    ],
+    "expected_answer": "Generally the smaller of the gross sale proceeds or the fair market value, so $2,900, unless the charity made significant use of or material improvements to the car, or gave or sold it cheaply to a needy individual."
+  },
+  {
+    "query_id": "p526-dev-24",
+    "query": "What is the limit?",
+    "category": "ambiguous",
+    "split": "dev",
+    "group_id": "deduction-limit",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 21,
+        "grade": 2,
+        "quote": "The amount you can deduct for charitable contributions is generally limited to no more than 60% of your AGI."
+      },
+      {
+        "page": 9,
+        "grade": 1,
+        "quote": "QCDs for the year can\u2019t be more than $108,000."
+      }
+    ],
+    "expected_answer": "Clarify which limit: contributions are generally limited to 60% of AGI, while QCDs have a yearly dollar limit and some property has its own limit."
+  },
+  {
+    "query_id": "p526-dev-25",
+    "query": "Which form do I have to attach?",
+    "category": "ambiguous",
+    "split": "dev",
+    "group_id": "form-to-attach",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 10,
+        "grade": 2,
+        "quote": "Y ou must attach to your return Copy B of the Form 1098 -C"
+      },
+      {
+        "page": 32,
+        "grade": 2,
+        "quote": "you must complete Form 8283 and attach it to your Form"
+      }
+    ],
+    "expected_answer": "Clarify what was donated: Form 1098-C for a vehicle over $500, Form 8283 for other noncash contributions over $500."
+  },
+  {
+    "query_id": "p526-dev-26",
+    "query": "What is the deadline for getting the statement?",
+    "category": "ambiguous",
+    "split": "dev",
+    "group_id": "statement-deadline",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 11,
+        "grade": 2,
+        "quote": "Y ou must get Form 1098-C (or other statement) within 30 days of the sale of the vehicle."
+      },
+      {
+        "page": 29,
+        "grade": 2,
+        "quote": "The date you file your return for the year you make the contribution; or"
+      }
+    ],
+    "expected_answer": "Clarify which statement: the vehicle statement (Form 1098-C) is due within 30 days of the sale; a written acknowledgment by the filing or due date of the return."
+  },
+  {
+    "query_id": "p526-dev-27",
+    "query": "How much is the penalty?",
+    "category": "ambiguous",
+    "split": "dev",
+    "group_id": "penalty",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 21,
+        "grade": 2,
+        "quote": "The penalty is 20% of the amount by which you underpaid your tax because of the overstate-"
+      }
+    ],
+    "expected_answer": "Clarify the size of the overstatement: 20% at 150% or more of the correct amount, 40% at 200% or more."
+  },
+  {
+    "query_id": "p526-dev-28",
+    "query": "How much can I deduct for driving to a job interview?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-interview",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-29",
+    "query": "How much is the standard deduction for a married couple?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-standard-deduction",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-30",
+    "query": "Can I deduct the interest on my student loan?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-student-loan",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-31",
+    "query": "How much money can I give my children before gift tax applies?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-gift-tax",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-32",
+    "query": "What fee do crowdfunding websites take from donations?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-crowdfunding",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-33",
+    "query": "How many years do I have to keep my donation records?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-records-years",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-34",
+    "query": "How much does a qualified appraisal cost?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-appraisal-price",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-35",
+    "query": "What was the limit on qualified charitable distributions in 2023?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-qcd-2023",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-36",
+    "query": "What is the penalty for filing my tax return late?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-late-filing",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-37",
+    "query": "How likely am I to be audited if I claim large donations?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-audit-odds",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-38",
+    "query": "Does my employer have to match my donation?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-employer-match",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-39",
+    "query": "How long does it take a group to get tax-exempt status from the IRS?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-exempt-status",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-check-01",
+    "query": "How much can I deduct per month for a student living with me?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "hosting-student",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 5,
+        "grade": 3,
+        "quote": "Y ou can deduct up to $50 a month for each full cal- endar month the student lives with you."
+      }
+    ],
+    "expected_answer": "Up to $50 for each full calendar month the student lives with you."
+  },
+  {
+    "query_id": "p526-check-02",
+    "query": "How much can I deduct for a donated taxidermy mount?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "taxidermy",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 11,
+        "grade": 3,
+        "quote": "your deduction is limited to your basis in the property or its FMV , whichever is less."
+      }
+    ],
+    "expected_answer": "Your basis in the property or its fair market value, whichever is less."
+  },
+  {
+    "query_id": "p526-check-03",
+    "query": "When does a charity have to give me a written statement for a partly deductible payment?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "benefit-statement",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 5,
+        "grade": 3,
+        "quote": "A qualified organization must give you a written statement if you make a payment of more than $75 that is partly a contribution and partly for goods or services."
+      },
+      {
+        "page": 28,
+        "grade": 2,
+        "quote": "An organization must generally give you a writ- ten statement if it receives a payment from you that is more than $75"
+      }
+    ],
+    "expected_answer": "When the payment is more than $75 and is partly a contribution and partly for goods or services."
+  },
+  {
+    "query_id": "p526-check-04",
+    "query": "Are my country club dues tax deductible?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "club-dues",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 4,
+        "grade": 3,
+        "quote": "Y ou can\u2019t deduct dues, fees, or assessments paid to country clubs and other social organizations."
+      }
+    ],
+    "expected_answer": "No. Country clubs and other social organizations aren't qualified organizations."
+  },
+  {
+    "query_id": "p526-check-05",
+    "query": "I charged a donation in December and paid the card bill in January. Which year do I use?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "card-date",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 21,
+        "grade": 3,
+        "quote": "Contributions charged on your bank credit card are deductible in the year you make the charge."
+      }
+    ],
+    "expected_answer": "The year you make the charge."
+  },
+  {
+    "query_id": "p526-check-06",
+    "query": "Can I deduct theater tickets I bought at a convention I attended for my charity?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "convention-leisure",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "Y ou can\u2019t deduct personal expenses for sightseeing, fishing parties, theater tickets, or nightclubs."
+      },
+      {
+        "page": 7,
+        "grade": 2,
+        "quote": "you can\u2019t claim the cost of your evening at the theater"
+      }
+    ],
+    "expected_answer": "No. Personal expenses such as sightseeing and theater tickets aren't deductible."
+  },
+  {
+    "query_id": "p526-check-07",
+    "query": "Can I deduct my kids' parochial school tuition?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "tuition",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "amounts you pay as tuition even if you pay them for children to at- tend parochial schools"
+      }
+    ],
+    "expected_answer": "No, amounts paid as tuition aren't deductible even for parochial schools."
+  },
+  {
+    "query_id": "p526-check-08",
+    "query": "What is AGI on my tax return?",
+    "category": "acronym",
+    "split": "test",
+    "group_id": "agi",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 21,
+        "grade": 3,
+        "quote": "Y our AGI is the amount on Form 1040, line 11b."
+      }
+    ],
+    "expected_answer": "The amount on Form 1040, line 11b."
+  },
+  {
+    "query_id": "p526-check-09",
+    "query": "What is a QCC?",
+    "category": "acronym",
+    "split": "test",
+    "group_id": "qcc",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 13,
+        "grade": 3,
+        "quote": "A qualified conservation contribution is a contribution of a qualified real property interest to a qualified organization to be used only for conservation purposes."
+      }
+    ],
+    "expected_answer": "A qualified conservation contribution: a qualified real property interest given to a qualified organization to be used only for conservation purposes."
+  },
+  {
+    "query_id": "p526-check-10",
+    "query": "Can I deduct the costs of being a foster parent?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "foster-parent",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "if you have no profit motive in provid- ing the foster care and aren\u2019t, in fact, making a profit."
+      },
+      {
+        "page": 7,
+        "grade": 2,
+        "quote": "Y our unreimbursed expen- ses aren\u2019t deductible as charitable contributions."
+      }
+    ],
+    "expected_answer": "Some of them, if you have no profit motive and aren't making a profit, a qualified organization selects the child, and the unreimbursed costs primarily benefit the organization."
+  },
+  {
+    "query_id": "p526-check-11",
+    "query": "Can I deduct money I gave for a school gym if they may refund it?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "conditional-gift",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 21,
+        "grade": 3,
+        "quote": "Y ou can\u2019t deduct your contribution until there is no chance (or only a negligible chance) of a refund."
+      }
+    ],
+    "expected_answer": "Not until there is no chance, or only a negligible chance, of a refund."
+  },
+  {
+    "query_id": "p526-check-12",
+    "query": "Can I deduct a donation to a Canadian charity?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "canadian-charity",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 2,
+        "grade": 3,
+        "quote": "T o deduct your contribution to a Canadian charity, you must generally have income from sources in Canada."
+      }
+    ],
+    "expected_answer": "Possibly, under the treaty, but you must generally have income from sources in Canada."
+  },
+  {
+    "query_id": "p526-check-13",
+    "query": "Do I need a written statement?",
+    "category": "ambiguous",
+    "split": "test",
+    "group_id": "statement-needed",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 5,
+        "grade": 2,
+        "quote": "A qualified organization must give you a written statement if you make a payment of more than $75"
+      },
+      {
+        "page": 29,
+        "grade": 2,
+        "quote": "Y ou can claim a deduction for a contribution of $250 or more only if you have a contemporaneous written ac- knowledgment"
+      }
+    ],
+    "expected_answer": "Clarify the kind of gift: a payment over $75 that is partly for goods or services, a contribution of $250 or more, or a vehicle."
+  },
+  {
+    "query_id": "p526-check-14",
+    "query": "What percentage applies?",
+    "category": "ambiguous",
+    "split": "test",
+    "group_id": "percentage",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 21,
+        "grade": 2,
+        "quote": "Y our deduction may be further limited to 50%, 30%, or 20% of your AGI, depending on the type of property you give and the type of organization you give it to."
+      }
+    ],
+    "expected_answer": "Clarify the gift and organization: the limit can be 60%, 50%, 30% or 20% of AGI."
+  },
+  {
+    "query_id": "p526-check-15",
+    "query": "What is the mileage rate for business driving?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-business-mileage",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-check-16",
+    "query": "Can I deduct medical bills my insurance didn't pay?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-medical",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-check-17",
+    "query": "How much do I have to earn before I must file a tax return?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-filing-threshold",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  }
+]
