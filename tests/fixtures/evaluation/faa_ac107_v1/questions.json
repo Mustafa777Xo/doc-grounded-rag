@@ -1,0 +1,443 @@
+[
+  {
+    "query_id": "ac107-dev-01",
+    "query": "When does evening civil twilight end in the continental United States?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "twilight",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 21,
+        "grade": 3,
+        "quote": "evening civil twilight is the period of sunset until 30 minutes after sunset"
+      }
+    ],
+    "expected_answer": "30 minutes after sunset."
+  },
+  {
+    "query_id": "ac107-dev-02",
+    "query": "At what takeoff weight does a drone with substantial damage count as an NTSB accident?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "ntsb-weight",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 17,
+        "grade": 3,
+        "quote": "maximum gross takeoff weight of 300 pounds or greater"
+      }
+    ],
+    "expected_answer": "300 pounds or more."
+  },
+  {
+    "query_id": "ac107-check-01",
+    "query": "How old do I have to be to get a Remote Pilot Certificate?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "pilot-age",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 34,
+        "grade": 3,
+        "quote": "Be at least 16 years of age."
+      }
+    ],
+    "expected_answer": "16."
+  },
+  {
+    "query_id": "ac107-check-02",
+    "query": "What blood alcohol level bars someone from flying a drone?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "bac",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 30,
+        "grade": 3,
+        "quote": "Has a blood alcohol concentration of .04 percent or greater"
+      }
+    ],
+    "expected_answer": ".04 percent or greater."
+  },
+  {
+    "query_id": "ac107-check-03",
+    "query": "How long after a beer do I have to wait before flying my drone?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "bottle",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 30,
+        "grade": 3,
+        "quote": "Consumed any alcoholic beverage within the preceding 8 hours"
+      }
+    ],
+    "expected_answer": "8 hours."
+  },
+  {
+    "query_id": "ac107-check-04",
+    "query": "How soon must I report a drone accident to the FAA?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "faa-report",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 16,
+        "grade": 3,
+        "quote": "The accident report must be made within 10 calendar-days"
+      },
+      {
+        "page": 15,
+        "grade": 3,
+        "quote": "an accident to the FAA within 10 days"
+      }
+    ],
+    "expected_answer": "Within 10 calendar days."
+  },
+  {
+    "query_id": "ac107-check-05",
+    "query": "How fast is a small unmanned aircraft allowed to fly?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "speed",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 28,
+        "grade": 3,
+        "quote": "Cannot be flown faster than a groundspeed of 87 knots"
+      }
+    ],
+    "expected_answer": "87 knots (100 mph) groundspeed."
+  },
+  {
+    "query_id": "ac107-check-06",
+    "query": "How often do I have to redo training to keep using my Remote Pilot Certificate?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "recurrent",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 38,
+        "grade": 3,
+        "quote": "must successfully complete recurrent training within 24 calendar-months"
+      }
+    ],
+    "expected_answer": "Every 24 calendar months."
+  },
+  {
+    "query_id": "ac107-check-07",
+    "query": "How far horizontally must a drone stay from clouds?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "clouds",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 29,
+        "grade": 3,
+        "quote": "at least 2,000 feet horizontally from clouds"
+      },
+      {
+        "page": 28,
+        "grade": 3,
+        "quote": "2,000 feet horizontally from the cloud"
+      }
+    ],
+    "expected_answer": "2,000 feet."
+  },
+  {
+    "query_id": "ac107-check-08",
+    "query": "What is the minimum visibility for flying a drone under part 107?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "visibility",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 28,
+        "grade": 3,
+        "quote": "may not be less than 3 sm"
+      },
+      {
+        "page": 29,
+        "grade": 3,
+        "quote": "visibility from the CS is at least 3 sm"
+      }
+    ],
+    "expected_answer": "3 statute miles."
+  },
+  {
+    "query_id": "ac107-check-09",
+    "query": "What is the maximum weight for a Category 1 drone?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "cat1",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 44,
+        "grade": 3,
+        "quote": "Category 1 is limited to a maximum weight of 0.55 pounds"
+      },
+      {
+        "page": 46,
+        "grade": 3,
+        "quote": "weigh 0.55 pounds (250 grams) or less"
+      }
+    ],
+    "expected_answer": "0.55 pounds."
+  },
+  {
+    "query_id": "ac107-check-10",
+    "query": "How far ahead should I apply for a waiver?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "waiver-lead",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 33,
+        "grade": 3,
+        "quote": "submit their application at least 60 days prior"
+      }
+    ],
+    "expected_answer": "At least 60 days before the operation."
+  },
+  {
+    "query_id": "ac107-check-11",
+    "query": "Can I fly my drone while riding in a car?",
+    "category": "exception",
+    "split": "test",
+    "group_id": "moving-car",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 29,
+        "grade": 3,
+        "quote": "from a moving land or water-borne vehicle over a sparsely-populated area"
+      }
+    ],
+    "expected_answer": "Yes, over a sparsely populated area, unless carrying another person's property for hire."
+  },
+  {
+    "query_id": "ac107-check-12",
+    "query": "Can I fly two drones at once?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "two-drones",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 18,
+        "grade": 3,
+        "quote": "in the operation of more than one small unmanned aircraft at the same time"
+      },
+      {
+        "page": 19,
+        "grade": 3,
+        "quote": "operate more than one small unmanned aircraft simultaneously"
+      }
+    ],
+    "expected_answer": "No."
+  },
+  {
+    "query_id": "ac107-check-13",
+    "query": "Do I need a visual observer to fly?",
+    "category": "semantic",
+    "split": "test",
+    "group_id": "vo-needed",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 23,
+        "grade": 3,
+        "quote": "The use of a VO is optional."
+      }
+    ],
+    "expected_answer": "No, it is optional."
+  },
+  {
+    "query_id": "ac107-check-14",
+    "query": "How much property damage makes a drone accident reportable to the FAA?",
+    "category": "exact_term",
+    "split": "test",
+    "group_id": "damage",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 15,
+        "grade": 3,
+        "quote": "than $500 to repair or replace the property (whichever is lower)"
+      }
+    ],
+    "expected_answer": "More than $500 to repair or replace, whichever is lower."
+  },
+  {
+    "query_id": "ac107-check-15",
+    "query": "How old do you have to be to act as a visual observer?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-observer-age",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-16",
+    "query": "What blood alcohol level is illegal for driving a car?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-driving-bac",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-17",
+    "query": "How soon must I report a drone crash to my insurance company?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-insurer-report",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-18",
+    "query": "How fast can a hobbyist fly a drone under the recreational rules?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-recreational-speed",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-19",
+    "query": "How often must recreational flyers retake their safety test?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-recreational-retest",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-20",
+    "query": "How high can I launch a model rocket?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-rocket-height",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-21",
+    "query": "How much visibility does a student pilot need to fly an airplane?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-student-visibility",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-22",
+    "query": "How heavy can a delivery drone be if an airline operates it?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-air-carrier-weight",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-23",
+    "query": "How much does the knowledge test cost?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-test-fee",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-24",
+    "query": "How long must I wait to retake a failed knowledge test?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-retest-wait",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-25",
+    "query": "How many days does it take the FAA to issue a Remote Pilot Certificate?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-certificate-wait",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-26",
+    "query": "How many years does a drone registration last?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-registration-term",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-27",
+    "query": "How old must I be to register a drone?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-registration-age",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-28",
+    "query": "What is the fine for flying without a Remote Pilot Certificate?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-fine",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-29",
+    "query": "How often do airline pilots have to complete recurrent training?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-airline-training",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "ac107-check-30",
+    "query": "How long do I have to keep my drone's flight logs?",
+    "category": "no_answer",
+    "split": "test",
+    "group_id": "na-flight-log",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  }
+]

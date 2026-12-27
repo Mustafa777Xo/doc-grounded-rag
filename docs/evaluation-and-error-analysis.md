@@ -73,7 +73,7 @@ declared runtime alongside the retrieval model revisions and index fingerprint.
 [Local model setup](grounded-generation-and-citations.md#run-the-answer-pipeline)
 
 ```sh
-uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file data/s4-runtime/qwen.gguf --runtime-version b12857-2f94007cc
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file MODEL.gguf --runtime-version b12857-2f94007cc
 ```
 
 All four retrieval methods see one verified index snapshot. Every development
@@ -124,7 +124,8 @@ Configuration and data preflight failures exit before publishing a run.
   includes ambiguous questions with a clarification reference. Inspect their
   diagnosis before deciding whether an abstention was appropriate. Provider
   failures count as errors. No-answer cases distinguish correct abstention
-  from an answer the system should have withheld.
+  from an answer the system should have withheld. One shown with a
+  warning counts under `cautioned_false_answers`, not `false_answers`.
 - **Ambiguous questions** also have a separate outcome and denominator.
   A fully supported alternatives answer covers every labeled interpretation
   with validated source sentences. For a multi-sentence excerpt, each fragment

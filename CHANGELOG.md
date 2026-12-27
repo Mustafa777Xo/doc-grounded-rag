@@ -1,12 +1,54 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 — 2026-12-27
 
-Sprint 7 measured the unchanged pipeline on a document it had never seen:
-no false answers, and usable answers to 9 of 26 answerable questions
-([results](docs/benchmarks/s7-doi-telework/results.md)). Retrieval and
-generation are unchanged.
+One command sets up and opens the app, and a rebuilt answer stage withholds
+fewer answerable questions
+([measurements](docs/benchmarks/answer-stage/README.md)). The rebuild
+followed Sprint 7, which measured v0.2.0 on a document it had never seen: no
+false answers, but usable answers to only 9 of 26 answerable questions
+([results](docs/benchmarks/s7-doi-telework/results.md)). The new answer stage
+has been measured on development questions only, not on a fresh document.
+Retrieval results are unchanged.
 
+### Breaking
+
+- The recommended answer model is now Qwen3-4B-Instruct-2507 Q4_K_M (2.5 GB).
+  The earlier 1.5B model withholds most answers with the new prompt. Answers
+  take roughly twice as long.
+- `ModelReply` holds a stated fact, a result and sentence numbers instead of
+  claim text. `GroundedPrompt` carries the numbered `quotes` and always has a
+  response schema. `LocalChatProvider.json_output` is removed, and answer
+  records use `answer_run.v2` without `focused_quote_used`.
+
+### Changed
+
+- The model points at numbered sentences from all packed passages and the
+  application publishes them exactly. This replaces the free-form draft, the
+  second attempt on the leading passage and its relevance verdict.
+- Headings, questions, cross-references and clipped fragments cannot be
+  published, and an answer can combine a rule with its condition.
+- A question that does not say which case it means can get a specific
+  clarifying question.
+- The default generation timeout is 180 s, for CPU-only machines.
+- An answer whose quotes seem to be about something other than the question is
+  shown with a warning in `caution`. It adds two short model calls. Quality
+  reports count false answers shown with a warning separately.
+
+### Fixed
+
+- Loading the cached embedding and reranker models no longer contacts Hugging
+  Face. `transformers` looked up the model name on every load, which could hold
+  up the first question for many minutes on a poor connection. No document
+  text was sent.
+
+### Added
+
+- `scripts/start.py` sets up and opens the app with one command. It downloads
+  the pinned models, llama.cpp and Node.js, builds the UI, indexes the sample
+  document and runs the answer model while the app is open.
+- Agent-drafted question sets on IRS Publications 526 (102 questions) and 503
+  (40), and FAA AC 107-2A (32).
 - Evaluation questions accept an `exception` category, and quality reports
   include a per-category table (`by_category`).
 - `doc_grounded_rag.eval.fixture` resolves page-and-quote labels to chunks and
@@ -16,6 +58,22 @@ generation are unchanged.
   `configs/evaluation/doi-telework-v1.pin.json` before any run.
 - The lab's **Evaluations** tab shows a run's results by question category
   and opens a question of the served dataset in the Playground.
+
+### Verified
+
+On an Apple M2 Mac with 8 GB of memory, 2026-12-27:
+
+- `scripts/dev.py release`: 639 Python tests passed, two opt-in model tests
+  skipped, 91% coverage, and 15 browser tests. Both model tests pass
+  separately with the network blocked.
+- `scripts/dev.py demo` with the pinned 4B model: 16 of 16 questions, no false
+  answers and no regressions against the pinned baseline.
+- `scripts/start.py` from a fresh clone with empty caches, then again with
+  internet access cut off.
+- The wheel in a clean Python 3.12 environment: all eight commands start, and
+  ingest, index and retrieve return the correct passage.
+
+Not tested: a first run of `scripts/start.py` on Windows or Linux.
 
 ## v0.2.0 — 2026-12-08
 

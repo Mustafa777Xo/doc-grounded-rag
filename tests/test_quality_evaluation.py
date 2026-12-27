@@ -18,7 +18,6 @@ from doc_grounded_rag.contracts.retrieval import RetrievalMode
 from doc_grounded_rag.embed import HashEmbeddingProvider
 from doc_grounded_rag.eval.answer_metrics import (
     reference_f1,
-    rejected_claim_counts,
     score_answer,
 )
 from doc_grounded_rag.eval.dataset import (
@@ -47,12 +46,17 @@ CI_BASELINE = ROOT / "configs/evaluation/benefits-ci.baseline.json"
 
 class FirstSentence:
     def complete(self, prompt: GroundedPrompt, *, timeout_seconds: float) -> str:
-        first = json.loads(prompt.user)["evidence"][0]
-        text = first["text"].split(". ", 1)[0].rstrip(".") + "."
+        # The follow-up check that quotes cover the question has no numbered quotes.
+        if not prompt.quotes:
+            if prompt.response_schema["required"] == ["covers"]:
+                return json.dumps({"covers": "claims"})
+            return json.dumps({"case": "claims", "covered": "yes"})
         return json.dumps(
             {
-                "status": "grounded_answer",
-                "claims": [{"text": text, "citation_ids": [first["citation_id"]]}],
+                "fact": prompt.quotes[0].text,
+                "result": "answered",
+                "sentences": [1],
+                "clarify": "",
             }
         )
 
@@ -152,6 +156,10 @@ def test_ci_pipeline_matches_pinned_floor(tmp_path: Path) -> None:
         report.baseline.metrics["off_label_claims"] or 0
     ) + 1
     assert compare(report.baseline, wrong_source)[0].startswith("off_label_claims")
+    # Moving a wrong answer behind a warning does not hide a new one.
+    warned = report.baseline.model_copy(deep=True)
+    warned.metrics["cautioned_false_answers"] = 1
+    assert compare(report.baseline, warned)[0].startswith("cautioned_false_answers")
     file = tmp_path / "degraded.json"
     file.write_text(degraded.model_dump_json())
     assert (
@@ -162,8 +170,6 @@ def test_ci_pipeline_matches_pinned_floor(tmp_path: Path) -> None:
 
 
 def test_hand_calculated_reference_scores() -> None:
-    assert rejected_claim_counts('{"claims":[{"text":"Invented."}]}', {}) == (1, 1, 1)
-    assert rejected_claim_counts("invalid", {}) == (0, 0, 0)
     assert reference_f1("30 days", "30 DAYS.") == 1
     assert reference_f1("30 days", "days") == pytest.approx(2 / 3)
     assert reference_f1("30 days", "six weeks") == 0
@@ -264,6 +270,10 @@ def test_source_integrity_and_outcomes() -> None:
         == "correct_abstention"
     )
     assert score_answer(no_answer, answer, context, chunks).outcome == "false_answer"
+    warned = score_answer(no_answer, answer, context, chunks, cautioned=True)
+    assert warned.outcome == "cautioned_false_answer" and warned.cautioned
+    warned = score_answer(q, answer, context, chunks, cautioned=True)
+    assert warned.outcome == "answered" and warned.cautioned
     assert (
         score_answer(
             no_answer,

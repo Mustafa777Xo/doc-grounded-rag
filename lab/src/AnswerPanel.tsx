@@ -45,6 +45,11 @@ export function AnswerPanel({
         }
       </h2>
       <p className="run-query">{question}</p>
+      {run.caution && (
+        <p className="banner warning" role="note">
+          {run.caution}
+        </p>
+      )}
       {answer.claims.map((claim, i) => (
         <p className="answer-claim" key={i}>
           {claim.text}{" "}

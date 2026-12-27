@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 from collections import Counter
 from collections.abc import Mapping
@@ -33,29 +32,8 @@ class AnswerScores(BaseModel):
     unsupported_claims: int
     off_label_claims: int
     ambiguity_outcome: AmbiguityOutcome | None = None
-
-
-def rejected_claim_counts(
-    raw: str, evidence: Mapping[str, str]
-) -> tuple[int, int, int]:
-    """Count identifiable claims even when the strict reply schema rejected them."""
-    try:
-        payload = json.loads(raw)
-    except ValueError:
-        return 0, 0, 0
-    rows = payload.get("claims") if isinstance(payload, dict) else None
-    if not isinstance(rows, list):
-        return 0, 0, 0
-    claims = []
-    uncited = 0
-    for row in rows:
-        text = row.get("text") if isinstance(row, dict) else None
-        refs = row.get("citation_ids") if isinstance(row, dict) else None
-        if not isinstance(refs, list) or not all(isinstance(ref, str) for ref in refs):
-            refs = []
-        uncited += not refs or not all(ref in evidence for ref in refs)
-        claims.append((text if isinstance(text, str) else "", refs))
-    return len(rows), uncited, len(check_claims(claims, evidence).flagged_claims)
+    # Published with a warning that it may be about something else.
+    cautioned: bool = False
 
 
 def reference_f1(reference: str, observed: str) -> float:
@@ -72,12 +50,14 @@ def score_answer(
     chunks: Mapping[str, Chunk],
     *,
     clarification_requested: bool = False,
+    cautioned: bool = False,
 ) -> AnswerScores:
     grounded = answer.status == "grounded_answer"
     if answer.status == "generation_error":
         outcome = "pipeline_error"
     elif grounded:
-        outcome = "answered" if query.answerable else "false_answer"
+        unanswerable = "cautioned_false_answer" if cautioned else "false_answer"
+        outcome = "answered" if query.answerable else unanswerable
     else:
         outcome = "false_abstention" if query.answerable else "correct_abstention"
     packed = {s.citation.citation_id: s for s in context.segments} if context else {}
@@ -171,4 +151,5 @@ def score_answer(
         unsupported_claims=len(uncited.union(checks.flagged_claims)),
         off_label_claims=off_label,
         ambiguity_outcome=ambiguity_outcome,
+        cautioned=cautioned,
     )

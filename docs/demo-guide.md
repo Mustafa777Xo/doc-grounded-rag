@@ -1,6 +1,6 @@
 # Run the benefits demo
 
-The demo evaluates a synthetic policy on a local CPU. It produces cited
+The demo evaluates a synthetic policy on your own machine. It produces cited
 answers, clarification requests and an evaluation summary that can be opened
 in the playground. Run the commands from the repository root on Windows,
 macOS or Linux.
@@ -16,9 +16,9 @@ macOS or Linux.
    uv run --locked --extra dev python scripts/dev.py lab-index
    ```
 
-2. Prepare the Qwen2.5-1.5B-Instruct Q4_K_M GGUF and llama.cpp
-   `b12857-2f94007cc`. The baseline model SHA-256 is
-   `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`.
+2. Prepare the Qwen3-4B-Instruct-2507 Q4_K_M GGUF and llama.cpp
+   `b12857-2f94007cc`. The model SHA-256 is
+   `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`.
    Replace `MODEL.gguf` below with its local path. Leave the server running.
    [Generation setup](grounded-generation-and-citations.md#run-the-answer-pipeline)
 

@@ -40,7 +40,7 @@ def diagnose(
         return Finding(category=category, rationale=f"{stage}: {error}")
     if scores.outcome == "correct_abstention":
         return None
-    if scores.outcome == "false_answer":
+    if scores.outcome in ("false_answer", "cautioned_false_answer"):
         return Finding(
             category="generation_miss", rationale="The reference requires abstention."
         )
@@ -109,7 +109,6 @@ class Case(BaseModel):
     missed_chunks: list[str]
     finding: Finding | None
     proposed_claims: int
-    proposed_uncited: int = 0
     proposed_unsupported: int
 
 
@@ -165,6 +164,8 @@ def summarize(cases: list[Case]) -> dict[str, float | None]:
         false_abstentions=counts["false_abstention"],
         correct_abstentions=counts["correct_abstention"],
         false_answers=counts["false_answer"],
+        cautioned_false_answers=counts["cautioned_false_answer"],
+        cautioned_answerable=sum(c.scores.cautioned for c in answerable),
         pipeline_errors=counts["pipeline_error"],
         reference_f1=mean(c.scores.reference_f1 or 0 for c in answerable)
         if answerable
@@ -202,6 +203,7 @@ CATEGORY_COLUMNS = (
     ("False abstentions", "false_abstentions"),
     ("Correct abstentions", "correct_abstentions"),
     ("False answers", "false_answers"),
+    ("False answers with a warning", "cautioned_false_answers"),
     ("Clarifications", "ambiguous_clarifications_requested"),
     ("Pipeline errors", "pipeline_errors"),
 )
@@ -231,7 +233,11 @@ def compare(baseline: Baseline, candidate: Baseline) -> list[str]:
     lower = ["pipeline_errors", "false_answers", "false_abstentions"]
     lower.extend(
         name
-        for name in ("off_label_claims", "ordinary_false_abstentions")
+        for name in (
+            "off_label_claims",
+            "ordinary_false_abstentions",
+            "cautioned_false_answers",
+        )
         if name in baseline.metrics
     )
     for name in (*higher, *lower):
@@ -327,6 +333,8 @@ class QualityReport(BaseModel):
             )
             if c.scores.ambiguity_outcome:
                 finding += f" ({c.scores.ambiguity_outcome})"
+            if c.scores.cautioned:
+                finding += " (shown with a warning)"
             lines.append(
                 "| "
                 + " | ".join(

@@ -34,7 +34,7 @@ labels match what the pipeline indexes.
 ## Rebuild
 
 ```sh
-uv run --locked --extra dev python scripts/build_generalization_fixture.py --output-dir <dir>
+uv run --locked --extra dev python scripts/build_generalization_fixture.py --dataset doi_telework_v1 --output-dir <dir>
 ```
 
 The builder checks the PDF's SHA-256, parses, normalizes and chunks it as CLI

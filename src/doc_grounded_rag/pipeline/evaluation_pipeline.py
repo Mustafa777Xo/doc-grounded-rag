@@ -16,7 +16,7 @@ from typing import Any, Literal
 from doc_grounded_rag.config import Settings
 from doc_grounded_rag.contracts import RetrievalResult
 from doc_grounded_rag.contracts.retrieval import RetrievalMode
-from doc_grounded_rag.eval.answer_metrics import rejected_claim_counts, score_answer
+from doc_grounded_rag.eval.answer_metrics import score_answer
 from doc_grounded_rag.eval.dataset import (
     DatasetPin,
     EvaluationDataset,
@@ -115,6 +115,7 @@ def evaluate(
             answer.context,
             chunks,
             clarification_requested=answer.reason == "clarification_needed",
+            cautioned=answer.caution is not None,
         )
         hits = (
             {c.chunk.chunk_id for c in record.result.candidates[:k]}
@@ -141,32 +142,11 @@ def evaluate(
             if answer.context
             else {},
         )
-        proposed = (0, 0, 0)
-        if answer.faithfulness is not None:
-            proposed = (
-                answer.faithfulness.claim_count,
-                0,
-                len(answer.faithfulness.flagged_claims),
-            )
-        elif texts:
-            proposed = rejected_claim_counts(
-                texts[-1],
-                {s.citation.citation_id: s.text for s in answer.context.segments}
-                if answer.context
-                else {},
-            )
-        if answer.focused_quote_used and texts:
-            original = rejected_claim_counts(
-                texts[0],
-                {s.citation.citation_id: s.text for s in answer.context.segments}
-                if answer.context
-                else {},
-            )
-            proposed = (
-                proposed[0] + original[0],
-                proposed[1] + original[1],
-                proposed[2] + original[2],
-            )
+        checks = answer.faithfulness
+        proposed = checks.claim_count if checks else 0
+        flagged = len(checks.flagged_claims) if checks else 0
+        # A stated fact that no quote carries counts as one rejected claim.
+        unmatched = int(answer.reason == "unsupported_claim" and not proposed)
         cases.append(
             Case(
                 query_id=q.query_id,
@@ -178,9 +158,8 @@ def evaluate(
                 retrieval=record.metrics.to_dict() if record.metrics else None,
                 missed_chunks=sorted(set(q.relevant_chunk_ids) - hits),
                 finding=finding,
-                proposed_claims=proposed[0],
-                proposed_uncited=proposed[1],
-                proposed_unsupported=proposed[2],
+                proposed_claims=proposed + unmatched,
+                proposed_unsupported=flagged + unmatched,
             )
         )
     run_id = current_run_id()
@@ -224,8 +203,9 @@ def evaluate(
                 "temperature": 0,
                 "seed": REPLAY_SEED,
                 "cache_prompt": False,
-                "response_format": "json_object",
-                "concise_recovery": "focused_quote_and_relevance_verdict.v1",
+                "response_format": "json_schema",
+                "quote_selection": "numbered_sentences.v1",
+                "subject_check": "scope_then_case.v1",
                 "style": "concise",
             },
         }

@@ -46,9 +46,25 @@ passages, review evaluation runs and diagnose unavailable dependencies.
 
 ## Status
 
-Closed at **v0.1.0** (2026-12-07); **v0.2.0** packages it as a reusable Python
-library. See the [changelog](CHANGELOG.md) for what each release includes, its
+**v0.3.0** (2026-12-27) sets up and opens the app with one command and
+rebuilds the answer stage. v0.4.0 is [planned](docs/limitations-and-roadmap.md#planned-for-v040).
+See the [changelog](CHANGELOG.md) for what each release includes, its
 evidence, and what it does not show. MIT licensed.
+
+## Start the app
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git,
+clone this repository, then run one command from its folder:
+
+```sh
+uv run --locked python scripts/start.py
+```
+
+Open the printed address, choose **Upload PDF** and ask a question. Press
+Ctrl+C to stop. The first run downloads the pinned models, llama.cpp and
+Node.js (about 3 GB), builds the app and indexes a sample document. Use the
+same command every time: later runs skip what is already there and work
+offline. [What it sets up, and troubleshooting](docs/lab.md#start-with-one-command)
 
 ## Install as a package
 
@@ -56,7 +72,7 @@ Download the wheel from the [latest release](https://github.com/Mustafa777Xo/doc
 and install it with Python 3.11 or 3.12:
 
 ```sh
-pip install doc_grounded_rag-0.2.0-py3-none-any.whl
+pip install doc_grounded_rag-0.3.0-py3-none-any.whl
 ```
 
 The package loads its embedding and reranker models from the local Hugging
@@ -96,16 +112,21 @@ The [operations runbook](docs/operations-runbook.md) covers readiness, release
 checks, and incident diagnosis. See the [engineering case study](docs/architecture-case-study.md)
 and [limitations and roadmap](docs/limitations-and-roadmap.md) for measured outcomes.
 
-On a policy document it had never seen, the default setup published no false
-answers but gave a usable answer to only 9 of 26 answerable questions
-([results](docs/benchmarks/s7-doi-telework/results.md)). Check the cited page
-before relying on an answer.
+On a policy document it had never seen, v0.2.0 published no false answers but
+gave a usable answer to only 9 of 26 answerable questions
+([results](docs/benchmarks/s7-doi-telework/results.md)). The answer stage in
+v0.3.0 gives more usable answers on development questions, but
+[some false answers remain](docs/benchmarks/answer-stage/README.md#wrong-subject-answers)
+and it has not been measured on a fresh document. Check the cited page before
+relying on an answer.
 
 ### Sprint 4 grounded answers
 
-Start a local llama.cpp server with an instruction-tuned GGUF and the alias
-`rag-local`. The answer command retrieves from the existing index, checks each
-claim against its cited passage, and writes one JSON record per question.
+Start a local llama.cpp server with the
+[recommended 4B model](docs/grounded-generation-and-citations.md#run-the-answer-pipeline)
+and the alias `rag-local`. The answer command retrieves from the existing index,
+has the model point at the sentences that answer the question, publishes those
+exact sentences with their citations, and writes one JSON record per question.
 
 ```sh
 llama-server -m path/to/model.gguf --alias rag-local --host 127.0.0.1 --port 8080 -c 4096
@@ -383,7 +404,7 @@ The unified benchmark runs four retrieval methods and scores grounded answers.
 With the local benefits index and generation server ready, run:
 
 ```sh
-uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file data/s4-runtime/qwen.gguf --runtime-version b12857-2f94007cc
+uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline run --manifest tests/fixtures/evaluation/benefits_v1/manifest.json --dataset-pin configs/evaluation/benefits-v1.pin.json --index data/eval/benefits.sqlite --collection benefits-v1 --model-file MODEL.gguf --runtime-version b12857-2f94007cc
 uv run --locked --extra dev python -m doc_grounded_rag.pipeline.evaluation_pipeline compare --baseline configs/evaluation/benefits-qwen-dev-quality.baseline.json --candidate eval/runs/RUN_ID/baseline.json
 ```
 

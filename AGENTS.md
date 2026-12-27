@@ -45,7 +45,8 @@ uv run --locked --extra dev python scripts/dev.py smoke
   changes and smoke for ingestion/index changes; smoke verifies zero writes on
   the second indexing pass.
 - After prefetching pinned weights, `scripts/dev.py models` opts into both real
-  model integration tests with offline flags, without OS-specific shell syntax.
+  model integration tests, without OS-specific shell syntax. They block network
+  access, so load models through `model_cache.cached_model_path`, not by name.
 - Update uv.lock only for intentional dependency changes. Preserve .gitattributes:
   PDF line-ending conversion changes fixture bytes, offsets, and document hashes.
 - If host sandbox permissions block uv caches or test temporary directories,
@@ -218,6 +219,10 @@ and added package metadata and `dgrag-*` console commands. Historical
 records under docs/benchmarks/ and docs/sprints/ keep the old `rag` names
 for what ran at the time. Releases ship the wheel as a GitHub release asset;
 the owner chose not to publish to PyPI.
+v0.3.0 (2026-12-27) closes the Sprint 7, answer-stage and one-command setup
+work. The owner scoped v0.4.0 as API model providers (OpenAI and Claude first),
+an Ask page that also sets up the app, and a Windows desktop app in Rust; see
+[the roadmap](docs/limitations-and-roadmap.md#planned-for-v040).
 Sprint 7 (generalization on a new public-domain document) is complete on
 `dev` as of 2026-12-26; see the
 [sign-off](docs/sprints/SPRINT_7_EXECUTION_BOARD.md#sign-off-evidence). One exit
@@ -234,6 +239,15 @@ machine (decided 2026-12-26). The unseen document gave no false answers but
 only 9 usable answers to 26 answerable questions, so start the next work from
 [the roadmap](docs/limitations-and-roadmap.md) and issues #73–79, and measure
 fixes on new development questions.
+
+The answer stage was rebuilt on 2026-12-27: the model points at numbered source
+sentences and the application publishes them. It needs the 4B model named in
+[the generation setup](docs/grounded-generation-and-citations.md#run-the-answer-pipeline).
+See the [measurements](docs/benchmarks/answer-stage/README.md), including one
+false answer on the check split. An answer that seems to be about another
+subject is shown with a warning, not withheld (owner decision, 2026-12-27; #81
+stays open). The IRS 526, IRS 503 and FAA AC 107-2A sets are all exposed: use
+them for development and do not present any as held-out evidence.
 
 The owner requested Impeccable for the dashboard on 2026-11-22, prioritizing
 retrieval-method comparison and evidence inspection. Read
@@ -254,6 +268,9 @@ real-model modes passed. These checks do not constitute human assessment.
 - `uv run --locked --extra dev python scripts/dev.py lab-build` runs npm ci and
   the typed production build. `lab-index` indexes the benefits fixture with
   cached real models. `lab` serves the built UI/API at http://127.0.0.1:8765.
+- `uv run --locked python scripts/start.py` is the end-user path: it downloads
+  the pinned models and tools, builds the UI and runs the lab with its answer
+  model. Keep its pins in step with the generation setup and `.node-version`.
 - `src/doc_grounded_rag/lab` adapts existing retrieval and metric services. Keep model and
   ranking logic in their original stages. The HTTP server binds to loopback;
   this is a development tool, not a public application server.

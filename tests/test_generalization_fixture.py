@@ -32,11 +32,15 @@ def _authored() -> list[dict[str, Any]]:
     return loaded
 
 
-def _build(source_dir: Path, output_dir: Path) -> subprocess.CompletedProcess[str]:
+def _build(
+    source_dir: Path, output_dir: Path, dataset: str = "doi_telework_v1"
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [
             sys.executable,
             str(BUILDER),
+            "--dataset",
+            dataset,
             "--source-dir",
             str(source_dir),
             "--output-dir",
@@ -108,6 +112,28 @@ def test_builder_reproduces_the_frozen_dataset_and_pin(tmp_path: Path) -> None:
         "no_answer": 4,
     }
     assert rebuilt.manifest.split_counts == {"dev": 3, "test": 30}
+
+
+@pytest.mark.parametrize(
+    ("dataset", "pin", "counts"),
+    [
+        ("irs_p526_v1", "irs-p526-v1", {"dev": 85, "test": 17}),
+        ("faa_ac107_v1", "faa-ac107-v1", {"dev": 2, "test": 30}),
+        ("irs_p503_v1", "irs-p503-v1", {"dev": 1, "test": 39}),
+    ],
+)
+def test_builder_reproduces_the_answer_stage_datasets(
+    tmp_path: Path, dataset: str, pin: str, counts: dict[str, int]
+) -> None:
+    fixture = ROOT / "tests/fixtures/evaluation" / dataset
+    target = tmp_path / "rebuilt"
+    result = _build(fixture, target, dataset)
+    assert result.returncode == 0, result.stdout + result.stderr
+    rebuilt = load_dataset(target / "manifest.json")
+    assert rebuilt == load_dataset(fixture / "manifest.json")
+    pin_path = ROOT / f"configs/evaluation/{pin}.pin.json"
+    DatasetPin.model_validate(read_json(pin_path)).verify(rebuilt.manifest)
+    assert rebuilt.manifest.split_counts == counts
 
 
 def test_builder_writes_validated_dataset_from_staged_questions(

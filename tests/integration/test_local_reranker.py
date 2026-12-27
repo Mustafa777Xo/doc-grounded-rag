@@ -18,15 +18,11 @@ from doc_grounded_rag.retrieve import QueryNormalizer, RRFFusion
 pytestmark = pytest.mark.integration
 
 
-def test_cached_cross_encoder_scores_pairs_stably_and_preserves_evidence(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_cached_cross_encoder_scores_pairs_stably_and_preserves_evidence() -> None:
     if os.environ.get("RUN_LOCAL_MODEL_TESTS") != "1":
         pytest.skip(
             "set RUN_LOCAL_MODEL_TESTS=1 after prefetching pinned model weights"
         )
-    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
-    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
     texts = (
         "A lunar eclipse happens when Earth blocks sunlight.",
         "Employees receive medical insurance through the company health plan.",

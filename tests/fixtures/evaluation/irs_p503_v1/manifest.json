@@ -1,0 +1,20 @@
+{
+  "chunking": {
+    "hard_max_size": 768,
+    "overlap": 64,
+    "target_size": 512
+  },
+  "chunks_file": "chunks.jsonl",
+  "corpus_id": "irs-p503-2025.v1",
+  "corpus_sha256": "28b97a1f2719ee76e18211f8e0b6d8beca2e6cea9845c95bdd7013e27c706b0f",
+  "dataset_id": "irs-p503-queries.v1",
+  "description": "IRS Publication 503 (2025), Child and Dependent Care Expenses, parsed from the committed public-domain PDF.",
+  "label_provenance": "Assistant-drafted from the extracted source text and frozen before any retrieval or generation run on this document. Not owner-reviewed.",
+  "queries_file": "queries.jsonl",
+  "queries_sha256": "5e4191c22afe7a266413a1d7126d3ebe93d320bbd3e2e15afe34350afc39d521",
+  "schema_version": "evaluation_dataset.v1",
+  "split_counts": {
+    "dev": 1,
+    "test": 39
+  }
+}

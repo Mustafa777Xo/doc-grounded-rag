@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     embedding_timeout_seconds: float = Field(default=180, gt=0, allow_inf_nan=False)
     retrieval_timeout_seconds: float = Field(default=180, gt=0, allow_inf_nan=False)
     rerank_timeout_seconds: float = Field(default=180, gt=0, allow_inf_nan=False)
-    generation_timeout_seconds: float = Field(default=60, gt=0, allow_inf_nan=False)
+    generation_timeout_seconds: float = Field(default=180, gt=0, allow_inf_nan=False)
 
     @model_validator(mode="after")
     def validate_chunking(self) -> Settings:

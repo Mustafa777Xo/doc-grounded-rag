@@ -8,13 +8,15 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from http.client import HTTPConnection, HTTPException
 from math import isfinite
-from typing import Protocol
+from typing import Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
 from doc_grounded_rag.contracts.generation import ModelReply
 from doc_grounded_rag.generate.prompt_builder import GroundedPrompt
 from doc_grounded_rag.logging import RagError
+
+_Reply = TypeVar("_Reply", bound=BaseModel)
 
 
 class GenerationError(RagError):
@@ -68,7 +70,6 @@ class LocalChatProvider:
     port: int = 8080
     max_tokens: int = 512
     on_usage: Callable[[int, int], None] | None = None
-    json_output: bool = False
     on_reply: Callable[[str], None] | None = None
     replay_seed: int | None = None
     timeout_seconds: float = 60
@@ -95,21 +96,13 @@ class LocalChatProvider:
                     if self.replay_seed is not None
                     else {}
                 ),
-                **(
-                    {
-                        "response_format": {
-                            "type": "json_schema",
-                            "json_schema": {
-                                "name": "supported_quote",
-                                "schema": prompt.response_schema,
-                            },
-                        }
-                    }
-                    if prompt.response_schema is not None
-                    else {"response_format": {"type": "json_object"}}
-                    if self.json_output
-                    else {}
-                ),
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "reply",
+                        "schema": prompt.response_schema,
+                    },
+                },
             }
         )
         connection = HTTPConnection(
@@ -198,6 +191,17 @@ def request_completion(
     raise AssertionError("At least one completion attempt is required")
 
 
+def request_model(
+    prompt: GroundedPrompt, provider: CompletionProvider, reply_type: type[_Reply]
+) -> _Reply:
+    """Request one completion and validate it as a typed follow-up reply."""
+    try:
+        return reply_type.model_validate_json(request_completion(prompt, provider))
+    except ValidationError as exc:
+        name = reply_type.__name__.strip("_")
+        raise InvalidModelReply(f"Invalid {name} from the model") from exc
+
+
 def generate_reply(
     prompt: GroundedPrompt,
     provider: CompletionProvider,
@@ -205,7 +209,7 @@ def generate_reply(
     timeout_seconds: float | None = None,
     max_attempts: int = 2,
 ) -> ModelReply:
-    """Resolve the provider's completion against this prompt's references."""
+    """Validate the provider's completion against this prompt's numbered sentences."""
     raw = request_completion(
         prompt, provider, timeout_seconds=timeout_seconds, max_attempts=max_attempts
     )

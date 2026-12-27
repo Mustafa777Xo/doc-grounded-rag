@@ -6,6 +6,7 @@ from collections.abc import Callable, Sequence
 from typing import Any, Protocol, cast
 
 from doc_grounded_rag.embed.model_client import EmbeddingProviderError
+from doc_grounded_rag.model_cache import cached_model_path
 
 DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DEFAULT_EMBEDDING_MODEL_REVISION = "c9745ed1d9f207416be6d2e6f8de32d1f16199bf"
@@ -128,7 +129,9 @@ class SentenceTransformerEmbeddingProvider:
             )
 
 
-def _load_model(model_name: str, **kwargs: object) -> SentenceTransformerModel:
+def _load_model(
+    model_name: str, *, revision: str, **kwargs: object
+) -> SentenceTransformerModel:
     try:
         module = importlib.import_module("sentence_transformers")
     except ImportError as exc:
@@ -136,4 +139,5 @@ def _load_model(model_name: str, **kwargs: object) -> SentenceTransformerModel:
             "sentence-transformers is not installed; run `make install`"
         ) from exc
     model_class = cast(Callable[..., object], module.SentenceTransformer)
-    return cast(SentenceTransformerModel, model_class(model_name, **kwargs))
+    path = cached_model_path(model_name, revision)
+    return cast(SentenceTransformerModel, model_class(path, **kwargs))

@@ -4,6 +4,8 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from doc_grounded_rag.generate.sentences import split_sentences
+
 
 @dataclass(frozen=True)
 class Faithfulness:
@@ -16,10 +18,7 @@ class Faithfulness:
 def check_claims(
     claims: Iterable[tuple[str, Sequence[str]]], evidence: Mapping[str, str]
 ) -> Faithfulness:
-    sentences = {
-        ref: set(re.split(r"(?<=[.!?])\s+", " ".join(text.split())))
-        for ref, text in evidence.items()
-    }
+    sentences = {ref: set(split_sentences(text)) for ref, text in evidence.items()}
     # Same wording with a different quantity or an explicit negation is
     # ambiguous even when the proposed quote matches one source exactly.
     variants: dict[str, set[str]] = {}
