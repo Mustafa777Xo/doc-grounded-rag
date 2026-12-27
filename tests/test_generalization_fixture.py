@@ -19,8 +19,6 @@ BENEFITS = ROOT / "tests/fixtures/evaluation/benefits_v1"
 TELEWORK = ROOT / "tests/fixtures/evaluation/doi_telework_v1"
 BUILDER = ROOT / "scripts/build_generalization_fixture.py"
 PIN = ROOT / "configs/evaluation/doi-telework-v1.pin.json"
-P526 = ROOT / "tests/fixtures/evaluation/irs_p526_v1"
-P526_PIN = ROOT / "configs/evaluation/irs-p526-v1.pin.json"
 
 
 def _records(path: Path) -> list[dict[str, Any]]:
@@ -116,14 +114,25 @@ def test_builder_reproduces_the_frozen_dataset_and_pin(tmp_path: Path) -> None:
     assert rebuilt.manifest.split_counts == {"dev": 3, "test": 30}
 
 
-def test_builder_reproduces_the_p526_development_dataset(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("dataset", "pin", "counts"),
+    [
+        ("irs_p526_v1", "irs-p526-v1", {"dev": 65, "test": 17}),
+        ("faa_ac107_v1", "faa-ac107-v1", {"dev": 2, "test": 30}),
+    ],
+)
+def test_builder_reproduces_the_answer_stage_datasets(
+    tmp_path: Path, dataset: str, pin: str, counts: dict[str, int]
+) -> None:
+    fixture = ROOT / "tests/fixtures/evaluation" / dataset
     target = tmp_path / "rebuilt"
-    result = _build(P526, target, "irs_p526_v1")
+    result = _build(fixture, target, dataset)
     assert result.returncode == 0, result.stdout + result.stderr
     rebuilt = load_dataset(target / "manifest.json")
-    assert rebuilt == load_dataset(P526 / "manifest.json")
-    DatasetPin.model_validate(read_json(P526_PIN)).verify(rebuilt.manifest)
-    assert rebuilt.manifest.split_counts == {"dev": 39, "test": 17}
+    assert rebuilt == load_dataset(fixture / "manifest.json")
+    pin_path = ROOT / f"configs/evaluation/{pin}.pin.json"
+    DatasetPin.model_validate(read_json(pin_path)).verify(rebuilt.manifest)
+    assert rebuilt.manifest.split_counts == counts
 
 
 def test_builder_writes_validated_dataset_from_staged_questions(

@@ -1,5 +1,5 @@
 {
   "schema_version": "evaluation_dataset_pin.v1",
-  "dataset_id": "irs-p526-queries.v1",
-  "manifest_sha256": "6b6808d9d78fbba31adb47dfd267c161c7b53d989330386205c7c99d03c25bc7"
+  "dataset_id": "irs-p526-queries.v2",
+  "manifest_sha256": "55d85f96de885a2be4c4e2c76580694779fb771a57b96ba90f1159d7de8f1dda"
 }

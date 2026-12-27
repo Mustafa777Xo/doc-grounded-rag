@@ -1,6 +1,6 @@
 # IRS Publication 526 fixture (answer-stage development)
 
-Development questions for the answer-stage work (#74–#79). The Sprint 7
+Development questions for the answer-stage work (#74–#79, #81). The Sprint 7
 telework questions are exposed and must not be tuned against, so these
 replace them. They are **not** held-out evidence: a claim of improvement still
 needs a fresh question set under the
@@ -8,12 +8,14 @@ needs a fresh question set under the
 
 The questions were drafted by an agent from the extracted source text before
 any retrieval or generation run, except seven near-miss unanswerable `dev`
-questions (33–39) added after the first runs to test abstention harder. The
-owner has not reviewed them.
+questions (33–39) added after the first runs to test abstention harder. For #81,
+12 controls (40–51) and 14 near-miss questions (52–65) were added before any run
+on them, and the dataset became `irs-p526-queries.v2`. The owner has not reviewed
+the questions.
 
 | Split | Questions | Use |
 | --- | ---: | --- |
-| `dev` | 39 | Read freely while changing the answer stage |
+| `dev` | 65 | Read freely while changing the answer stage |
 | `test` | 17 | Check split. Run once on 2026-12-27 after the design was frozen ([results](../../../../docs/benchmarks/answer-stage/README.md)). Now exposed |
 
 ## Provenance

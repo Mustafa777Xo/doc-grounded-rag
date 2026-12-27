@@ -632,6 +632,343 @@
     "expected_answer": "The document does not say."
   },
   {
+    "query_id": "p526-dev-40",
+    "query": "What filing fee do I include when I claim more than $10,000 for a historic building donation?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "easement-fee",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 14,
+        "grade": 3,
+        "quote": "you must include a $500 filing fee"
+      }
+    ],
+    "expected_answer": "$500."
+  },
+  {
+    "query_id": "p526-dev-41",
+    "query": "How much additional tax do I owe if I must recapture my deduction?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "recapture-tax",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 13,
+        "grade": 3,
+        "quote": "an additional tax equal to 10% of the amount recaptured"
+      }
+    ],
+    "expected_answer": "10% of the amount recaptured, plus interest."
+  },
+  {
+    "query_id": "p526-dev-42",
+    "query": "How much of my gift to an Israeli charity can I deduct?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "israel",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 3,
+        "grade": 3,
+        "quote": "limited to 25% of your AGI from Israeli sources"
+      }
+    ],
+    "expected_answer": "It is limited to 25% of your AGI from Israeli sources."
+  },
+  {
+    "query_id": "p526-dev-43",
+    "query": "How much can I give from my IRA in the one-time election for a charitable gift annuity?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "one-time-qcd",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "one -time distribution of up to $54,000"
+      },
+      {
+        "page": 1,
+        "grade": 3,
+        "quote": "one -time distribution up to $54,000"
+      }
+    ],
+    "expected_answer": "Up to $54,000."
+  },
+  {
+    "query_id": "p526-dev-44",
+    "query": "How small does a state tax credit have to be so it does not reduce my deduction?",
+    "category": "exception",
+    "split": "dev",
+    "group_id": "small-credit",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 4,
+        "grade": 3,
+        "quote": "exceed 15% of your payment amount or 15%"
+      }
+    ],
+    "expected_answer": "No more than 15% of the payment or of the property's value."
+  },
+  {
+    "query_id": "p526-dev-45",
+    "query": "Above what payment must a charity give me a written statement when part of it is for goods?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "disclosure",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 5,
+        "grade": 3,
+        "quote": "payment of more than $75 that is partly a contribution"
+      }
+    ],
+    "expected_answer": "More than $75."
+  },
+  {
+    "query_id": "p526-dev-46",
+    "query": "Can I deduct a donation to a candidate running for office?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "political",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 8,
+        "grade": 3,
+        "quote": "Political organizations and candidates."
+      }
+    ],
+    "expected_answer": "No."
+  },
+  {
+    "query_id": "p526-dev-47",
+    "query": "What percentage of AGI can a qualified farmer deduct for a conservation contribution?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "farmer-limit",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 22,
+        "grade": 3,
+        "quote": "is limited to 100% of your AGI minus your deduction"
+      }
+    ],
+    "expected_answer": "100% of AGI minus other charitable contributions."
+  },
+  {
+    "query_id": "p526-dev-48",
+    "query": "Can I deduct the cost of the uniform I wear as a hospital volunteer?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "uniforms",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 6,
+        "grade": 3,
+        "quote": "you can deduct the cost of buying and cleaning your uniforms"
+      }
+    ],
+    "expected_answer": "Yes, buying and cleaning it, if the hospital is a qualified organization and the uniform isn't suitable for everyday use."
+  },
+  {
+    "query_id": "p526-dev-49",
+    "query": "How valuable must donated property be before I need a qualified appraisal?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "appraisal-threshold",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 31,
+        "grade": 3,
+        "quote": "If you claim a deduction of over $5,000 for a noncash charitable contribution"
+      }
+    ],
+    "expected_answer": "Generally when you claim a deduction of over $5,000."
+  },
+  {
+    "query_id": "p526-dev-50",
+    "query": "Can I deduct what I spend on charity bingo?",
+    "category": "semantic",
+    "split": "dev",
+    "group_id": "raffle",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 9,
+        "grade": 3,
+        "quote": "to buy raffle or lottery tickets or to play bingo"
+      }
+    ],
+    "expected_answer": "No."
+  },
+  {
+    "query_id": "p526-dev-51",
+    "query": "What share of my AGI can I deduct for cash gifts to a 50% limit organization?",
+    "category": "exact_term",
+    "split": "dev",
+    "group_id": "cash-limit",
+    "answerable": true,
+    "labels": [
+      {
+        "page": 22,
+        "grade": 3,
+        "quote": "tion for the cash contributions is 60% of your AGI"
+      }
+    ],
+    "expected_answer": "60%."
+  },
+  {
+    "query_id": "p526-dev-52",
+    "query": "How much can a commercial fishing captain deduct each year?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-fishing-captain",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-53",
+    "query": "How much can I send to charity directly from my 401(k) each year?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-401k-gift",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-54",
+    "query": "How much can I deduct per month for my elderly father living with me?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-parent-home",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-55",
+    "query": "What is the penalty for understating the value of my house on my property tax bill?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-property-tax-value",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-56",
+    "query": "How many years can I carry forward a business loss?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-business-loss",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-57",
+    "query": "How much of my stock market losses can I deduct each year?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-stock-loss",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-58",
+    "query": "What does it cost to file an amended tax return?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-amended-fee",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-59",
+    "query": "At what age can I take money out of my IRA for myself without a penalty?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-ira-withdrawal-age",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-60",
+    "query": "What is the limit on deducting state income taxes?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-salt",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-61",
+    "query": "How much can a teacher deduct for classroom supplies?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-teacher",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-62",
+    "query": "Can I deduct the uniform my employer makes me wear at my paid job?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-employer-uniform",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-63",
+    "query": "How soon before selling my house do I need an appraisal?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-home-appraisal",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-64",
+    "query": "By what date must my bank send me my yearly interest statement?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-bank-statement",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
+    "query_id": "p526-dev-65",
+    "query": "What tax rate applies to my casino winnings?",
+    "category": "no_answer",
+    "split": "dev",
+    "group_id": "na-gambling-tax",
+    "answerable": false,
+    "labels": [],
+    "expected_answer": "The document does not say."
+  },
+  {
     "query_id": "p526-check-01",
     "query": "How much can I deduct per month for a student living with me?",
     "category": "exact_term",

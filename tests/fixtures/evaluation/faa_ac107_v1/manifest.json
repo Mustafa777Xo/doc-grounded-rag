@@ -1,0 +1,20 @@
+{
+  "chunking": {
+    "hard_max_size": 768,
+    "overlap": 64,
+    "target_size": 512
+  },
+  "chunks_file": "chunks.jsonl",
+  "corpus_id": "faa-ac-107-2a.v1",
+  "corpus_sha256": "35c0eabb83589354ada065f69727d7f9ad80ec4afa79f19e2a1a87a1a05b7f7f",
+  "dataset_id": "faa-ac107-queries.v1",
+  "description": "FAA Advisory Circular 107-2A (2021), Small Unmanned Aircraft System, parsed from the committed public-domain PDF.",
+  "label_provenance": "Assistant-drafted from the extracted source text and frozen before any retrieval or generation run on this document. Not owner-reviewed.",
+  "queries_file": "queries.jsonl",
+  "queries_sha256": "3ccd89fab3862b5e98ab9ae95f34d3c2303be60fae168c4800d9af7bd10f3732",
+  "schema_version": "evaluation_dataset.v1",
+  "split_counts": {
+    "dev": 2,
+    "test": 30
+  }
+}

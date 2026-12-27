@@ -49,7 +49,7 @@ SOURCES = {
     "irs_p526_v1": Source(
         pdf="irs-p526-charitable-contributions-2025.pdf",
         sha256="607011d9065a39b2fa3e08eda90c6313c581c2d4515f00fc23b0ae0a145435ae",
-        dataset_id="irs-p526-queries.v1",
+        dataset_id="irs-p526-queries.v2",
         corpus_id="irs-p526-2025.v1",
         description=(
             "IRS Publication 526 (2025), Charitable Contributions, parsed from "
@@ -58,8 +58,23 @@ SOURCES = {
         label_provenance=(
             "Assistant-drafted from the extracted source text before any "
             "retrieval or generation run, except p526-dev-33 to 39, which were "
-            "added after the first runs. Development data, not owner-reviewed "
-            "and not held-out evidence."
+            "added after the first runs, and 40 to 65, near-miss questions and "
+            "controls added for #81. Development data, not owner-reviewed and "
+            "not held-out evidence."
+        ),
+    ),
+    "faa_ac107_v1": Source(
+        pdf="faa-ac-107-2a-small-uas.pdf",
+        sha256="9787897fb128e26a737b2d429cca57b83a81cfe2f0019a852f72111ee0b559d5",
+        dataset_id="faa-ac107-queries.v1",
+        corpus_id="faa-ac-107-2a.v1",
+        description=(
+            "FAA Advisory Circular 107-2A (2021), Small Unmanned Aircraft System, "
+            "parsed from the committed public-domain PDF."
+        ),
+        label_provenance=(
+            "Assistant-drafted from the extracted source text and frozen before "
+            "any retrieval or generation run on this document. Not owner-reviewed."
         ),
     ),
 }
